@@ -455,7 +455,7 @@ function drawSpr(s, x, y, flip, white) {
   const w = s.width, h = s.height; g.save(); g.translate(Math.round(x), Math.round(y)); if (flip) g.scale(-1, 1); g.drawImage(white || s, -(w / 2 | 0), -h + 2); g.restore();
 }
 function drawHuman(x, y, face, look, moving, swing, weapon, name) {
-  const fr = moving ? [1, 0, 3, 0][Math.floor(T * 8) % 4] : 0, FH = EFS.FH, FW = EFS.FW; g.drawImage(SPR.shadow, Math.round(x) - 7, Math.round(y) - 3);
+  const fr = moving ? [1, 0, 3, 0][(Math.floor(Math.max(0, T) * 8) % 4 + 4) % 4] : 0, FH = EFS.FH, FW = EFS.FW; g.drawImage(SPR.shadow, Math.round(x) - 7, Math.round(y) - 3);
   g.save(); g.translate(Math.round(x), Math.round(y) - (fr & 1)); if (face < 0) g.scale(-1, 1); const F = EFS.frames[look] || EFS.frames.novice;
   if (weapon && swing <= 0) g.drawImage(SPR[weapon], 4, -20 + (fr & 1 ? 0 : 0));
   g.drawImage(F[fr], -(FW >> 1), -FH + 2);
@@ -761,9 +761,9 @@ function startGame(pl) {
   log('ยินดีต้อนรับสู่ <b>Eclipse Frontier</b>! คลิกมอนสเตอร์เพื่อล็อกเป้า · เปิด AUTO ให้ตัวละครฟาร์มเอง', 'sys');
   if (hasOff) openPanel('offline'); else if (login) openPanel('login');
   let last = performance.now(), acc = 0, hudT = 0;
-  const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); render(); hudT -= dt; if (hudT <= 0) { hud(); hudT = .08; if (cur && !['smith', 'shop', 'job'].includes(cur)) {} } requestAnimationFrame(loop); };
+  const loop = now => { const dt = clamp((now - last) / 1000 || 0, 0, .05); last = now; try { update(dt); render(); hudT -= dt; if (hudT <= 0) { hud(); hudT = .08; } } catch (err) { if (!loop.err || Date.now() - loop.err > 3000) { console.error(err); loop.err = Date.now(); } } requestAnimationFrame(loop); };
   requestAnimationFrame(loop); setInterval(save, 5000); addEventListener('beforeunload', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-  window.__G = { get p() { return p; }, get M() { return M; }, update, render, enterMap, giveExp, recalc, act, openPanel, cam: () => ({ camX, camY, K, LW, LH }), useSkill, SK, JOBS, barSkills, calcPlayerDmg };
+  window.__G = { get p() { return p; }, get M() { return M; }, update, render, enterMap, giveExp, recalc, act, openPanel, cam: () => ({ camX, camY, K, LW, LH }), useSkill, SPR, SK, JOBS, barSkills, calcPlayerDmg };
 }
 addEventListener('resize', () => p && resize());
 const saved = load();
