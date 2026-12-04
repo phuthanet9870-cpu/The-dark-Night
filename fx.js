@@ -25,65 +25,88 @@
   function puff(x, y, pal, n, r = 6, rise = 14, life = [.5, 1], s = [4, 8]) { for (let i = 0; i < n; i++) P({ x: x + rnd(-r, r), y: y + rnd(-r * .5, r * .5), vx: rnd(-8, 8), vy: -rnd(rise * .3, rise), drag: 1.2, life: rnd(life[0], life[1]), s0: s[0], s1: s[1], cols: pal, fade: true }); }
 
   /* ====================== casting (self / area / buff / heal) ====================== */
-  function cast(id, sk, src, tgt) {
-    const sx0 = src.x, sy0 = src.y, c = sk.self ? src : (tgt || src);
-    switch (id) {
-      case 'magnum': { // volcanic eruption ring around the caster
-        add('ring', { x: c.x, y: c.y, r: sk.r, col: PAL.fire[2], col2: PAL.fire[0], dur: .5, ground: true }); add('ring', { x: c.x, y: c.y, r: sk.r * .6, col: PAL.fire[3], col2: PAL.fire[1], dur: .4, ground: true, delay: .08 });
-        for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; add('flame', { x: c.x + Math.cos(a) * sk.r * .8, y: c.y + Math.sin(a) * sk.r * .8 * .55, dur: .55, h: rnd(14, 24), delay: rnd(0, .22) }); }
-        add('flame', { x: c.x, y: c.y, dur: .7, h: 34, w: 9 }); embers(c.x, c.y - 6, PAL.fire, 30, 70, 50, [.5, 1.1], [3, 1], 40); puff(c.x, c.y - 4, PAL.smoke, 8, sk.r * .6, 18, [.7, 1.3]); shake(2.5, .25); flashS(.25, '#ffb347'); break; }
-      case 'whirl': { for (let i = 0; i < 3; i++) add('blade', { x: c.x, y: c.y - 8, r: sk.r * .62, a0: i / 3 * TAU, dur: .6, src: c, spin: 11 });
-        add('ring', { x: c.x, y: c.y, r: sk.r, col: '#e8f0ff', col2: '#9fb4d8', dur: .45, ground: true }); shake(1.5, .2); break; }
-      case 'poisonedge': { add('ring', { x: c.x, y: c.y, r: sk.r, col: PAL.poison[2], col2: PAL.poison[0], dur: .55, ground: true }); add('cloud', { x: c.x, y: c.y - 3, r: sk.r * .8, dur: .9 }); for (let i = 0; i < 3; i++) add('blade', { x: c.x, y: c.y - 8, r: sk.r * .55, a0: i / 3 * TAU, dur: .5, src: c, spin: 9, col: PAL.poison[1] }); break; }
-      case 'frost': { add('ring', { x: c.x, y: c.y, r: sk.r, col: PAL.ice[2], col2: PAL.ice[0], dur: .55, ground: true }); add('ice', { x: c.x, y: c.y, r: sk.r, dur: 1.1 });
-        for (let i = 0; i < 26; i++) { const a = rnd(0, TAU), d = rnd(0, sk.r); P({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d * .6, vx: rnd(-6, 6), vy: rnd(-26, -6), life: rnd(.6, 1.1), s0: 2, s1: 1, cols: PAL.ice, delay: rnd(0, .25) }); } flashS(.18, '#bfe9ff'); shake(1.5, .15); break; }
-      case 'meteor': { add('meteor', { x: c.x, y: c.y, r: sk.r, dur: .42 }); break; }
-      case 'tstorm': { add('cloud', { x: c.x, y: c.y - 62, r: sk.r * .95, dur: 1.5, col: 'storm' }); for (let i = 0; i < 8; i++) { const a = rnd(0, TAU), d = rnd(0, sk.r * .85); add('lightning', { x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d * .6, dur: .28, delay: .2 + i * .11, big: i % 3 === 0 }); } add('ring', { x: c.x, y: c.y, r: sk.r, col: PAL.bolt[3], col2: PAL.bolt[0], dur: .6, ground: true }); break; }
-      case 'holynova': { add('ring', { x: c.x, y: c.y, r: sk.r, col: PAL.holy[3], col2: PAL.holy[0], dur: .6, ground: true }); add('ring', { x: c.x, y: c.y, r: sk.r * .5, col: PAL.holy[2], col2: PAL.holy[0], dur: .45, ground: true, delay: .1 }); add('rays', { x: c.x, y: c.y - 6, r: sk.r * 1.05, dur: .6 }); add('pillar', { x: c.x, y: c.y, w: 12, dur: .7, pal: PAL.holy }); embers(c.x, c.y - 4, PAL.holy, 26, 60, 40, [.5, 1], [3, 1], -40); flashS(.3, '#fff8d0'); shake(1.5, .15); break; }
-      case 'ashower': { for (let i = 0; i < 18; i++) { const a = rnd(0, TAU), d = Math.sqrt(R2()) * sk.r; add('arrowfall', { x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d * .6, dur: .22, delay: rnd(0, .55) }); } add('ring', { x: c.x, y: c.y, r: sk.r, col: PAL.wood[2], col2: PAL.wood[0], dur: .7, ground: true, thin: true }); break; }
-      case 'trap': { add('trapburst', { x: c.x, y: c.y, r: sk.r, dur: .8 }); break; }
-      case 'heal': case 'massheal': { const big = id === 'massheal'; add('ring', { x: src.x, y: src.y, r: big ? 40 : 20, col: PAL.heal[2], col2: PAL.heal[0], dur: .6, ground: true }); add('pillar', { x: src.x, y: src.y, w: big ? 14 : 8, dur: .7, pal: PAL.heal, soft: true });
-        for (let i = 0; i < (big ? 12 : 6); i++) P({ x: src.x + rnd(-(big ? 22 : 10), big ? 22 : 10), y: src.y - rnd(0, 6), vx: 0, vy: -rnd(14, 30), life: rnd(.7, 1.2), s0: 5, s1: 5, cols: PAL.heal, shape: 'plus', delay: rnd(0, .35), wob: rnd(0, 6) }); embers(src.x, src.y - 8, PAL.heal, big ? 28 : 14, 24, 30, [.5, 1], [2, 1], -30); break; }
-      case 'guard': { add('ring', { x: src.x, y: src.y, r: 24, col: PAL.blue[3], col2: PAL.blue[0], dur: .5, ground: true }); add('burstdome', { x: src.x, y: src.y - 11, dur: .4 }); flashS(.1, '#9fd0ff'); break; }
-      case 'bless': { add('ring', { x: src.x, y: src.y, r: 26, col: PAL.holy[3], col2: PAL.holy[0], dur: .7, ground: true }); add('pillar', { x: src.x, y: src.y, w: 9, dur: .8, pal: PAL.holy, soft: true }); for (let i = 0; i < 4; i++) add('ring', { x: src.x, y: src.y - i * 6, r: 14, col: PAL.holy[2], col2: PAL.holy[0], dur: .5, delay: i * .12, rise: 22 }); embers(src.x, src.y - 8, PAL.holy, 20, 26, 30, [.6, 1.1], [2, 1], -36); break; }
-      case 'quicken': { add('ring', { x: src.x, y: src.y, r: 28, col: PAL.bolt[3], col2: PAL.bolt[0], dur: .5, ground: true }); for (let i = 0; i < 10; i++) add('speedline', { x: src.x + rnd(-14, 14), y: src.y - rnd(2, 20), dur: .35, delay: rnd(0, .3) }); flashS(.1, '#c0e0ff'); break; }
-      default: break;
+  const EP = { fire: PAL.fire, water: PAL.ice, wind: PAL.bolt, holy: PAL.holy, poison: PAL.poison, dark: PAL.dark, earth: PAL.wood, neutral: PAL.smoke };
+  const palOf = sk => (sk && (sk.c === 'poison' ? PAL.poison : sk.c === 'blood' ? PAL.blood : EP[sk.el])) || PAL.holy;
+  const AUR = { red: PAL.fire, shield: PAL.blue, blue: PAL.bolt, gold: PAL.holy, green: PAL.heal, dark: PAL.dark };
+  // sk = skill node, src = caster, c = centre point, w = wave index (multi-hit), r = effective radius
+  function cast(sk, src, c, w = 0, r) {
+    c = c || src; r = r || sk.r || 30; const pal = palOf(sk), f = sk.fx, x = c.x, y = c.y;
+    if (sk.type === 'buff') { const a = AUR[sk.aura] || PAL.holy;
+      add('ring', { x: src.x, y: src.y, r: 26, col: a[3], col2: a[0], dur: .6, ground: true }); add('pillar', { x: src.x, y: src.y, w: 9, dur: .8, pal: a, soft: true });
+      if (sk.aura === 'blue') for (let i = 0; i < 10; i++) add('speedline', { x: src.x + rnd(-14, 14), y: src.y - rnd(2, 22), dur: .35, delay: rnd(0, .2) });
+      if (sk.aura === 'shield') { add('burstdome', { x: src.x, y: src.y - 11, dur: .4 }); flashS(.1, '#9fd0ff'); }
+      if (sk.aura === 'red') { embers(src.x, src.y - 8, PAL.fire, 14, 50, 40, [.4, .8], [3, 1], 20); shake(1, .12); }
+      if (sk.aura === 'dark') puff(src.x, src.y - 6, PAL.dark, 8, 8, 20, [.5, 1]);
+      embers(src.x, src.y - 6, a, 12, 24, 36, [.6, 1.1], [2, 1], -20); return; }
+    switch (f) {
+      case 'heal': case 'mass_heal': { const big = f === 'mass_heal'; add('ring', { x: src.x, y: src.y, r: big ? 42 : 20, col: PAL.heal[2], col2: PAL.heal[0], dur: .6, ground: true }); add('pillar', { x: src.x, y: src.y, w: big ? 12 : 8, dur: .7, pal: PAL.heal, soft: true });
+        for (let i = 0; i < (big ? 12 : 6); i++) P({ x: src.x + rnd(-(big ? 22 : 10), big ? 22 : 10), y: src.y - rnd(0, 6), vy: -rnd(14, 30), life: rnd(.7, 1.2), s0: 5, s1: 5, cols: PAL.heal, shape: 'plus', delay: rnd(0, .3) }); return; }
+      case 'quake': add('ring', { x, y, r, col: '#e8c890', col2: '#fff', dur: .5, ground: true }); add('ring', { x, y, r: r * .6, col: '#c89a5a', col2: '#ffe9a0', dur: .4, ground: true, delay: .08 }); puff(x, y - 2, ['#c8b890', '#9a8a6a', '#6a5a46'], 12, r * .7, 16, [.5, 1], [3, 6]); shake(3, .25); break;
+      case 'whirl': for (let i = 0; i < 3; i++) add('blade', { x, y: y - 8, r: r * .62, a0: i / 3 * TAU, dur: .6, src: c, spin: 11 }); add('ring', { x, y, r, col: '#e8f0ff', col2: '#9fb4d8', dur: .45, ground: true }); shake(1.5, .2); break;
+      case 'fire_nova': case 'napalm': add('ring', { x, y, r, col: PAL.fire[2], col2: PAL.fire[0], dur: .5, ground: true }); add('ring', { x, y, r: r * .6, col: PAL.fire[3], col2: PAL.fire[1], dur: .4, ground: true, delay: .06 });
+        for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; add('flame', { x: x + Math.cos(a) * r * .8, y: y + Math.sin(a) * r * .8 * .55, dur: .55, h: rnd(14, 24), delay: rnd(0, .2) }); } embers(x, y - 6, PAL.fire, 24, 70, 50, [.5, 1], [3, 1], 40); shake(2, .2); flashS(.2, '#ffb060'); break;
+      case 'meteor': add('meteor', { x, y, r, dur: .42 }); break;
+      case 'megabomb': explode(x, y, r); break;
+      case 'bomb': case 'cluster': { const n = f === 'cluster' ? 5 : 1; for (let i = 0; i < n; i++) { const a = rnd(0, TAU), d = n > 1 ? rnd(0, r * .7) : 0; add('impact', { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .6 - 4, size: 12, pal: PAL.fire, dur: .3, delay: i * .08 }); add('ring', { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .6, r: r * (n > 1 ? .5 : 1), col: PAL.fire[2], col2: PAL.fire[0], dur: .4, ground: true, delay: i * .08 }); } embers(x, y - 4, PAL.fire, 16, 60, 40, [.4, .8], [3, 1], 40); puff(x, y - 4, PAL.smoke, 5, r * .4, 14, [.6, 1.1]); shake(2, .18); break; }
+      case 'acid': add('ring', { x, y, r, col: PAL.poison[2], col2: PAL.poison[0], dur: .55, ground: true }); add('cloud', { x, y: y - 3, r: r * .8, dur: .9 }); for (let i = 0; i < 14; i++) P({ x: x + rnd(-r, r) * .8, y: y + rnd(-r, r) * .4, vy: -rnd(6, 20), g: 40, life: rnd(.5, 1), s0: 3, s1: 1, cols: PAL.poison }); break;
+      case 'cloud': add('ring', { x, y, r, col: pal[2], col2: pal[0], dur: .6, ground: true }); add('cloud', { x, y: y - 3, r: r * .8, dur: 1 }); puff(x, y, pal, 8, r * .6, 14, [.6, 1.2]); break;
+      case 'smoke': puff(x, y - 4, PAL.smoke, 16, r * .7, 14, [.7, 1.4], [5, 10]); add('ring', { x, y, r, col: PAL.smoke[2], col2: PAL.smoke[0], dur: .6, ground: true }); break;
+      case 'coil': add('ring', { x, y, r, col: '#e8c84a', col2: '#fff', dur: .5, ground: true }); add('ring', { x, y, r: r * .5, col: '#8a8a96', col2: '#e8e8f0', dur: .4, ground: true, delay: .05 }); embers(x, y - 4, ['#fff', '#ffe066', '#c8a030'], 16, 70, 30, [.3, .6], [2, 1], 60); break;
+      case 'icebolt': add('ice', { x, y, r: Math.max(r, 16), dur: .8 }); embers(x, y - 6, PAL.ice, 10, 40, 20, [.3, .6]); break;
+      case 'ice_nova': case 'blizzard': add('ring', { x, y, r, col: PAL.ice[2], col2: PAL.ice[0], dur: .55, ground: true }); add('ice', { x, y, r, dur: 1.1 }); for (let i = 0; i < 24; i++) { const a = rnd(0, TAU), d = rnd(0, r); P({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .6, vx: rnd(-6, 6), vy: rnd(-26, -6), life: rnd(.6, 1.1), s0: 2, s1: 1, cols: PAL.ice, shape: 'star' }); } if (f === 'blizzard') add('cloud', { x, y: y - 50, r: r * .9, dur: 1.2, col: 'storm' }); break;
+      case 'bolt': add('lightning', { x, y, dur: .3, big: true }); break;
+      case 'storm': add('cloud', { x, y: y - 62, r: r * .95, dur: 1.5, col: 'storm' }); for (let i = 0; i < 8; i++) { const a = rnd(0, TAU), d = rnd(0, r * .85); add('lightning', { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .6, dur: .3, delay: .2 + i * .14 }); } break;
+      case 'holy_nova': add('ring', { x, y, r, col: PAL.holy[3], col2: PAL.holy[0], dur: .6, ground: true }); add('ring', { x, y, r: r * .5, col: PAL.holy[2], col2: PAL.holy[0], dur: .45, ground: true, delay: .08 }); add('rays', { x, y: y - 8, r, dur: .6 }); embers(x, y - 6, PAL.holy, 18, 60, 36, [.5, 1], [3, 1], -10); flashS(.2, '#fff4c0'); break;
+      case 'divine': add('pillar', { x, y, w: 14, dur: .9, pal: PAL.holy, soft: true, tall: 120 }); add('ring', { x, y, r, col: PAL.holy[3], col2: PAL.holy[0], dur: .7, ground: true }); add('rays', { x, y: y - 8, r: r * 1.1, dur: .8 }); flashS(.3, '#fff4c0'); shake(1.5, .2); break;
+      case 'holybeam': add('pillar', { x, y, w: 8, dur: .55, pal: PAL.holy }); add('ring', { x, y, r: Math.max(16, r * .6), col: PAL.holy[3], col2: PAL.holy[0], dur: .4, ground: true }); embers(x, y - 6, PAL.holy, 12, 30, 30, [.4, .8]); break;
+      case 'arrow_rain': for (let i = 0; i < 16; i++) { const a = rnd(0, TAU), d = Math.sqrt(R2()) * r; add('arrowfall', { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .6, dur: .22, delay: rnd(0, .5) }); } break;
+      case 'trap': add('trapburst', { x, y, r, dur: .8 }); break;
+      case 'falcon': add('impact', { x, y: y - 6, size: 12, pal: ['#fff', '#fff0c8', '#e8c890'], dur: .26 }); break;
+      default: add('ring', { x, y, r: Math.min(r, 40), col: pal[2], col2: pal[0], dur: .35, ground: true }); break;
     }
   }
 
   /* ====================== hits (at the moment damage lands) ====================== */
   function hit(sk, t, basic, crit, src) {
-    const x = t.x, y = t.y - 6, id = sk ? sk.id : null, dir = src && src.x > t.x ? -1 : 1;
-    const spark = (pal, n = 6) => embers(x, y, pal, n, 50, 16, [.2, .45], [2, 1], 80);
+    const x = t.x, y = t.y - 6, f = sk ? sk.fx : null, dir = src && src.x > t.x ? -1 : 1, pal = palOf(sk);
+    const spark = (p2, n = 6) => embers(x, y, p2, n, 50, 16, [.2, .45], [2, 1], 80);
     if (!sk) { // basic attack
-      if (basic && src && src.ranged) { add('impact', { x, y, size: 5, pal: src.magic ? PAL.fire : PAL.wood, dur: .2 }); spark(src.magic ? PAL.holy : PAL.wood, 4); }
+      if (src && src.ranged) { add('impact', { x, y, size: 5, pal: src.magic ? PAL.holy : PAL.wood, dur: .2 }); spark(src.magic ? PAL.holy : PAL.wood, 4); }
       else add('slash', { x, y, dir, r: 11, pal: [PAL.smoke[0], '#ffffff', '#cfd8ff'], dur: .16, tilt: rnd(-.5, .5) });
       if (crit) { add('impact', { x, y, size: 11, pal: PAL.holy, dur: .25 }); shake(1.2, .1); } return; }
-    switch (id) {
-      case 'pstrike': add('slash', { x, y, dir, r: 17, pal: ['#fff', '#ffe9a0', '#ffb347'], dur: .24, tilt: -.3, thick: 2 }); add('impact', { x, y, size: 11, pal: PAL.fire, dur: .25 }); spark(PAL.fire, 10); shake(2, .15); break;
-      case 'bash': add('ring', { x, y: t.y, r: 22, col: '#ffe9a0', col2: '#fff', dur: .35, ground: true }); add('impact', { x, y, size: 13, pal: ['#fff', '#ffe066', '#ffb347'], dur: .28 }); puff(x, t.y - 2, PAL.smoke, 5, 8, 10, [.3, .6], [3, 5]); spark(['#fff', '#ffe066'], 10); shake(2.5, .18); break;
-      case 'envenom': add('slash', { x, y, dir, r: 14, pal: PAL.poison, dur: .22, tilt: .4, thick: 2 }); for (let i = 0; i < 8; i++) P({ x: x + rnd(-6, 6), y: y - 4, vx: rnd(-10, 10), vy: rnd(-20, -4), g: 90, life: rnd(.4, .8), s0: 2, s1: 2, cols: PAL.poison }); break;
-      case 'shadow': add('slash', { x, y, dir, r: 17, pal: PAL.dark, dur: .22, tilt: -.7, thick: 2 }); add('slash', { x, y, dir: -dir, r: 17, pal: PAL.dark, dur: .22, tilt: .7, thick: 2, delay: .07 }); puff(x, y, PAL.dark, 8, 8, 16, [.4, .8], [3, 6]); shake(1.5, .12); break;
-      case 'firebolt': add('flame', { x, y: t.y, dur: .5, h: 22, w: 6 }); add('impact', { x, y, size: 10, pal: PAL.fire, dur: .25 }); add('ring', { x, y: t.y, r: 16, col: PAL.fire[3], col2: PAL.fire[1], dur: .3, ground: true }); embers(x, y, PAL.fire, 16, 55, 30, [.3, .7], [3, 1], 40); shake(1, .1); break;
-      case 'thunder': add('lightning', { x, y: t.y, dur: .3, big: true }); break;
-      case 'holylight': add('pillar', { x, y: t.y, w: 8, dur: .55, pal: PAL.holy }); add('ring', { x, y: t.y, r: 16, col: PAL.holy[3], col2: PAL.holy[0], dur: .4, ground: true }); embers(x, y, PAL.holy, 14, 30, 30, [.4, .8], [2, 1], -40); break;
-      case 'dstrafe': add('impact', { x, y, size: 6, pal: PAL.wood, dur: .18 }); spark(PAL.wood, 5); break;
-      case 'falcon': add('impact', { x, y, size: 12, pal: ['#fff', '#fff0c8', '#e8c890'], dur: .26 }); for (let i = 0; i < 8; i++) P({ x, y, vx: rnd(-40, 40), vy: rnd(-40, -4), g: 80, drag: .8, life: rnd(.5, .9), s0: 2, s1: 1, cols: ['#fff', '#e8dcc0', '#b89a6a'], fade: true }); shake(1.5, .1); break;
-      default: add('impact', { x, y, size: 8, pal: PAL.fire, dur: .2 }); spark(PAL.fire, 6);
+    if (sk.type === 'aoe') { add('impact', { x, y, size: 6, pal, dur: .18 }); spark(pal, 3); if (crit) { add('impact', { x, y, size: 11, pal: PAL.holy, dur: .25 }); } return; }
+    switch (f) {
+      case 'slash': add('slash', { x, y, dir, r: sk.big ? 21 : 17, pal: sk.c === 'poison' ? PAL.poison : sk.c === 'blood' ? PAL.blood : sk.c === 'dark' ? PAL.dark : ['#fff', '#ffe9a0', '#ffb347'], dur: .24, tilt: -.3, thick: 2 }); add('impact', { x, y, size: sk.big ? 14 : 10, pal: sk.c === 'poison' ? PAL.poison : PAL.fire, dur: .25 }); spark(sk.c === 'poison' ? PAL.poison : PAL.fire, 8); shake(sk.big ? 3 : 1.5, .14); break;
+      case 'stab': add('slash', { x, y, dir, r: 15, pal: sk.c === 'poison' ? PAL.poison : PAL.dark, dur: .2, tilt: .4, thick: 2 }); add('slash', { x, y, dir: -dir, r: 15, pal: sk.c === 'poison' ? PAL.poison : PAL.dark, dur: .2, tilt: -.5, thick: 2, delay: .06 }); spark(pal, 6); break;
+      case 'bash': add('ring', { x, y: t.y, r: 22, col: '#ffe9a0', col2: '#fff', dur: .35, ground: true }); add('impact', { x, y, size: 13, pal: ['#fff', '#ffe066', '#ffb347'], dur: .28 }); puff(x, t.y - 2, PAL.smoke, 4, 6, 10, [.3, .6]); shake(2.5, .16); break;
+      case 'firebolt': add('flame', { x, y: t.y, dur: .5, h: 22, w: 6 }); add('impact', { x, y, size: 10, pal: PAL.fire, dur: .25 }); add('ring', { x, y: t.y, r: 16, col: PAL.fire[3], col2: PAL.fire[1], dur: .3, ground: true }); spark(PAL.fire, 8); break;
+      case 'icebolt': add('impact', { x, y, size: 10, pal: PAL.ice, dur: .25 }); add('ice', { x, y: t.y, r: 12, dur: .7 }); spark(PAL.ice, 8); break;
+      case 'bolt': add('lightning', { x, y: t.y, dur: .3, big: true }); break;
+      case 'holybeam': add('pillar', { x, y: t.y, w: 8, dur: .5, pal: PAL.holy }); add('ring', { x, y: t.y, r: 16, col: PAL.holy[3], col2: PAL.holy[0], dur: .4, ground: true }); embers(x, y, PAL.holy, 12, 30, 30, [.4, .8]); break;
+      case 'arrow': add('impact', { x, y, size: 6, pal: PAL.wood, dur: .18 }); spark(PAL.wood, 4); break;
+      case 'falcon': add('impact', { x, y, size: 12, pal: ['#fff', '#fff0c8', '#e8c890'], dur: .26 }); for (let i = 0; i < 8; i++) P({ x, y, vx: rnd(-40, 40), vy: rnd(-40, -4), g: 80, drag: .8, life: rnd(.5, .9), s0: 2, s1: 1, cols: ['#fff', '#e8e8e8', '#c8c8d0'] }); break;
+      case 'bomb': case 'cluster': case 'napalm': case 'acid': case 'coil': add('impact', { x, y, size: 10, pal: f === 'acid' ? PAL.poison : f === 'coil' ? ['#fff', '#ffe066'] : PAL.fire, dur: .25 }); spark(f === 'acid' ? PAL.poison : PAL.fire, 6); break;
+      default: add('impact', { x, y, size: 8, pal, dur: .2 }); spark(pal, 6);
     }
     if (crit) { add('impact', { x, y, size: 15, pal: PAL.holy, dur: .3 }); shake(1.5, .12); }
   }
+  function chain(a, b) { const n = 6; for (let i = 0; i <= n; i++) { const u = i / n; P({ x: a.x + (b.x - a.x) * u + rnd(-2, 2), y: a.y - 8 + (b.y - a.y) * u + rnd(-3, 3), life: .22, s0: 2, s1: 1, cols: PAL.bolt }); } add('impact', { x: b.x, y: b.y - 6, size: 6, pal: PAL.bolt, dur: .15 }); }
+  function dotTick(m, d) { const pal = d.c === 'poison' ? PAL.poison : d.c === 'blood' ? PAL.blood : EP[d.el] || PAL.fire; for (let i = 0; i < 3; i++) P({ x: m.x + rnd(-4, 4), y: m.y - rnd(2, 12), vy: -rnd(6, 16), g: d.c === 'blood' ? 60 : 0, life: rnd(.3, .6), s0: 3, s1: 1, cols: pal }); }
 
   /* ====================== projectiles ====================== */
   function projTick(q, dt) {
     q.fxT = (q.fxT || 0) + dt; const k = q.kind;
     if (k === 'fire') { if (q.fxT > .016) { q.fxT = 0; P({ x: q.x + rnd(-1, 1), y: q.y + rnd(-1, 1), vx: rnd(-6, 6), vy: rnd(-12, 0), life: rnd(.25, .45), s0: 5, s1: 1, cols: PAL.fire, fade: false }); } }
+    else if (k === 'ice') { if (q.fxT > .025) { q.fxT = 0; P({ x: q.x, y: q.y, vx: rnd(-6, 6), vy: rnd(-6, 6), life: .4, s0: 3, s1: 1, cols: PAL.ice, shape: 'star' }); } }
+    else if (k === 'flask') { if (q.fxT > .04) { q.fxT = 0; P({ x: q.x, y: q.y, vx: rnd(-6, 6), vy: rnd(-10, 0), life: .35, s0: 2, s1: 1, cols: PAL.poison }); } }
     else if (k === 'mag') { if (q.fxT > .03) { q.fxT = 0; P({ x: q.x, y: q.y, vx: rnd(-8, 8), vy: rnd(-8, 8), life: .35, s0: 3, s1: 1, cols: q.pal || PAL.holy }); } }
     else if (k === 'arrow' || k === 'falcon') { if (q.fxT > .02) { q.fxT = 0; P({ x: q.x - Math.cos(q.a) * 5, y: q.y - Math.sin(q.a) * 5, life: .22, s0: 2, s1: 1, cols: ['#ffffff', '#e8e0c0', '#9a9a8a'], fade: true }); } }
   }
   function drawProj(g, q) {
     const x = Math.round(q.x), y = Math.round(q.y), k = q.kind, ca = Math.cos(q.a), sa = Math.sin(q.a);
     if (k === 'fire') { const f = Math.floor(performance.now() / 70) % 2; g.fillStyle = PAL.fire[3]; g.fillRect(x - 3, y - 2, 6, 5); g.fillRect(x - 2, y - 3, 4, 7); g.fillStyle = PAL.fire[2]; g.fillRect(x - 2, y - 2, 4, 4); g.fillStyle = PAL.fire[1]; g.fillRect(x - 1, y - 1, 2, 2 + f); g.fillStyle = '#fff'; g.fillRect(x, y - 1, 1, 1); }
+    else if (k === 'ice') { g.fillStyle = PAL.ice[3]; g.fillRect(x - 1, y - 3, 3, 7); g.fillRect(x - 3, y - 1, 7, 3); g.fillStyle = PAL.ice[0]; g.fillRect(x, y - 2, 1, 5); g.fillRect(x - 2, y, 5, 1); }
+    else if (k === 'flask') { const r0 = performance.now() / 90 % 4 | 0; g.fillStyle = '#cfe8f0'; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = '#5ad08a'; g.fillRect(x - 2, y + (r0 & 1), 5, 3 - (r0 & 1)); g.fillStyle = '#8b5a2b'; g.fillRect(x - 1, y - 4, 3, 2); g.fillStyle = '#fff'; g.fillRect(x - 1, y - 1, 1, 1); }
     else if (k === 'mag') { const c = q.pal || (q.col ? ['#fff', '#fff', q.col, q.col] : PAL.holy); g.fillStyle = c[3]; g.fillRect(x - 2, y - 1, 5, 3); g.fillRect(x - 1, y - 2, 3, 5); g.fillStyle = c[1]; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = '#fff'; g.fillRect(x, y, 1, 1); }
     else if (k === 'arrow') { for (let i = -4; i <= 3; i++) { g.fillStyle = i === 3 ? '#e8f0ff' : i < -2 ? '#c8323a' : '#c89a5a'; g.fillRect(Math.round(q.x + ca * i), Math.round(q.y + sa * i), 1, 1); } g.fillStyle = '#fff'; g.fillRect(Math.round(q.x + ca * 4), Math.round(q.y + sa * 4), 1, 1); }
     else if (k === 'falcon') { const fl = Math.floor(performance.now() / 60) % 2; g.fillStyle = '#fff'; g.fillRect(x - 3, y - 1, 7, 3); g.fillStyle = '#b89a6a'; g.fillRect(x - 2, y + 1, 5, 1); g.fillStyle = '#e8dcc0'; g.fillRect(x + 3, y - 2, 2, 2); g.fillStyle = '#ffb347'; g.fillRect(x + 5, y - 1, 1, 1);
@@ -99,16 +122,18 @@
   /* persistent auras (guard dome / bless sparkle / haste trail) */
   let aT = 0;
   function persist(p, dt, moving) {
-    aT += dt;
-    if (p.bless > 0 && aT > .12) { P({ x: p.x + rnd(-8, 8), y: p.y - rnd(0, 4), vy: -rnd(14, 26), life: .9, s0: 2, s1: 1, cols: PAL.holy }); }
-    if (p.haste > 0 && moving && aT > .05) { P({ x: p.x - p.face * 4, y: p.y - rnd(2, 16), vx: -p.face * 20, life: .3, s0: 3, s1: 1, cols: PAL.blue, fade: true }); }
-    if (aT > .12) aT = 0;
+    aT += dt; const A = p.auras || {};
+    if (aT > .1) { aT = 0;
+      if (A.gold) P({ x: p.x + rnd(-8, 8), y: p.y - rnd(0, 4), vy: -rnd(14, 26), life: .9, s0: 2, s1: 1, cols: PAL.holy });
+      if (A.green) P({ x: p.x + rnd(-8, 8), y: p.y - rnd(0, 10), vy: -rnd(8, 18), life: .8, s0: 3, s1: 1, cols: PAL.heal, shape: 'plus' });
+      if (A.red) P({ x: p.x + rnd(-6, 6), y: p.y - rnd(0, 6), vy: -rnd(16, 30), life: .5, s0: 3, s1: 1, cols: PAL.fire });
+      if (A.dark) P({ x: p.x + rnd(-8, 8), y: p.y - rnd(0, 12), vy: -rnd(4, 12), life: .8, s0: 3, s1: 1, cols: PAL.dark });
+      if (A.blue && moving) for (let i = 0; i < 2; i++) P({ x: p.x - p.face * 4, y: p.y - rnd(2, 16), vx: -p.face * 20, life: .3, s0: 3, s1: 1, cols: PAL.blue, fade: true }); }
   }
   function drawDome(g, p, T) {
-    if (!(p.guard > 0)) return; const cx = Math.round(p.x), cy = Math.round(p.y - 11), rx = 15, ry = 19, a = Math.min(1, p.guard * 1.5);
+    const a0 = p.auras && p.auras.shield || (p.shieldHp > 0 ? 1 : 0); if (!(a0 > 0)) return; const cx = Math.round(p.x), cy = Math.round(p.y - 11), rx = 15, ry = 19, a = Math.min(1, a0);
     g.save(); g.globalAlpha = .13 * a; g.fillStyle = PAL.blue[3]; for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y / ry) ** 2)); g.fillRect(cx - w, cy + y, w * 2, 1); }
-    g.globalAlpha = .75 * a; for (let i = 0; i < 64; i++) { const an = i / 64 * TAU, x = Math.round(cx + Math.cos(an) * rx), y = Math.round(cy + Math.sin(an) * ry); g.fillStyle = PAL.blue[(i + Math.floor(T * 10)) % 6 === 0 ? 0 : 2]; g.fillRect(x, y, 1, 1); }
-    g.globalAlpha = .35 * a; g.fillStyle = PAL.blue[1]; for (let y = -ry + 3; y < ry; y += 4) { const w = Math.round(rx * Math.sqrt(1 - (y / ry) ** 2)); for (let x = -w + ((y / 4 & 1) ? 3 : 0); x < w - 1; x += 6) g.fillRect(cx + x, cy + y, 2, 1); }
+    g.globalAlpha = .75 * a; g.fillStyle = PAL.blue[1]; for (let i = 0; i < 64; i++) { const an = i / 64 * TAU; g.fillRect(Math.round(cx + Math.cos(an) * rx), Math.round(cy + Math.sin(an) * ry), 1, 1); }
     const sw = (T * 2) % TAU; g.globalAlpha = .9 * a; g.fillStyle = '#fff'; for (let i = 0; i < 8; i++) { const an = sw + i * .09; g.fillRect(Math.round(cx + Math.cos(an) * rx), Math.round(cy + Math.sin(an) * ry), 1, 1); } g.restore();
   }
 
@@ -170,7 +195,7 @@
   }
 
   window.FX = {
-    cast, hit, projTick, drawProj, levelUp, poof, persist, update, reset, add, shake,
+    cast, hit, chain, dotTick, projTick, drawProj, levelUp, poof, persist, update, reset, add, shake,
     drawGround: g => drawFx(g, performance.now() / 1000, true),
     drawAir: (g, T) => { drawFx(g, T, false); drawParts(g); },
     drawDome,

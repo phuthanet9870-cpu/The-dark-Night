@@ -182,3 +182,20 @@ body.touch #stage.sm #chat{bottom:152px}
 body.touch #menugrid{bottom:60px;grid-template-columns:repeat(5,54px);gap:4px;padding:6px}
 body.touch #menugrid button{height:44px;font-size:10px}
 body.touch #menugrid button span{font-size:17px}
+
+/* ---- class picker ---- */
+#clspick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;max-width:520px}
+.ccard{background:#0d1530cc;border:2px solid #34456e;border-radius:10px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:#dfe8ff}
+.ccard canvas{width:52px;height:78px;image-rendering:pixelated}
+.ccard b{font-size:13px}.ccard small{color:#8fa4d8;font-size:10px}.ccard i{font-style:normal;font-size:10px;color:#ffd98a}.ccard span{font-size:10px;color:#9fb2dd}
+.ccard.on{border-color:var(--gold2);box-shadow:0 0 12px #e6b43288;background:#1b2a58}
+#clsinfo{min-height:34px;font-size:12px;color:#c9d8ff;margin:0}
+/* ---- skill tree ---- */
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:5px;margin:4px 0 8px}
+.sknode{position:relative;background:#101a38;border:2px solid #2f3d66;border-radius:8px;padding:4px 3px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px}
+.sknode .ic{font-size:20px;line-height:22px}.sknode .nm{font-size:10px;line-height:11px;color:#cfd9f5}.sknode .lv{font-size:10px;color:#8fa4d8}
+.sknode.lock{opacity:.4}.sknode.has{border-color:#5a7ac8}.sknode.max{border-color:#e6b432;background:#2a2410}.sknode.open{border-color:#6fa070}.sknode.ready{border-color:#68d391;box-shadow:0 0 8px #68d39188}
+.sknode.act::after{content:"";position:absolute;top:2px;right:2px;width:6px;height:6px;background:#e6b432;border-radius:50%}
+.sknode.sel{outline:2px solid #fff}
+.skdet{background:#0b1226;border:1px solid #3a4a7a;border-radius:8px;padding:6px 8px;margin:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.skdet small{display:block;color:#aab9e4;margin-top:2px}.skbtns{display:flex;gap:4px}

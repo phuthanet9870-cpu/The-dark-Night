@@ -114,33 +114,86 @@
   P('x_gear', 2, 3, 'Tinker Gear', { aspdP: [3, 2.5], critA: [2, 1.5] }, { need: { x_shock: 2 }, d: 'เฟืองกลปรับแต่ง โจมตีเร็วขึ้น' });
   B('x_over', 2, 4, 'Overclock', [30, 3], 40, [14, 2], { aspdP: [22, 5], cdr: [15, 4] }, { aura: 'blue', need: { x_gear: 2, x_cryo: 2 }, d: 'โอเวอร์คล็อก เร่งทุกอย่างสุดขีด' });
 
-  /* ================= CLASSES ================= */
-  const J = (id, o) => { const br = o.br; const j = Object.assign({ id, look: id, sk: Object.keys(SK).filter(k => k.startsWith(o.px)) }, o); j.br.forEach((b, i) => { b.ord = j.sk.filter(k => SK[k].br === i); }); JOBS[id] = j; };
-  const JOBS = {};
-  J('warrior', { px: 'w_', n: 'นักรบ', e: 'Warrior', icon: '⚔', role: 'แนวหน้า ถึก ตีใกล้', diff: 1, hp: 85, hpL: 15, mp: 12, mpL: 2, range: 20, aspd: .9, w: 'sword', wt: 'sword', type: 'melee', d: 'ผู้กล้าแห่งแนวหน้า เลือกเป็นนักรบคลั่ง ผู้พิทักษ์โล่ หรือปรมาจารย์ดาบ',
-    br: [{ n: 'Berserker', t: 'นักรบคลั่ง', i: '🩸', d: 'ดาเมจเดี่ยวสูง เลือดไหล ดูดเลือด ปลิดชีพ', sw: { str: 4, agi: 2, vit: 2, dex: 1.5, luk: 1 } },
-      { n: 'Guardian', t: 'ผู้พิทักษ์', i: '🛡', d: 'ถึกสุดๆ โล่ มึน สะท้อนดาเมจ', sw: { vit: 4, str: 3, dex: 1, agi: 1 } },
-      { n: 'Blademaster', t: 'ปรมาจารย์ดาบ', i: '🌪', d: 'ตีวงกว้าง คริติคอล ตะโกนเสริมพลัง', sw: { str: 3, agi: 3, dex: 2, luk: 2, vit: 1 } }] });
-  J('mage', { px: 'm_', n: 'จอมเวท', e: 'Mage', icon: '🔮', role: 'เวทระยะไกล ดาเมจสูง เปราะบาง', diff: 2, hp: 40, hpL: 7, mp: 38, mpL: 6, range: 95, aspd: 1.1, w: 'staff', wt: 'staff', type: 'magic', d: 'ผู้ควบคุมธาตุ เลือกสายไฟ น้ำแข็ง หรือสายฟ้า',
-    br: [{ n: 'Pyromancer', t: 'จอมเพลิง', i: '🔥', d: 'เผาไหม้ ระเบิดวงกว้าง อุกกาบาต', sw: { int: 4, dex: 2, vit: 1.5, agi: 1 } },
-      { n: 'Cryomancer', t: 'จอมน้ำแข็ง', i: '❄', d: 'หน่วงและแช่แข็ง คุมสนามรบ เกราะน้ำแข็ง', sw: { int: 4, dex: 2.5, vit: 2, agi: 1 } },
-      { n: 'Stormcaller', t: 'จอมสายฟ้า', i: '⚡', d: 'สายฟ้ากระโดด เสริมพลังเวท พายุฟ้าผ่า', sw: { int: 4, dex: 2, agi: 2, luk: 1.5, vit: 1 } }] });
-  J('archer', { px: 'a_', n: 'นักธนู', e: 'Archer', icon: '🏹', role: 'ยิงไกล ว่องไว คริติคอล', diff: 2, hp: 50, hpL: 9, mp: 22, mpL: 3, range: 105, aspd: .8, w: 'bow', wt: 'bow', type: 'ranged', d: 'นักยิงแม่นปืน เลือกเป็นพลแม่นธนู พลยิงรัว หรือนักวางกับดัก',
-    br: [{ n: 'Marksman', t: 'พลแม่นธนู', i: '🎯', d: 'ยิงนัดเดียวหนักๆ คริติคอล ปลิดชีพ', sw: { dex: 4, luk: 2.5, agi: 2, str: 1, vit: 1 } },
-      { n: 'Ranger', t: 'พลยิงรัว', i: '🌧', d: 'ยิงหลายดอก ฝนธนู ความเร็วโจมตี', sw: { dex: 4, agi: 3.5, str: 1, vit: 1.5 } },
-      { n: 'Trapper', t: 'นักวางกับดัก', i: '🪤', d: 'กับดัก พิษ เหยี่ยว และการหลบหลีก', sw: { dex: 4, int: 1.5, agi: 2, luk: 2, vit: 1.5 } }] });
-  J('cleric', { px: 'c_', n: 'นักบวช', e: 'Cleric', icon: '✝', role: 'ฮีล เสริมพลัง ตีศักดิ์สิทธิ์', diff: 2, hp: 60, hpL: 11, mp: 34, mpL: 5, range: 20, aspd: 1.0, w: 'mace', wt: 'mace', type: 'melee', d: 'ผู้รับใช้แสงสว่าง เลือกเป็นผู้รักษา ผู้พิพากษา หรือผู้สนับสนุน',
-    br: [{ n: 'Healer', t: 'ผู้รักษา', i: '💚', d: 'ฮีลแรง ฟื้นฟูต่อเนื่อง โล่ศักดิ์สิทธิ์', sw: { int: 4, vit: 3, dex: 1.5, agi: 1 } },
-      { n: 'Templar', t: 'ผู้พิพากษา', i: '☀', d: 'เวทศักดิ์สิทธิ์โจมตี ตัดสิน คลื่นแสง', sw: { int: 4, dex: 2, vit: 2, str: 1 } },
-      { n: 'Support', t: 'ผู้สนับสนุน', i: '🛡', d: 'อวยพร เร่งความเร็ว โล่ป้องกัน ลดต้นทุนสกิล', sw: { int: 3, vit: 3, dex: 2, agi: 2 } }] });
-  J('rogue', { px: 'r_', n: 'โจร', e: 'Rogue', icon: '🗡', role: 'ตีเร็ว คริติคอล หลบเก่ง', diff: 3, hp: 55, hpL: 10, mp: 18, mpL: 3, range: 18, aspd: .62, w: 'dagger', wt: 'dagger', type: 'melee', d: 'นักฆ่าเงามืด เลือกสายลอบสังหาร เงา หรือวางยาพิษ',
-    br: [{ n: 'Assassin', t: 'นักลอบสังหาร', i: '💀', d: 'คริติคอลสูง ปลิดชีพ ตราแห่งความตาย', sw: { agi: 4, str: 3, luk: 3, dex: 2, vit: 1 } },
-      { n: 'Shadow Dancer', t: 'นักเต้นเงา', i: '🌑', d: 'หลบหลีก ฟันรัว ควันพราง ใบมีดหมุน', sw: { agi: 4.5, luk: 2, str: 2.5, dex: 2, vit: 1.5 } },
-      { n: 'Poisoner', t: 'นักวางยา', i: '☠', d: 'พิษต่อเนื่อง หมอกพิษ โรคระบาด', sw: { agi: 3.5, dex: 3, str: 2.5, luk: 2, vit: 1 } }] });
-  J('alchemist', { px: 'x_', n: 'นักเล่นแร่แปรธาตุ', e: 'Alchemist', icon: '⚗', role: 'ระเบิด ยา และเครื่องกล', diff: 3, hp: 60, hpL: 11, mp: 26, mpL: 4, range: 85, aspd: .95, w: 'flask', wt: 'mace', type: 'ranged', d: 'นักทดลองสุดแปลก เลือกเป็นนักระเบิด นักปรุงยา หรือนักประดิษฐ์',
-    br: [{ n: 'Bomber', t: 'นักระเบิด', i: '💣', d: 'ระเบิดวงกว้าง เพลิงเหนียว ทำลายล้าง', sw: { dex: 4, int: 2.5, str: 1.5, vit: 1.5, agi: 1.5 } },
-      { n: 'Brewer', t: 'นักปรุงยา', i: '🧪', d: 'ฮีล เสริมพลัง ผิวหิน ยาอมตะ', sw: { int: 3, vit: 3, dex: 2.5, agi: 1.5 } },
-      { n: 'Gadgeteer', t: 'นักประดิษฐ์', i: '⚙', d: 'กรด ช็อตไฟฟ้า แช่แข็ง เร่งเครื่อง', sw: { dex: 4, agi: 2.5, int: 2, vit: 1.5, luk: 1.5 } }] });
+
+  /* ===== extra hand-authored skills for the second path of each class ===== */
+  S('w_charge', 1, 2, 'Shield Charge', { mp: [10, 1.4], cd: 6, mult: [1.1, .15], st: { stun: [.6, .1], slow: [2, .2] }, fx: 'bash', need: { w_bash: 2 }, d: 'พุ่งชนด้วยโล่ ศัตรูมึนและช้า' });
+  P('w_oath', 1, 2, 'Iron Oath', { hpP: [3, 2], dr: [1, .8], reflect: [2, 1.5] }, { d: 'คำสาบานเหล็ก ถึกและสะท้อนดาเมจเล็กน้อย' });
+  B('w_second', 1, 3, 'Second Wind', [16, 2], 30, [8, 1], { regen: [2, .6] }, { aura: 'green', ab: 'hurt', need: { w_guard: 2 }, d: 'ลมหายใจที่สอง ฟื้น HP ต่อเนื่อง' });
+  S('w_hammer', 1, 3, 'Hammer Fall', { mp: [20, 2], cd: 12, mult: [2.4, .4], st: { stun: [1, .15] }, fx: 'bash', big: 1, need: { w_charge: 2 }, d: 'ทุบค้อนลงหนักๆ มึนนาน' });
+  S('w_stomp', 1, 3, 'Titan Stomp', { type: 'aoe', self: true, r: 50, mp: [24, 3], cd: 14, mult: [1.4, .2], st: { slow: [3, .3], stun: [.6, .1] }, fx: 'quake', big: 1, need: { w_quake: 2 }, d: 'กระทืบพื้นสะเทือนทั้งสนาม' });
+  S('m_lance', 1, 2, 'Ice Lance', { ...M, el: 'water', proj: 'ice', mp: [12, 1.6], cd: 4, mult: [1.5, .25], crit: 0, fx: 'icebolt', need: { m_frost: 2 }, d: 'หอกน้ำแข็งเจาะลึก' });
+  S('m_squall', 1, 2, 'Snow Squall', { ...M, type: 'aoe', el: 'water', r: 44, mp: [14, 1.8], cd: 9, mult: [.8, .13], st: { slow: [3, .3] }, fx: 'blizzard', need: { m_frost: 2 }, d: 'พายุหิมะย่อมๆ หน่วงศัตรู' });
+  P('m_winter', 1, 2, 'Winter Mind', { matkP: [2, 2], mpRegP: [5, 4] }, { d: 'จิตแห่งฤดูหนาว MATK สูง ฟื้น SP เร็ว' });
+  S('m_prison', 1, 3, 'Glacial Prison', { ...M, type: 'aoe', self: true, el: 'water', r: 42, mp: [26, 3], cd: 13, mult: [1.0, .15], st: { stun: [1.5, .25] }, fx: 'ice_nova', big: 1, need: { m_nova: 2 }, d: 'คุกน้ำแข็ง ศัตรูรอบตัวแข็งค้าง' });
+  S('m_comet', 1, 3, 'Glacial Comet', { ...M, el: 'water', proj: 'ice', mp: [26, 3], cd: 12, mult: [2.8, .45], fx: 'icebolt', need: { m_lance: 2 }, d: 'ดาวหางน้ำแข็งพุ่งใส่เป้าหมาย' });
+  S('a_net', 2, 1, 'Net Trap', { type: 'aoe', r: 36, mp: [12, 1.5], cd: 9, mult: [.5, .08], st: { stun: [1.2, .2] }, fx: 'trap', c: 'ice', d: 'กับดักตาข่าย ศัตรูขยับไม่ได้' });
+  S('a_spike', 2, 2, 'Spike Trap', { type: 'aoe', r: 34, mp: [16, 2], cd: 10, mult: [2.0, .35], fx: 'trap', need: { a_net: 2 }, d: 'กับดักหนามแหลม ดาเมจหนัก' });
+  P('a_hawk', 2, 2, 'Hawk Sight', { hitA: [3, 3], critA: [1, 1.5], dex: [1, 1] }, { d: 'สายตาเหยี่ยว แม่นยำขึ้น' });
+  B('a_camo', 2, 3, 'Camouflage', [18, 2], 24, [12, 2], { fleeA: [18, 5], critA: [10, 3] }, { aura: 'dark', ab: 'hurt', need: { a_hawk: 2 }, d: 'พรางตัว หลบง่ายและคริติคอลสูง' });
+  B('a_bond', 2, 3, 'Beast Bond', [20, 2], 28, [16, 2], { atkP: [10, 3], aspdP: [6, 2] }, { aura: 'green', need: { a_spike: 2 }, d: 'พันธะสัตว์ร้าย ได้รับพลังจากเพื่อนสี่ขา' });
+  S('c_flame', 0, 2, 'Holy Flame', { ...M, type: 'aoe', el: 'holy', r: 42, mp: [18, 2], cd: 8, mult: [.9, .15], st: { dot: [.14, .035, 5] }, fx: 'holy_nova', need: { c_smite: 2 }, d: 'เปลวศักดิ์สิทธิ์ลุกไหม้' });
+  S('c_chastise', 0, 2, 'Chastise', { ...M, el: 'holy', proj: 'holy', mp: [12, 1.5], cd: 5, mult: [1.4, .22], st: { slow: [2.5, .3] }, fx: 'holybeam', need: { c_smite: 2 }, d: 'ตีสั่งสอน ศัตรูช้าลง' });
+  B('c_blade', 0, 3, 'Spirit Blade', [20, 2], 26, [16, 2], { atkP: [8, 3], matkP: [8, 3], ls: [3, 1] }, { aura: 'gold', need: { c_zeal: 2 }, d: 'ดาบวิญญาณ ดาเมจและดูดเลือด' });
+  S('c_pillar', 0, 3, 'Pillar of Light', { ...M, type: 'aoe', el: 'holy', r: 40, mp: [24, 3], cd: 11, mult: [1.6, .25], st: { stun: [.9, .15] }, fx: 'divine', need: { c_flame: 2 }, d: 'เสาแสงถล่มลงมา' });
+  P('c_sanct', 0, 3, 'Sanctified', { matkP: [2, 2], critA: [1, 1], skillP: [2, 2] }, { need: { c_judge: 2 }, d: 'ชำระล้าง ดาเมจศักดิ์สิทธิ์แรงขึ้น' });
+  S('r_spit', 2, 1, 'Venom Spit', { proj: 'arrow', mp: [8, 1], cd: 3, mult: [.9, .14], st: { dot: [.15, .04, 6], slow: [2, .2] }, fx: 'arrow', c: 'poison', d: 'พ่นพิษใส่ศัตรู' });
+  S('r_stink', 2, 2, 'Stink Bomb', { type: 'aoe', r: 42, mp: [14, 1.8], cd: 9, mult: [.35, .06], st: { slow: [3.5, .3], dot: [.12, .03, 5] }, fx: 'cloud', need: { r_spit: 2 }, d: 'ระเบิดเหม็น ศัตรูช้าและป่วย' });
+  P('r_blight', 2, 2, 'Blight', { skillP: [2, 2], ls: [0, .6] }, { d: 'โรคร้ายกัดกร่อน ดาเมจสกิลสูง' });
+  B('r_aura', 2, 3, 'Toxic Aura', [18, 2], 22, [12, 2], { reflect: [15, 5], fleeA: [8, 3] }, { aura: 'green', ab: 'hurt', need: { r_blight: 2 }, d: 'ออร่าพิษ สะท้อนความเจ็บปวด' });
+  S('r_epidemic', 2, 3, 'Epidemic', { type: 'aoe', self: true, r: 50, mp: [26, 3], cd: 14, mult: [.4, .07], st: { dot: [.22, .05, 7] }, fx: 'cloud', need: { r_stink: 2 }, d: 'โรคระบาดรอบตัว' });
+  S('x_toss', 1, 1, 'Potion Toss', { ...X, type: 'aoe', el: 'water', r: 26, mp: [8, 1.1], cd: 3, mult: [1.1, .17], fx: 'bomb', c: 'water', d: 'ขว้างขวดยาใส่ศัตรู' });
+  B('x_tonic', 1, 2, 'Regen Tonic', [16, 2], 22, [14, 2], { regen: [1.2, .4] }, { aura: 'green', ab: 'hurt', need: { x_flask: 2 }, d: 'ยาบำรุง ฟื้น HP ต่อเนื่อง' });
+  P('x_vigor', 1, 2, 'Vigor', { hpP: [3, 3], healP: [2, 2] }, { d: 'ร่างกายแกร่งจากยา' });
+  B('x_ward', 1, 3, 'Warding Draught', [20, 3], 24, [12, 2], { dr: [15, 4], reflect: [8, 3] }, { aura: 'shield', ab: 'hurt', need: { x_vigor: 2 }, d: 'ยาป้องกัน ลดและสะท้อนดาเมจ' });
+  B('x_tinct', 1, 3, 'Tincture of Power', [22, 3], 28, [16, 2], { atkP: [8, 3], matkP: [8, 3], critA: [5, 2] }, { aura: 'red', need: { x_elixir: 2 }, d: 'ยาเข้มข้น เพิ่มพลังโจมตีทุกชนิด' });
+
+  /* ================= CLASSES: 2 paths each ================= */
+  const JOBS = {}, PATHMAP = { warrior: [[0, 2], [1]], mage: [[0, 2], [1]], archer: [[0, 1], [2]], cleric: [[1], [0, 2]], rogue: [[0, 1], [2]], alchemist: [[0, 2], [1]] };
+  const PX = { warrior: 'w_', mage: 'm_', archer: 'a_', cleric: 'c_', rogue: 'r_', alchemist: 'x_' };
+  // remap old branch ids → 2 path indexes. skills authored with br=old branch; new extras already carry their path-old-branch id
+  const J = (id, o) => { const j = Object.assign({ id, look: id }, o); j.sk = Object.keys(SK).filter(k => k.startsWith(PX[id])); const map = PATHMAP[id]; j.sk.forEach(k => { const s = SK[k]; s.path = map.findIndex(a => a.includes(s.br)); if (s.path < 0) throw new Error('bad path ' + k); }); JOBS[id] = j; };
+  J('warrior', { n: 'นักรบ', e: 'Warrior', icon: '⚔', role: 'แนวหน้า ถึก ตีใกล้', diff: 1, hp: 85, hpL: 15, mp: 12, mpL: 2, range: 20, aspd: .9, w: 'sword', wt: 'sword', type: 'melee', d: 'ผู้กล้าแห่งแนวหน้า เลือกเป็นนักรบคลั่งหรือผู้พิทักษ์โล่',
+    br: [{ n: 'Berserker', t: 'ปรมาจารย์ดาบคลั่ง', i: '🩸', d: 'ดาเมจสูง ดูดเลือด คริติคอล ตีวงกว้าง ตะโกนศึก', sw: { str: 4, agi: 2.5, vit: 2, dex: 2, luk: 1 } }, { n: 'Guardian', t: 'ผู้พิทักษ์โล่', i: '🛡', d: 'ถึกสุดๆ โล่ มึน กระทืบ สะท้อนดาเมจ', sw: { vit: 4, str: 3, dex: 1, agi: 1 } }] });
+  J('mage', { n: 'จอมเวท', e: 'Mage', icon: '🔮', role: 'เวทระยะไกล ดาเมจสูง เปราะบาง', diff: 2, hp: 40, hpL: 7, mp: 38, mpL: 6, range: 95, aspd: 1.1, w: 'staff', wt: 'staff', type: 'magic', d: 'ผู้ควบคุมธาตุ เลือกสายไฟ-สายฟ้า หรือสายน้ำแข็ง',
+    br: [{ n: 'Elementalist', t: 'จอมธาตุไฟ-สายฟ้า', i: '🔥', d: 'ไฟเผา อุกกาบาต สายฟ้ากระโดด เสริมพลังเวท', sw: { int: 4, dex: 2, agi: 1.5, vit: 1.5 } }, { n: 'Cryomancer', t: 'จอมน้ำแข็ง', i: '❄', d: 'หน่วง แช่แข็ง คุมสนามรบ เกราะน้ำแข็ง', sw: { int: 4, dex: 2.5, vit: 2, agi: 1 } }] });
+  J('archer', { n: 'นักธนู', e: 'Archer', icon: '🏹', role: 'ยิงไกล ว่องไว คริติคอล', diff: 2, hp: 50, hpL: 9, mp: 22, mpL: 3, range: 105, aspd: .8, w: 'bow', wt: 'bow', type: 'ranged', d: 'นักยิงแม่นปืน เลือกสายพลแม่นธนูรัวยิง หรือนักวางกับดัก',
+    br: [{ n: 'Sharpshooter', t: 'พลแม่นธนู', i: '🎯', d: 'ยิงหนัก ยิงรัว ฝนธนู คริติคอลสูง', sw: { dex: 4, agi: 3, luk: 2, str: 1, vit: 1 } }, { n: 'Trapper', t: 'นักวางกับดัก', i: '🪤', d: 'กับดัก พิษ เหยี่ยว พรางตัว', sw: { dex: 4, int: 1.5, agi: 2, luk: 2, vit: 1.5 } }] });
+  J('cleric', { n: 'นักบวช', e: 'Cleric', icon: '✝', role: 'ฮีล เสริมพลัง ตีศักดิ์สิทธิ์', diff: 2, hp: 60, hpL: 11, mp: 34, mpL: 5, range: 20, aspd: 1.0, w: 'mace', wt: 'mace', type: 'melee', d: 'ผู้รับใช้แสงสว่าง เลือกสายผู้พิพากษา หรือสายผู้รักษา-สนับสนุน',
+    br: [{ n: 'Templar', t: 'ผู้พิพากษา', i: '☀', d: 'เวทศักดิ์สิทธิ์โจมตี พิพากษา เสาแสง ดาบวิญญาณ', sw: { int: 4, dex: 2, vit: 2, str: 1 } }, { n: 'Saint', t: 'ผู้รักษา-สนับสนุน', i: '💚', d: 'ฮีลแรง โล่ศักดิ์สิทธิ์ อวยพร เร่งความเร็ว', sw: { int: 3.5, vit: 3, dex: 1.5, agi: 1.5 } }] });
+  J('rogue', { n: 'โจร', e: 'Rogue', icon: '🗡', role: 'ตีเร็ว คริติคอล หลบเก่ง', diff: 3, hp: 55, hpL: 10, mp: 18, mpL: 3, range: 18, aspd: .62, w: 'dagger', wt: 'dagger', type: 'melee', d: 'นักฆ่าเงามืด เลือกสายลอบสังหาร-เงา หรือสายวางยาพิษ',
+    br: [{ n: 'Shadowblade', t: 'ดาบเงา', i: '💀', d: 'คริติคอล ปลิดชีพ หลบหลีก ฟันรัว ใบมีดหมุน', sw: { agi: 4.5, str: 3, luk: 2.5, dex: 2, vit: 1.5 } }, { n: 'Poisoner', t: 'นักวางยา', i: '☠', d: 'พิษต่อเนื่อง หมอกพิษ โรคระบาด', sw: { agi: 3.5, dex: 3, str: 2.5, luk: 2, vit: 1 } }] });
+  J('alchemist', { n: 'นักเล่นแร่แปรธาตุ', e: 'Alchemist', icon: '⚗', role: 'ระเบิด ยา และเครื่องกล', diff: 3, hp: 60, hpL: 11, mp: 26, mpL: 4, range: 85, aspd: .95, w: 'flask', wt: 'mace', type: 'ranged', d: 'นักทดลองสุดแปลก เลือกสายระเบิด-เครื่องกล หรือสายปรุงยา',
+    br: [{ n: 'Demolitionist', t: 'นักระเบิด-ประดิษฐ์', i: '💣', d: 'ระเบิด เพลิงเหนียว กรด ช็อตไฟฟ้า โอเวอร์คล็อก', sw: { dex: 4, int: 2.5, agi: 2, vit: 1.5, str: 1 } }, { n: 'Brewer', t: 'นักปรุงยา', i: '🧪', d: 'ฮีล เสริมพลัง ผิวหิน ยาอมตะ', sw: { int: 3, vit: 3, dex: 2.5, agi: 1.5 } }] });
+
+  /* ================= GENERATED NODES (modifiers + stat nodes), ~45 per path ================= */
+  const ROM = ['I', 'II', 'III', 'IV', 'V'];
+  const STATN = [['Brawn', { atkP: [2, 1.5] }, 'ATK'], ['Arcana', { matkP: [2, 1.5] }, 'MATK'], ['Vitality', { hpP: [3, 2] }, 'HP'], ['Wellspring', { mpP: [3, 2] }, 'SP'], ['Precision', { hitA: [3, 2], critA: [1, .8] }, 'แม่นยำ'], ['Reflex', { fleeA: [3, 2] }, 'หลบ'], ['Swiftness', { aspdP: [2, 1.2] }, 'ความเร็วโจมตี'], ['Fleetfoot', { spdP: [3, 1.5] }, 'ความเร็วเดิน'], ['Resilience', { dr: [1, .8] }, 'ลดดาเมจ'], ['Recovery', { hpRegP: [10, 6] }, 'ฟื้น HP'], ['Insight', { mpRegP: [10, 6] }, 'ฟื้น SP'], ['Mastery', { skillP: [2, 1.3] }, 'ดาเมจสกิล'], ['Focus', { critA: [1.5, 1] }, 'CRIT'], ['Bulwark', { dr: [.6, .6], hpP: [2, 1.5] }, 'ถึก'], ['Efficiency', { mpc: [2, 1.5] }, 'ประหยัด SP'], ['Tempo', { cdr: [2, 1.2] }, 'ลดคูลดาวน์']];
+  const STATN_PRI = { warrior: [0, 2, 8, 6, 11, 12, 9, 4], mage: [1, 11, 3, 10, 14, 15, 5, 8], archer: [4, 6, 12, 0, 11, 5, 7, 15], cleric: [1, 2, 8, 9, 3, 11, 15, 10], rogue: [6, 12, 5, 0, 4, 11, 7, 9], alchemist: [11, 2, 0, 1, 15, 6, 8, 3] };
+  const modAdd = (cid, pi, parent, kind, n) => {
+    const p = SK[parent], tag = { a: p.type === 'buff' ? 'Potency' : p.type === 'heal' ? 'Amplify' : 'Might', b: 'Haste', c: p.type === 'buff' ? 'Duration' : p.type === 'heal' ? 'Efficiency' : p.type === 'aoe' ? 'Reach' : p.st && p.st.dot ? 'Venom' : p.st && (p.st.stun || p.st.slow) ? 'Control' : 'Precision' }[kind];
+    const desc = { a: p.type === 'buff' ? 'ผลของบัฟแรงขึ้น +6%/Lv' : p.type === 'heal' ? 'ฮีลแรงขึ้น +7%/Lv' : 'ดาเมจ +7%/Lv', b: 'คูลดาวน์ −5%/Lv', c: p.type === 'buff' ? 'ระยะเวลาบัฟ +8%/Lv' : p.type === 'heal' ? 'ฮีลแรงขึ้น +5%/Lv' : p.type === 'aoe' ? 'รัศมีกว้างขึ้น +6%/Lv' : p.st && p.st.dot ? 'พิษ/ไฟต่อเนื่องแรงขึ้น +10%/Lv' : p.st && (p.st.stun || p.st.slow) ? 'ระยะเวลามึน/หน่วง +10%/Lv' : 'คริติคอล +4/Lv' }[kind];
+    const id = parent + '_' + kind;
+    SK[id] = { id, type: 'mod', of: parent, k: kind, br: p.br, path: pi, t: Math.min(4, p.t + (kind === 'a' ? 0 : 1)), lv: TLV[Math.min(3, p.t - 1 + (kind === 'a' ? 0 : 1))], max: 5, n: p.n + ': ' + tag, need: { [parent]: kind === 'a' ? 2 : 3 }, d: desc, mp: [0, 0], cd: 0, icon: p.fx };
+    JOBS[cid].sk.push(id);
+  };
+  const statAdd = (cid, pi, tmpl, tier, idx) => {
+    const [nm, mods, lab] = STATN[tmpl], id = `${cid[0]}${pi}_${nm.toLowerCase()}_${tier}`;
+    const scale = [1, 1.5, 2][tier];
+    const m = {}; for (const k in mods) m[k] = [mods[k][0] * scale, mods[k][1] * scale];
+    SK[id] = { id, type: 'passive', br: pi, path: pi, t: 1 + tier + (tier ? 0 : 0), lv: TLV[Math.min(3, tier + 1)] > 1 ? [1, 8, 15][tier] : 1, max: 5, n: `${nm} ${ROM[tier]}`, mods: m, mp: [0, 0], cd: 0, need: tier ? { [`${cid[0]}${pi}_${nm.toLowerCase()}_${tier - 1}`]: 3 } : undefined, d: `${lab} สูงขึ้น (โหนดสเตตัส)` };
+    JOBS[cid].sk.push(id);
+  };
+  for (const cid in JOBS) {
+    const j = JOBS[cid];
+    for (let pi = 0; pi < 2; pi++) {
+      const core = j.sk.filter(k => SK[k].path === pi && SK[k].type !== 'mod');
+      let n = core.length;
+      for (const k of core.slice()) { const s = SK[k]; if (s.type === 'passive') continue; ['a', 'b', 'c'].forEach(kind => { modAdd(cid, pi, k, kind); n++; }); }
+      const pri = STATN_PRI[cid]; let c = 0, tier = 0, ti = 0;
+      while (n < 45) { const tmpl = pri[(ti + pi * 3) % pri.length]; const t2 = Math.floor(ti / pri.length); statAdd(cid, pi, tmpl, Math.min(2, t2), c); n++; ti++; if (ti > 40) break; }
+    }
+  }
+  for (const cid in JOBS) { const j = JOBS[cid]; j.sk.forEach((k, i) => { SK[k].ord = i; }); j.br.forEach((b, i) => { b.ord = j.sk.filter(k => SK[k].path === i); }); }
 
   const MODN = { atkP: ['ATK', '%'], matkP: ['MATK', '%'], aspdP: ['ความเร็วโจมตี', '%'], critA: ['CRIT', ''], fleeA: ['FLEE', ''], hitA: ['HIT', ''], spdP: ['ความเร็วเดิน', '%'], dr: ['ลดดาเมจรับ', '%'], hpP: ['HP สูงสุด', '%'], mpP: ['SP สูงสุด', '%'], mpRegP: ['ฟื้น SP', '%'], hpRegP: ['ฟื้น HP', '%'], regen: ['ฟื้น HP/วิ', '% ของสูงสุด'], ls: ['ดูดเลือด', '%'], reflect: ['สะท้อนดาเมจ', '%'], skillP: ['ดาเมจสกิล', '%'], healP: ['พลังฮีล', '%'], cdr: ['ลดคูลดาวน์', '%'], mpc: ['ลดค่า SP สกิล', '%'], shield: ['โล่ดูดซับ', '% ของ HP'], potP: ['ยาฟื้นฟูแรงขึ้น', '%'], str: ['STR', ''], agi: ['AGI', ''], vit: ['VIT', ''], int: ['INT', ''], dex: ['DEX', ''], luk: ['LUK', ''], all: ['ทุกสเตตัส', ''] };
   window.CLS = { SK, JOBS, MODN, ORDER: ['warrior', 'mage', 'archer', 'cleric', 'rogue', 'alchemist'] };

@@ -31,6 +31,10 @@
     hunter: { hair: 'pony', trim: '#c9a050', acc: 'cap', hat: '#4a6a2a', feather: '#c8323a', quiver: true, cape: '#3d5a24', fur: '#e8dcc0', eye: '#2f8f4e', boots: '#4a3622', pants: '#4a3a24' },
     priest: { hair: 'short', trim: '#f0d060', acc: 'mitre', hood: '#fff6d8', robe: true, cross: '#c9a14a', halo: true, eye: '#d0a030', stole: '#c8323a', boots: '#b89a5a' },
     assassin: { hair: 'spiky', trim: '#b02a3a', acc: 'hood', hood: '#1f1f28', mask: '#15151c', belt2: '#b02a3a', cross2: true, scarf: '#b02a3a', eye: '#ff4a4a', pants: '#1f1f28', boots: '#15151c' },
+    warrior: { hair: 'spiky', trim: '#f0cf6a', acc: 'headband', band: '#c8323a', plate: '#aeb6c6', pads: '#aeb6c6', boots: '#3b2a22', eye: '#8a2e2e', pants: '#4a2a2a', cape: '#7a2020' },
+    cleric: { hair: 'short', trim: '#e6c84a', acc: 'hood', hood: '#f2f2f2', robe: true, cross: '#d9b14a', eye: '#6a9ad0', boots: '#8a6a3a', stole: '#4a7ad0' },
+    rogue: { hair: 'short', trim: '#c23a4a', acc: 'hood', hood: '#3d3d4a', mask: '#2d2d38', belt2: '#c23a4a', eye: '#e8d04a', pants: '#2d2d38', boots: '#222', scarf: '#c23a4a' },
+    alchemist: { hair: 'spiky', trim: '#7ad0a0', acc: 'goggles', band: '#6a4a2a', apron: '#e8e0c8', eye: '#3fc08a', pants: '#4a3a5a', boots: '#4a3622', belt2: '#d9b14a' },
     npc1: { hair: 'short', acc: 'cap', hat: '#8a5a2a', apron: '#f0e6d0', eye: '#4a4a4a' },
     npc2: { hair: 'bald', apron: '#6a6a74', beard: '#8a5a2a', pads: '#777', eye: '#333' },
     npc3: { hair: 'spiky', acc: 'headband', band: '#2b6cb0', eye: '#2b6cb0', plate: '#8a93a8' },
@@ -119,6 +123,7 @@
 
     /* ---------- headgear ---------- */
     if (o.acc === 'headband') { const b = ramp(o.band); R(5, 4, 14, 2, b.m); R(5, 4, 14, 1, b.l); R(5, 5, 14, 1, b.d); R(19, 4, 4, 2, b.m); R(21, 6, 2, 3, b.d); R(20, 3, 2, 1, b.l); R(11, 4, 2, 2, trim.l); }
+    if (o.acc === 'goggles') { const b = ramp(o.band); R(5, 4, 14, 2, b.m); R(5, 4, 14, 1, b.l); R(6, 2, 5, 3, '#9ad8c8'); R(13, 2, 5, 3, '#9ad8c8'); R(6, 2, 5, 1, '#e8fff8'); R(13, 2, 5, 1, '#e8fff8'); R(5, 2, 1, 3, trim.d); R(11, 3, 2, 1, trim.d); R(18, 2, 1, 3, trim.d); P(7, 3, '#fff'); P(14, 3, '#fff'); }
     if (o.acc === 'hat') {
       const ht = ramp(o.hat), tall = o.tall;
       SR(3, 3, 18, 2, ht); R(3, 4, 18, 1, ht.d); R(6, 2, 12, 1, ht.m); R(7, 1, 10, 1, ht.m); R(8, 0, 8, 1, ht.m); R(9, -1, 6, 1, ht.m); R(10, -2, 4, 1, ht.m);
@@ -186,6 +191,9 @@
       L(4, 16, 11, 8, [[0, 0, wood.m], [1, 0, wood.d]]);
       for (let y = 2; y < 8; y++) for (let x = 9; x < 15; x++) if ((x - 11.5) ** 2 + (y - 5) ** 2 < 9) P(x, y, gold.m); P(10, 3, gold.h); P(11, 3, gold.l); P(13, 6, gold.d); P(12, 7, gold.d); P(12, 5, '#fff3b0');
       P(11, 1, gold.l); P(15, 5, gold.d);
+    } else if (type === 'flask') {
+      L(3, 16, 8, 11, [[0, 0, '#3a2a1a'], [1, 0, '#22180f']]);
+      for (let y = 4; y < 12; y++) for (let x = 7; x < 16; x++) if ((x - 11.5) ** 2 + (y - 9) ** 2 < 14) P(x, y, y > 8 ? '#5ad08a' : '#cfe8f0'); P(10, 6, '#fff'); P(9, 8, '#e8fff8'); P(13, 10, '#2f9f5a'); P(11, 3, '#8b5a2b'); P(12, 3, '#8b5a2b'); P(11, 2, '#c8a060'); P(12, 2, '#c8a060');
     } else if (type === 'bow') {
       const bw = ramp('#c68642');
       for (let i = 0; i <= 14; i++) { const t = i / 14 * Math.PI, x = Math.round(5 + Math.sin(t) * 7), y = Math.round(2 + i); P(x, y, bw.m); P(x + 1, y, bw.d); P(x - 1, y, bw.l); }
@@ -194,7 +202,7 @@
     return outline(c);
   }
 
-  const WEAPONS = {}; ['sword', 'novw', 'dagger', 'staff', 'mace', 'bow'].forEach(t => WEAPONS[t] = weapon(t));
+  const WEAPONS = {}; ['sword', 'novw', 'dagger', 'staff', 'mace', 'bow', 'flask'].forEach(t => WEAPONS[t] = weapon(t));
 
   window.EFS = {
     FW, FH, build, WEAPONS, sheets: SHEETS, frames: FRAMES,
