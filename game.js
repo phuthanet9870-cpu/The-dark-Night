@@ -229,7 +229,8 @@ function autoLearn() {
 let chTab = 'all'; const chBadge = { w: 0, n: 0 };
 function updBadges() { const tot = Object.values(chBadge).reduce((a, b) => a + (b || 0), 0), mb = $('#chmin'); if (mb && $('#chat').classList.contains('min')) mb.textContent = '▴ แชท' + (tot ? ` (${tot > 99 ? '99+' : tot})` : ''); document.querySelectorAll('#chtabs [data-ch]').forEach(b => { const n = chBadge[b.dataset.ch]; const nb = b.querySelector('.nb'); if (nb) nb.textContent = n ? (n > 99 ? '99+' : n) : ''; }); }
 function pushLine(d) { const l = $('#chatlog'); l.appendChild(d); while (l.children.length > 60) l.removeChild(l.firstChild); }
-function log(msg, cls = '') { const d = document.createElement('div'); d.className = cls + ' ch-s'; d.innerHTML = `<span class="tag ts">[ระบบ]</span> ${msg}`; pushLine(d); }
+const IC = s => String(s).replace(/\{\{(\w+)\}\}/g, (m, n) => ICO.h(n)), ic = (n, t) => ICO.h(n, t);
+function log(msg, cls = '') { msg = IC(msg); const d = document.createElement('div'); d.className = cls + ' ch-s'; d.innerHTML = `<span class="tag ts">[ระบบ]</span> ${msg}`; pushLine(d); }
 function chat(name, text, ch, me) { const d = document.createElement('div'); d.className = `ch-${ch}` + (me ? ' me' : ' bot'); d.innerHTML = `<span class="tag t${ch}">[${ch === 'w' ? 'โลก' : 'ใกล้'}]</span> <b>${name}</b>: ${text}`; pushLine(d); if (chTab !== ch && !me) { chBadge[ch]++; updBadges(); } }
 function beep(f, d = .06, type = 'square', v = .04) {
   if (muted) return; try {
@@ -322,12 +323,12 @@ function giveExp(b, jx) {
   if (jx === undefined) jx = b;
   if (p.lv < MAXLV) { p.exp += b;
     while (p.lv < MAXLV && p.exp >= need(p.lv)) { p.exp -= need(p.lv); p.lv++; const g = ptsGain(p.lv); p.pts += g; p.ptsAll += g; if (p.autoStat) autoStats(); recalc(); p.hp = p.maxHp; p.mp = p.maxMp;
-      log(`⭐ Base Lv ${p.lv}! ได้ Stat Point +${g}`, 'sys'); floater(p.x, p.y - 26, 'LEVEL UP!', '#ffe066', true); FX.levelUp(p.x, p.y); beep(880, .25, 'triangle', .08); if (p.lv % 2 === 0) { p.skp++; p.skpAll++; } if (p.autoSkill) autoLearn(); buildSkillBar();
+      log(`{{star}} Base Lv ${p.lv}! ได้ Stat Point +${g}`, 'sys'); floater(p.x, p.y - 26, 'LEVEL UP!', '#ffe066', true); FX.levelUp(p.x, p.y); beep(880, .25, 'triangle', .08); if (p.lv % 2 === 0) { p.skp++; p.skpAll++; } if (p.autoSkill) autoLearn(); buildSkillBar();
       if (p.lv === 8 || p.lv === 15 || p.lv === 25) log('ช่องการ์ดเพิ่มขึ้น 1 ช่อง!', 'sys'); }
     if (p.lv >= MAXLV) p.exp = 0; }
   const cap = JCAP;
   if (p.jlv < cap) { p.jexp += jx;
-    while (p.jlv < cap && p.jexp >= jneed(p.jlv)) { p.jexp -= jneed(p.jlv); p.jlv++; p.skp++; p.skpAll++; if (p.autoSkill) autoLearn(); log(`🔷 Job Lv ${p.jlv}! ได้ Skill Point +1`, 'sys');
+    while (p.jlv < cap && p.jexp >= jneed(p.jlv)) { p.jexp -= jneed(p.jlv); p.jlv++; p.skp++; p.skpAll++; if (p.autoSkill) autoLearn(); log(`{{diamond}} Job Lv ${p.jlv}! ได้ Skill Point +1`, 'sys');
  }
     if (p.jlv >= cap) p.jexp = 0; }
 }
@@ -344,7 +345,7 @@ function kill(m) {
 }
 function hurt(d, src) {
   if (p.god) return; const full = d; d *= 1 - p.dr / 100; d = Math.max(1, Math.round(d));
-  if (p.shieldHp > 0) { const a = Math.min(p.shieldHp, d); p.shieldHp -= a; d -= a; if (a) floater(p.x, p.y - 28, '🛡-' + a, '#9fd0ff'); }
+  if (p.shieldHp > 0) { const a = Math.min(p.shieldHp, d); p.shieldHp -= a; d -= a; if (a) floater(p.x, p.y - 28, '-' + a, '#9fd0ff'); }
   if (src && src.hp > 0 && p.reflect > 0) { const rd = Math.max(1, Math.round(full * p.reflect / 100)); src.hp -= rd; src.flash = .1; floater(src.x, src.y - 12, rd, '#ffd0a0'); if (src.hp <= 0) kill(src); }
   if (d <= 0) return; p.hp -= d; p.hurtT = 4; floater(p.x, p.y - 20, '-' + d, '#ff6b6b'); beep(140, .08, 'sawtooth'); burst(p.x, p.y - 6, '#e53e3e', 4);
   if (p.hp <= 0) { log('คุณพ่ายแพ้... ฟื้นที่เมือง', 'bad'); p.hp = Math.round(p.maxHp * .5); goHub(); }
@@ -516,15 +517,14 @@ function render() {
   txt(`${p.name}  Lv.${p.lv}`, ...S(p.x, p.y + 10), '#fff', 11, true); { const [bx, by] = S(p.x, p.y + 13), w = 30 * k; ctx.fillStyle = '#000b'; ctx.fillRect(bx - w / 2 - 1, by - 1, w + 2, 5 * k + 1); ctx.fillStyle = '#e8546a'; ctx.fillRect(bx - w / 2, by, w * p.hp / p.maxHp, 2 * k); ctx.fillStyle = '#4a8fe8'; ctx.fillRect(bx - w / 2, by + 2.5 * k, w * p.mp / p.maxMp, 2 * k); }
   for (const b of M.bots) lab(b.name, ...S(b.x, b.y + 10), '#22304ddd', '#cfe3ff', 10);
   for (const n of M.npcs) if (M.d.town) lab(n.label, ...S(n.x, n.y + 22), '#1f6b45ee', '#fff', 11);
-  for (const pt of M.d.portals) txt('➤ ' + pt.label, ...S(pt.x, pt.y - 16), '#d6bcfa', 11, true);
+  for (const pt of M.d.portals) txt('» ' + pt.label, ...S(pt.x, pt.y - 16), '#d6bcfa', 11, true);
   for (const m of M.mons) if (!m.dead && (p.target === m || m.d.boss)) txt(`${m.d.n} Lv${m.d.lv} ${EL[m.d.el]}/${SIZEN[m.d.size]}`, ...S(m.x, m.y - (m.d.boss ? 50 : 24)), m.d.boss ? '#ff8a80' : '#fff', m.d.boss ? 13 : 10, true);
   for (const f of floaters) txt(f.txt, ...S(f.x, f.y - f.t * 18), f.col, f.big ? 16 : 12, true);
 }
 
 /* ================= HUD ================= */
-const ELI = { neutral: '⚪', water: '💧', earth: '⛰', fire: '🔥', wind: '🌀', holy: '✨', undead: '💀' };
-const FXI = { slash: '⚔', bash: '🛡', quake: '🌋', whirl: '🌪', firebolt: '🔥', fire_nova: '🔥', meteor: '☄', icebolt: '❄', ice_nova: '❄', blizzard: '🌨', bolt: '⚡', storm: '⛈', arrow: '🏹', arrow_rain: '🌧', trap: '🪤', falcon: '🦅', heal: '💚', mass_heal: '💚', holybeam: '✨', holy_nova: '✨', divine: '☀', stab: '🗡', smoke: '💨', cloud: '☠', bomb: '💣', cluster: '💣', napalm: '🔥', megabomb: '☢', acid: '🧪', coil: '⚙' }, AUI = { red: '💢', shield: '🛡', blue: '💨', gold: '✨', green: '🍀', dark: '🌑' };
-const skIcon = id => { const k = SK[id]; if (k.type === 'passive') return '★'; if (k.type === 'mod') return '◈'; if (k.type === 'buff') return AUI[k.aura] || '✦'; if (k.type === 'heal') return '💚'; return FXI[k.fx] || (k.el === 'fire' ? '🔥' : k.el === 'water' ? '❄' : k.el === 'wind' ? '🌀' : k.el === 'holy' ? '✨' : '⚔'); };
+const ELI = new Proxy({}, { get: (_, e) => ICO.el(e) });
+const skIcon = id => ICO.h2(ICO.skill(SK[id]));
 const mg = $('#mmc').getContext('2d'), pgx = $('#portrait').getContext('2d'); let lastBuff = '', lastTr = '', mmZoom = 1;
 function drawMini() {
   const W = 184, H = 118; mg.imageSmoothingEnabled = false; mg.fillStyle = '#0a0f1c'; mg.fillRect(0, 0, W, H);
@@ -543,28 +543,29 @@ function hud() {
   $('#who').textContent = p.name; $('#job').textContent = j.n; $('#blv').textContent = `Base Lv. ${p.lv}`; $('#jlv').textContent = `Job Lv. ${p.jlv}`;
   $('#b-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#t-hp').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
   $('#b-mp').style.width = p.mp / p.maxMp * 100 + '%'; $('#t-mp').textContent = `${Math.floor(p.mp)}/${p.maxMp}`;
+  $('#vialHP i').style.height = p.hp / p.maxHp * 100 + '%'; $('#vialSP i').style.height = p.mp / p.maxMp * 100 + '%';
   const bx = p.lv >= MAXLV ? 100 : p.exp / need(p.lv) * 100, jx = p.jlv >= cap ? 100 : p.jexp / jneed(p.jlv) * 100;
   $('#b-xp').style.width = bx + '%'; $('#t-xp').textContent = p.lv >= MAXLV ? 'MAX' : bx.toFixed(1) + '%'; $('#b-jx').style.width = jx + '%'; $('#t-jx').textContent = p.jlv >= cap ? 'MAX' : jx.toFixed(1) + '%';
-  $('#money').innerHTML = `🪙 ${p.zeny.toLocaleString()} &nbsp;🧪 ${nPot()}`;
+  $('#money').innerHTML = IC(`{{coin}} ${p.zeny.toLocaleString()} &nbsp;{{potion}} ${nPot()}`);
   const sb = $('#statbtn'); sb.textContent = p.pts > 0 ? `แต้มสถานะ ${p.pts}` : 'สเตตัส'; sb.classList.toggle('has', p.pts > 0);
   const ab = $('#autobtn'); ab.classList.toggle('on', p.auto); ab.innerHTML = `AUTO<br>${p.auto ? 'เปิด' : 'ปิด'}`;
   $('#menugrid [data-a=stats]').classList.toggle('badge', p.pts > 0); $('#menugrid [data-a=skills]').classList.toggle('badge', p.skp > 0 && jobSk().some(skReady));
   $('#menugrid [data-a=quests]').classList.toggle('badge', QUESTS.some(q => (p.q.prog[q.id] || 0) >= q.need && !p.q.claimed[q.id]));
   pgx.imageSmoothingEnabled = false; pgx.clearRect(0, 0, 52, 52); pgx.drawImage(SPR[p.job], 3, 6, 20, 20, 0, 0, 52, 52);
-  $('#pty-n').textContent = `👑 ${p.name} Lv.${p.lv}`; $('#p-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#p-mp').style.width = p.mp / p.maxMp * 100 + '%';
+  $('#pty-n').innerHTML = IC(`{{crown}} ${p.name} Lv.${p.lv}`); $('#p-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#p-mp').style.width = p.mp / p.maxMp * 100 + '%';
   $('#online').textContent = `● ${M.bots.length + 1} ผู้เล่นในแมพ (จำลอง)`;
   const tg = p.target && !p.target.dead ? p.target : null; $('#target').classList.toggle('hidden', !tg);
   if (tg) { $('#tg-n').innerHTML = `${ELI[tg.d.el]} ${tg.d.n} <small>Lv.${tg.d.lv} · ${SIZEN[tg.d.size]}</small>`; $('#tg-b').style.width = tg.hp / tg.max * 100 + '%'; $('#tg-t').textContent = `${Math.max(0, Math.ceil(tg.hp))}/${tg.max}`; }
-  const bf = Object.entries(p.buffs).filter(([id, b]) => b.t > 0).map(([id, b]) => `<div class="buff" title="${SK[id].n}">${skIcon(id)}<b>${Math.ceil(b.t)}</b></div>`).join('') + (p.shieldHp > 0 ? `<div class="buff" title="โล่">🛡<b>${Math.ceil(p.shieldHp)}</b></div>` : ''); if (bf !== lastBuff) { $('#buffs').innerHTML = bf; lastBuff = bf; }
+  const bf = Object.entries(p.buffs).filter(([id, b]) => b.t > 0).map(([id, b]) => `<div class="buff" title="${SK[id].n}">${skIcon(id)}<b>${Math.ceil(b.t)}</b></div>`).join('') + (p.shieldHp > 0 ? `<div class="buff" title="โล่">{{shield}}<b>${Math.ceil(p.shieldHp)}</b></div>` : ''); if (bf !== lastBuff) { $('#buffs').innerHTML = IC(bf); lastBuff = bf; }
   const dn = QUESTS.filter(q => p.q.claimed[q.id]).length, open = QUESTS.filter(q => !p.q.claimed[q.id]).slice(0, 2);
-  const tr = `${dn}/${QUESTS.length} ▸|` + open.map(q => { const pr = p.q.prog[q.id] || 0; return `<div class="${pr >= q.need ? 'done' : ''}"><span>${pr >= q.need ? '❗ ' : ''}${q.t}</span><span>${pr}/${q.need}</span></div>`; }).join(''); if (tr !== lastTr) { $('#tr-t').textContent = tr.split('|')[0]; $('#tr-b').innerHTML = tr.split('|')[1]; lastTr = tr; }
+  const tr = `${dn}/${QUESTS.length} ▸|` + open.map(q => { const pr = p.q.prog[q.id] || 0; return `<div class="${pr >= q.need ? 'done' : ''}"><span>${pr >= q.need ? '{{exclaim}} ' : ''}${q.t}</span><span>${pr}/${q.need}</span></div>`; }).join(''); if (tr !== lastTr) { $('#tr-t').textContent = tr.split('|')[0]; $('#tr-b').innerHTML = IC(tr.split('|')[1]); lastTr = tr; }
   $('#mmn').textContent = M.d.n; $('#mmco').textContent = `${p.x / 16 | 0}, ${p.y / 16 | 0}`; drawMini();
   document.querySelectorAll('.sk').forEach(e => { const id = p.hb[+e.dataset.r][+e.dataset.i]; if (!id) return; const cd = e.querySelector('.cd');
     if (id === 'pot') { cd.style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('small').textContent = 'ยา×' + nPot(); return; } if (id === 'atk') return;
     const sk = SK[id]; e.classList.toggle('lock', p.mp < skMp(id, sLv(id))); cd.style.height = ((p.cd[id] || 0) > 0 ? p.cd[id] / sk.cd * 100 : 0) + '%'; });
 }
 const HBN = 9, HBR = 2;
-const slotIcon = id => id === 'pot' ? '🧪' : id === 'atk' ? '⚔' : skIcon(id);
+const slotIcon = id => id === 'pot' ? ICO.h('potion', '#ff4a4a') : id === 'atk' ? ICO.h('sword') : skIcon(id);
 const slotName = id => id === 'pot' ? 'ยา' : id === 'atk' ? 'โจมตี' : SK[id].n;
 function hbSync() {
   if (!p.hb) p.hb = [];
@@ -585,7 +586,7 @@ function hbUse(r, i) { const id = p.hb[r][i]; if (id === 'pot') usePotion(); els
 function closePicker() { const d = $('#picker'); if (d) d.remove(); }
 function openPicker(r, i, el) {
   closePicker(); const d = document.createElement('div'); d.id = 'picker'; ST.appendChild(d); let h = `<b>ช่อง ${r ? 'F' : ''}${i + 1}</b>`;
-  [...barSkills(), 'pot', 'atk'].forEach(id => { h += `<div data-pick="${id}">${slotIcon(id)} ${slotName(id)}</div>`; }); h += '<div data-pick="">✖ ล้างช่อง</div>'; d.innerHTML = h;
+  [...barSkills(), 'pot', 'atk'].forEach(id => { h += `<div data-pick="${id}">${slotIcon(id)} ${slotName(id)}</div>`; }); h += '<div data-pick="">{{x}} ล้างช่อง</div>'; d.innerHTML = IC(h);
   const q = el.getBoundingClientRect(), sr = ST.getBoundingClientRect(); d.style.left = clamp((q.left - sr.left) / STG, 4, DW - 170) + 'px'; d.style.bottom = ((sr.bottom - q.top) / STG + 6) + 'px';
   d.onclick = e => { const o = e.target.closest('[data-pick]'); if (!o) return; p.hb[r][i] = o.dataset.pick || null; closePicker(); buildSkillBar(); };
 }
@@ -595,7 +596,7 @@ let cur = null, tab = '', skSel = null;
 function openPanel(name, t) { cur = name; if (t) tab = t; renderPanel(); $('#panel').classList.remove('hidden'); }
 function closePanel() { cur = null; $('#panel').classList.add('hidden'); }
 function openNpc(id) { ({ shop: () => openPanel('shop', 'potion'), smith: () => openPanel('smith'), job: () => openPanel('job'), quest: () => openPanel('quests'),
-  warp: () => openPanel('warp'), heal: () => { p.hp = p.maxHp; p.mp = p.maxMp; log('หมอรักษาคุณจนเต็ม ❤', 'sys'); floater(p.x, p.y - 20, 'HEAL', '#68d391'); beep(660, .2, 'triangle'); } })[id](); }
+  warp: () => openPanel('warp'), heal: () => { p.hp = p.maxHp; p.mp = p.maxMp; log('หมอรักษาคุณจนเต็ม {{heart}}', 'sys'); floater(p.x, p.y - 20, 'HEAL', '#68d391'); beep(660, .2, 'triangle'); } })[id](); }
 function useItem(it) { const d = DB[it.id], u = d.use; if (!u) return false; const K = u.k;
   if (K === 'hp' || K === 'both') { if (p.hp >= p.maxHp) return false; const h = Math.round(u.v * (1 + p.potP / 100)); p.hp = Math.min(p.maxHp, p.hp + h); if (K === 'both') p.mp = Math.min(p.maxMp, p.mp + Math.round(h * .6)); floater(p.x, p.y - 22, '+' + h, '#68d391'); }
   else if (K === 'mp') { if (p.mp >= p.maxMp) return false; p.mp = Math.min(p.maxMp, p.mp + u.v); floater(p.x, p.y - 22, '+' + u.v + ' SP', '#63b3ff'); }
@@ -612,7 +613,7 @@ function doRefine(i) { if (!i || i.enh >= 20) return; const c = ITM.refCost(i), 
   if (Math.random() * 100 < ITM.refRate(i)) { i.enh++; i.pity = 0; log(`ตีบวกสำเร็จ! ${itHtml(i)}`, 'sys'); beep(900, .3, 'triangle', .08); if (i.enh >= 10) floater(p.x, p.y - 30, itName(i), '#ffd24a', true); }
   else { i.pity++; beep(120, .3, 'sawtooth', .08);
     if (i.enh >= 7 && pr) { takeItem(pr); log(`ตีบวกล้มเหลว แต่ผงกันแตกปกป้อง ${itHtml(i)} ไว้`, 'bad'); }
-    else if (i.enh >= 10 && Math.random() * 100 < ITM.breakP(i.enh)) { const nm = itName(i); removeItem(i); smSel = 0; log(`💥 ${nm} แตกสลาย!`, 'bad'); floater(p.x, p.y - 30, 'แตกสลาย!', '#ff4f6d', true); }
+    else if (i.enh >= 10 && Math.random() * 100 < ITM.breakP(i.enh)) { const nm = itName(i); removeItem(i); smSel = 0; log(`${nm} แตกสลาย!`, 'bad'); floater(p.x, p.y - 30, 'แตกสลาย!', '#ff4f6d', true); }
     else if (i.enh >= 7) { i.enh--; log(`ตีบวกล้มเหลว ลดเหลือ +${i.enh} ${itHtml(i)}`, 'bad'); } else log(`ตีบวกล้มเหลว (ไม่เสียระดับ) ${itHtml(i)}`, 'bad'); }
   recalc(); }
 const STAT_L = { atkP: 'ATK', matkP: 'MATK' };
@@ -624,7 +625,7 @@ function itDesc(i) { const d = DB[i.id], e = EQ.includes(d.slot) ? ITM.eff(i) : 
   else if (d.rune) s += `<div class="good">${Object.entries(d.mod).map(([k, v]) => ITM.fmtAff(k, v)).join(' · ')} <span class="dim">(ใส่ช่องรูนที่ช่างตีเหล็ก)</span></div>`;
   else if (d.use) { const u = d.use; s += `<div class="good">${u.k === 'hp' ? 'ฟื้น HP ' + u.v : u.k === 'mp' ? 'ฟื้น SP ' + u.v : u.k === 'both' ? 'ฟื้น HP ' + u.v + ' / SP ' + Math.round(u.v * .6) : u.k === 'buff' ? Object.entries(u.mods).map(([k, v]) => ITM.fmtAff(k, v)).join(' ') + ' · ' + Math.round(u.dur / 60) + ' นาที' : u.k === 'full' ? 'ฟื้นเต็ม HP/SP' : u.k === 'cure' ? 'ล้างสถานะ' : u.k === 'town' ? 'วาร์ปกลับเมือง' : u.k === 'protect' ? 'กันพัง/ลดระดับตอนตีบวก (ใช้ที่ช่างตีเหล็ก)' : u.k === 'gearbox' ? 'สุ่มอุปกรณ์ ' + RAR[u.rar].n + '+' : u.k === 'runebox' ? 'สุ่มรูน ขั้น ' + u.rank + '+' : u.k === 'bag' ? 'ขยายกระเป๋า +' + u.v : u.k === 'socket' ? 'เจาะช่องรูนเพิ่ม (ช่างตีเหล็ก)' : u.k === 'reroll' ? 'สุ่มออปชั่นใหม่ (ช่างตีเหล็ก)' : u.k === 'resetstat' ? 'รีเซ็ตสเตตัส' : u.k === 'resetskill' ? 'รีเซ็ตสกิล' : ''}</div>`; }
   else if (d.grade) s += `<div class="dim">ใช้ตีบวก ระดับ +${(d.grade - 1) * 4}→+${d.grade * 4}</div>`;
-  s += `<div class="dim">ราคาขาย 🪙${sellPrice(i)}</div></div>`; return s; }
+  s += `<div class="dim">ราคาขาย {{coin}}${sellPrice(i)}</div></div>`; return s; }
 const sellPrice = i => Math.max(1, Math.round((DB[i.id].price || 10) * .3 * (1 + (i.enh || 0) * .4))) * (i.qty || 1);
 const BAGT = [['eq', 'อุปกรณ์'], ['use', 'ยา/ไอเทมใช้'], ['mat', 'วัตถุดิบ'], ['rune', 'รูน/หิน'], ['all', 'ทั้งหมด']];
 const bagFilter = t => i => { const c = DB[i.id].cat; return t === 'all' || (t === 'eq' ? EQ.includes(DB[i.id].slot) : t === 'use' ? ['potion', 'food', 'scroll', 'box'].includes(c) : t === 'mat' ? c === 'mat' : c === 'rune' || c === 'stone'); };
@@ -632,98 +633,98 @@ let invSel = 0, smSel = 0;
 function renderPanel() {
   const T_ = $('#panel-t'), B = $('#panel-b'); let h = '';
   const tabs = arr => `<div class="tabs">${arr.map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  if (cur === 'stats') { T_.textContent = '📊 สเตตัส'; const S = p.S;
+  if (cur === 'stats') { T_.innerHTML = '{{stats}} สเตตัส'; const S = p.S;
     h += `<div class="row"><div>Stat Point คงเหลือ: <b class="gold">${p.pts}</b><small>ต้นทุน/แต้ม = floor((ค่า−1)/10)+2 · แจกอัตโนมัติเปิดอยู่ถ้าตั้งค่าไว้</small></div><button data-a="autostat">แจกอัตโนมัติ</button></div>`;
     STN.forEach(s => { const v = p.st[s], c = statCost(v), bonus = S[s] - v; h += `<div class="row"><div><b>${s.toUpperCase()}</b> ${v}${bonus ? `<span class="good"> +${bonus}</span>` : ''}<small>${STD[s]}</small></div><button data-a="stat" data-v="${s}" ${p.pts < c || v >= 99 ? 'disabled' : ''}>+1 (${c})</button></div>`; });
     h += `<h4>ค่าที่คำนวณได้</h4><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div>ATK ${p.atk.toFixed(0)} (stat ${p.statAtk} + อาวุธ ${p.wAtk.toFixed(0)})</div><div>MATK ${p.matkMin.toFixed(0)}–${p.matkMax.toFixed(0)}</div><div>HIT ${p.hit}</div><div>FLEE ${p.flee}</div><div>CRIT ${p.crit.toFixed(1)}%</div><div>ความเร็ว ${(1 / p.aspd).toFixed(2)}/วิ</div><div>DEF ${p.hard.toFixed(0)}% + ${p.soft.toFixed(0)}</div><div>MDEF ${p.mdefv}</div></div>
     <p class="note">โอกาสโดน = 80 + HIT − FLEE ศัตรู (5–95%) · คริติคอลไม่สนใจ FLEE/DEF และแรง ×1.4 (ฐานสูตรจากข้อมูล RO ที่ตรวจสอบได้ บางค่าปรับสมดุลเอง)</p>`; }
-  else if (cur === 'skills') { T_.textContent = '✨ สกิล'; const j = JOBS[p.job], pi = /^p[01]$/.test(tab) ? +tab[1] : (p.build || 0), br = j.br[pi], rc = p.lv * 200;
+  else if (cur === 'skills') { T_.innerHTML = '{{spark}} สกิล'; const j = JOBS[p.job], pi = /^p[01]$/.test(tab) ? +tab[1] : (p.build || 0), br = j.br[pi], rc = p.lv * 200;
     const spent = [0, 1].map(k => j.sk.filter(id => SK[id].path === k).reduce((a, id) => a + sLv(id), 0));
-    h += `<div class="row"><div><b>${j.icon} ${j.n}</b> · Skill Point <b class="gold">${p.skp}</b> · Job Lv ${p.jlv}/${JCAP}<small>แนวทางออโต้: ${j.br[p.build || 0].n} · ลากสกิลที่ใช้งาน (กรอบสีทอง) ไปวางที่ Hotbar</small></div><div class="skbtns"><button data-a="autolearn">แจกอัตโนมัติ</button> <button data-a="skreset" ${p.zeny < rc ? 'disabled' : ''}>รีเซ็ต 🪙${rc}</button></div></div>`;
-    h += `<div class="tabs">${j.br.map((b, k) => `<button data-a="tab" data-v="p${k}" class="${pi === k ? 'on' : ''}">${b.i} ${b.t} (${spent[k]})</button>`).join('')}</div>`;
-    h += `<div class="row"><div><b>${br.i} ${br.t}</b> <span class="dim">${br.n}</span><small>${br.d}</small></div>${(p.build || 0) === pi ? '<span class="gold">แนวทางออโต้</span>' : `<button data-a="setbuild" data-v="${pi}">ตั้งเป็นแนวทางออโต้</button>`}</div>`;
+    h += `<div class="row"><div><b>${ic(j.icon)} ${j.n}</b> · Skill Point <b class="gold">${p.skp}</b> · Job Lv ${p.jlv}/${JCAP}<small>แนวทางออโต้: ${j.br[p.build || 0].n} · ลากสกิลที่ใช้งาน (กรอบสีทอง) ไปวางที่ Hotbar</small></div><div class="skbtns"><button data-a="autolearn">แจกอัตโนมัติ</button> <button data-a="skreset" ${p.zeny < rc ? 'disabled' : ''}>รีเซ็ต {{coin}}${rc}</button></div></div>`;
+    h += `<div class="tabs">${j.br.map((b, k) => `<button data-a="tab" data-v="p${k}" class="${pi === k ? 'on' : ''}">${ic(b.i)} ${b.t} (${spent[k]})</button>`).join('')}</div>`;
+    h += `<div class="row"><div><b>${ic(br.i)} ${br.t}</b> <span class="dim">${br.n}</span><small>${br.d}</small></div>${(p.build || 0) === pi ? '<span class="gold">แนวทางออโต้</span>' : `<button data-a="setbuild" data-v="${pi}">ตั้งเป็นแนวทางออโต้</button>`}</div>`;
     const sel = skSel && SK[skSel] && SK[skSel].path === pi && j.sk.includes(skSel) ? skSel : null;
     if (sel) { const s = SK[sel], l = sLv(sel), req = s.need ? Object.entries(s.need).map(([k, v]) => `${SK[k].n} Lv${v}`).join(', ') : '';
       h += `<div class="skdet"><div><b>${skIcon(sel)} ${s.n}</b> <span class="gold">${l}/${s.max}</span> <span class="dim">${{ passive: 'พาสซีฟ', mod: 'ปรับแต่งสกิล', buff: 'บัฟ', heal: 'ฮีล', single: 'โจมตีเดี่ยว', aoe: 'โจมตีวง' }[s.type]} · ต้อง Base Lv${s.lv}${req ? ' · ต้องมี ' + req : ''}</span><small>${skDesc(sel, l)}</small></div><button data-a="skup" data-v="${sel}" ${p.skp > 0 && skReady(sel) ? '' : 'disabled'}>+1</button></div>`; }
     for (let t = 1; t <= 4; t++) { const nodes = j.sk.filter(id => SK[id].path === pi && SK[id].t === t).sort((a, b) => skRank(a) - skRank(b) || SK[a].ord - SK[b].ord); if (!nodes.length) continue;
       h += `<h4>ขั้น ${t} · Base Lv ${[1, 8, 15, 25][t - 1]}+</h4><div class="skgrid">` + nodes.map(id => { const s = SK[id], l = sLv(id), st = l >= s.max ? 'max' : skReady(id) && p.skp > 0 ? 'ready' : l ? 'has' : skReady(id) ? 'open' : 'lock';
         return `<div class="sknode ${st} ${isAct(id) ? 'act' : ''} ${sel === id ? 'sel' : ''}" data-a="sknode" data-v="${id}" ${isAct(id) && l ? `draggable="true" data-drag="${id}"` : ''} title="${s.n}"><span class="ic">${skIcon(id)}</span><span class="nm">${s.n}</span><span class="lv">${l}/${s.max}</span></div>`; }).join('') + '</div>'; } }
-  else if (cur === 'bag') { T_.textContent = 'ตัวละคร & กระเป๋า'; const t = BAGT.some(x => x[0] === tab) ? tab : 'eq'; tab = t; const eqT = p.eqT;
+  else if (cur === 'bag') { T_.innerHTML = 'ตัวละคร & กระเป๋า'; const t = BAGT.some(x => x[0] === tab) ? tab : 'eq'; tab = t; const eqT = p.eqT;
     h += `<div class="row"><div><b>${p.name}</b> · ${JOBS[p.job].n} Base Lv${p.lv} / Job Lv${p.jlv}<small>ATK ${p.atk.toFixed(0)} · DEF ${p.hard.toFixed(0)}%+${p.soft.toFixed(0)} · CRIT ${p.crit.toFixed(0)}% · EXP +${(p.expB * 100).toFixed(0)}% · DROP +${(p.dropB * 100).toFixed(0)}%${eqT.sets.length ? '<br>เซ็ต: ' + eqT.sets.join(', ') : ''}</small></div></div><h4>สวมใส่อยู่</h4><div class="eqgrid">`;
     ['weapon', 'off', 'head', 'body', 'gloves', 'boots', 'cape', 'ring', 'ring2', 'amulet'].forEach(s => { const it = p.eq[s] && itemOf(p.eq[s]); h += `<div class="eqs ${it && invSel === it.uid ? 'sel' : ''}" ${it ? `data-a="isel" data-v="${it.uid}"` : ''}><small>${ITM.SLOTN[s]}</small>${it ? itHtml(it) : '<span class="dim">-</span>'}${it && !canEq(DB[it.id]) ? ' <span class="bad">(ใส่ไม่ได้)</span>' : ''}</div>`; });
     h += `</div>${tabs(BAGT)}<div class="dim">กระเป๋า ${p.items.length}/${p.bagMax}</div>`;
     const L = p.items.filter(bagFilter(t)).sort((a, b) => DB[b.id].r - DB[a.id].r || DB[b.id].lv - DB[a.id].lv); const cur_ = itemOf(invSel);
     if (cur_ && !p.items.includes(cur_)) invSel = 0;
-    h += `<div class="invl">` + (L.length ? L.map(i => `<div class="irow ${invSel === i.uid ? 'sel' : ''}" data-a="isel" data-v="${i.uid}"><span style="color:${RAR[DB[i.id].r].c}">${itName(i)}</span><small>${DB[i.id].lv > 1 ? 'Lv' + DB[i.id].lv : ''}${Object.values(p.eq).includes(i.uid) ? ' ✔' : ''}</small></div>`).join('') : '<p class="dim">ว่างเปล่า</p>') + `</div>`;
+    h += `<div class="invl">` + (L.length ? L.map(i => `<div class="irow ${invSel === i.uid ? 'sel' : ''}" data-a="isel" data-v="${i.uid}"><span style="color:${RAR[DB[i.id].r].c}">${ICO.h2(ICO.item(DB[i.id]))} ${itName(i)}</span><small>${DB[i.id].lv > 1 ? 'Lv' + DB[i.id].lv : ''}${Object.values(p.eq).includes(i.uid) ? ' ✔' : ''}</small></div>`).join('') : '<p class="dim">ว่างเปล่า</p>') + `</div>`;
     const si = invSel && itemOf(invSel); if (si) { const d = DB[si.id], on = Object.values(p.eq).includes(si.uid); h += itDesc(si) + `<div class="skbtns">`;
       if (EQ.includes(d.slot)) h += on ? `<button data-a="unequip" data-v="${si.uid}">ถอด</button>` : `<button data-a="equip" data-v="${si.uid}" ${canEq(d) ? '' : 'disabled'}>สวม</button>`;
       if (d.use && !['protect', 'socket', 'reroll'].includes(d.use.k)) h += `<button data-a="useit" data-v="${si.uid}">ใช้</button>${si.qty > 4 ? `<button data-a="useit" data-v="${si.uid}:10">ใช้ ×10</button>` : ''}`;
-      if (!on && !d.noBag) h += `<button data-a="sellit" data-v="${si.uid}">ขาย 🪙${sellPrice(si)}</button>`; h += `</div>`; } }
-  else if (cur === 'cards') { T_.textContent = '🃏 สมุดการ์ด'; const sc = slotCount();
-    h += `<p class="dim">ช่องการ์ด ${p.slots.length}/${sc} (เพิ่มที่ Lv8/15/25) · ได้การ์ดซ้ำ 3 ใบ = ★★ (x1.5), 6 ใบ = ★★★ (x2)</p><div class="grid">`;
+      if (!on && !d.noBag) h += `<button data-a="sellit" data-v="${si.uid}">ขาย {{coin}}${sellPrice(si)}</button>`; h += `</div>`; } }
+  else if (cur === 'cards') { T_.innerHTML = '{{card}} สมุดการ์ด'; const sc = slotCount();
+    h += `<p class="dim">ช่องการ์ด ${p.slots.length}/${sc} (เพิ่มที่ Lv8/15/25) · ได้การ์ดซ้ำ 3 ใบ = {{star}}{{star}} (x1.5), 6 ใบ = {{star}}{{star}}{{star}} (x2)</p><div class="grid">`;
     for (const id in CARDS) { const c = p.cards[id] || 0, st = cardStar(id), eq = p.slots.includes(id);
-      h += `<div class="card ${c ? 'own' : ''} ${eq ? 'eq' : ''}"><b>${c ? CARDS[id].n : '???'}</b> ${'★'.repeat(st)}<br><span class="dim">${c ? effTxt(CARDS[id].e, STARM[st]) : 'ยังไม่เคยได้'}</span><br>จำนวน ${c}<br>${c ? (eq ? `<button data-a="uncard" data-v="${id}">ถอด</button>` : `<button data-a="card" data-v="${id}" ${p.slots.length >= sc ? 'disabled' : ''}>ใส่</button>`) : ''}</div>`; }
+      h += `<div class="card ${c ? 'own' : ''} ${eq ? 'eq' : ''}"><b>${c ? CARDS[id].n : '???'}</b> ${'{{star}}'.repeat(st)}<br><span class="dim">${c ? effTxt(CARDS[id].e, STARM[st]) : 'ยังไม่เคยได้'}</span><br>จำนวน ${c}<br>${c ? (eq ? `<button data-a="uncard" data-v="${id}">ถอด</button>` : `<button data-a="card" data-v="${id}" ${p.slots.length >= sc ? 'disabled' : ''}>ใส่</button>`) : ''}</div>`; }
     h += '</div>'; }
-  else if (cur === 'quests') { T_.textContent = '📜 ภารกิจประจำวัน';
+  else if (cur === 'quests') { T_.innerHTML = '{{scroll}} ภารกิจประจำวัน';
     h += '<div class="row"><div>ภารกิจรีเซ็ตทุกวัน · ล็อกอินติดต่อกันได้รางวัลเพิ่ม<small>streak ปัจจุบัน: ' + p.streak.n + ' วัน</small></div></div>';
-    QUESTS.forEach(q => { const pr = p.q.prog[q.id] || 0, done = pr >= q.need, cl = p.q.claimed[q.id]; h += `<div class="row"><div>${q.t}<small>${pr}/${q.need} · รางวัล 🪙${q.rew.zeny}${q.rew.potions ? ' 🧪' + q.rew.potions : ''}</small></div><div>${cl ? '<span class="good">รับแล้ว</span>' : `<button data-a="claim" data-v="${q.id}" ${done ? '' : 'disabled'}>รับ</button>`}</div></div>`; }); }
-  else if (cur === 'settings') { T_.textContent = '⚙ ตั้งค่า'; const st = ['gen', 'auto', 'data'].includes(tab) ? tab : 'gen'; tab = st;
+    QUESTS.forEach(q => { const pr = p.q.prog[q.id] || 0, done = pr >= q.need, cl = p.q.claimed[q.id]; h += `<div class="row"><div>${q.t}<small>${pr}/${q.need} · รางวัล {{coin}}${q.rew.zeny}${q.rew.potions ? ' {{potion}}' + q.rew.potions : ''}</small></div><div>${cl ? '<span class="good">รับแล้ว</span>' : `<button data-a="claim" data-v="${q.id}" ${done ? '' : 'disabled'}>รับ</button>`}</div></div>`; }); }
+  else if (cur === 'settings') { T_.innerHTML = '{{gear}} ตั้งค่า'; const st = ['gen', 'auto', 'data'].includes(tab) ? tab : 'gen'; tab = st;
     const sw = (a, on, t, sub) => `<div class="row"><div>${t}${sub ? `<small>${sub}</small>` : ''}</div><button data-a="${a}" class="${on ? 'on' : 'off'}">${on ? 'เปิด' : 'ปิด'}</button></div>`;
-    h += tabs([['gen', '🔊 ทั่วไป'], ['auto', '🤖 ออโต้'], ['data', '💾 ข้อมูล']]);
+    h += tabs([['gen', '{{speaker}} ทั่วไป'], ['auto', '{{robot}} ออโต้'], ['data', '{{floppy}} ข้อมูล']]);
     if (st === 'gen') h += `<h4>เสียง</h4>${sw('tmute', !muted, 'เสียงเอฟเฟกต์')}<h4>หน้าจอ</h4><div class="row"><div>ซูมกล้อง<small>ล้อเมาส์ / จีบนิ้ว / ปุ่ม + − ที่มุมขวาบน</small></div><div><button data-a="zout">−</button> <button data-a="zin">+</button></div></div>`;
     else if (st === 'auto') { const pp = p.potPct || 40; h += `<h4>ต่อสู้อัตโนมัติ</h4>${sw('tauto', p.auto, 'ออโต้ต่อสู้', 'ตีมอนสเตอร์ ร่ายสกิล และฮีลเอง (ปุ่ม AUTO / Space)')}${sw('troam', p.roam !== false, 'เดินหามอนสเตอร์อัตโนมัติ', 'แมพกว้างมาก: ออโต้จะเดินไปหามอนสเตอร์ที่ใกล้ที่สุดเอง')}
     <h4>ยา</h4>${sw('tpot', p.autoPot, 'ใช้ยาอัตโนมัติ')}<div class="row"><div>ใช้ยาเมื่อ HP ต่ำกว่า</div><div>${[20, 40, 60, 80].map(v => `<button data-a="potpct" data-v="${v}" class="${pp === v ? 'on' : 'off'}">${v}%</button>`).join(' ')}</div></div>
     <h4>เลเวลอัพ</h4>${sw('tstat', p.autoStat, 'แจก Stat Point อัตโนมัติ', 'ตามแนวทางของอาชีพ')}${sw('tskill', p.autoSkill, 'แจก Skill Point อัตโนมัติ', 'เรียนสกิลตามลำดับของอาชีพ')}`; }
     else h += `<h4>เซฟ</h4><div class="row"><div>ลบเซฟและเริ่มใหม่<small>ลบข้อมูลทั้งหมดถาวร</small></div><button data-a="reset">ลบเซฟ</button></div><p class="note">ผู้เล่นอื่นที่เห็นเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง</p>`; }
-  else if (cur === 'shop') { T_.textContent = 'ร้านค้า'; const ST = [['potion', 'ยา'], ['food', 'อาหาร'], ['scroll', 'สกรอลล์/หิน'], ['weapon', 'อาวุธ'], ['off', 'มือรอง'], ['head', 'หมวก'], ['body', 'เกราะ'], ['gloves', 'มือ'], ['boots', 'เท้า'], ['sell', 'ขาย']]; if (!ST.some(x => x[0] === tab)) tab = 'potion';
-    h += tabs(ST) + `<div class="dim">🪙 ${p.zeny.toLocaleString()} · กระเป๋า ${p.items.length}/${p.bagMax}</div>`;
+  else if (cur === 'shop') { T_.innerHTML = 'ร้านค้า'; const ST = [['potion', 'ยา'], ['food', 'อาหาร'], ['scroll', 'สกรอลล์/หิน'], ['weapon', 'อาวุธ'], ['off', 'มือรอง'], ['head', 'หมวก'], ['body', 'เกราะ'], ['gloves', 'มือ'], ['boots', 'เท้า'], ['sell', 'ขาย']]; if (!ST.some(x => x[0] === tab)) tab = 'potion';
+    h += tabs(ST) + `<div class="dim">{{coin}} ${p.zeny.toLocaleString()} · กระเป๋า ${p.items.length}/${p.bagMax}</div>`;
     if (tab === 'sell') { const l = p.items.filter(i => !Object.values(p.eq).includes(i.uid) && !DB[i.id].noBag); const lowR = l.filter(i => EQ.includes(DB[i.id].slot) && DB[i.id].r <= 1);
-      h += `<div class="row"><div>ขายอุปกรณ์ธรรมดา/ไม่ธรรมดาทั้งหมด<small>${lowR.length} ชิ้น · 🪙${lowR.reduce((a, i) => a + sellPrice(i), 0)}</small></div><button data-a="sellbulk" ${lowR.length ? '' : 'disabled'}>ขายทั้งหมด</button></div>`;
-      h += l.length ? '' : '<p class="dim">ไม่มีของที่ขายได้</p>'; l.sort((a, b) => DB[b.id].r - DB[a.id].r).slice(0, 80).forEach(i => { h += `<div class="row"><div>${itHtml(i)}<small>${DB[i.id].lv > 1 ? 'Lv' + DB[i.id].lv : ''}</small></div><button data-a="sellit" data-v="${i.uid}">ขาย 🪙${sellPrice(i)}</button></div>`; }); }
+      h += `<div class="row"><div>ขายอุปกรณ์ธรรมดา/ไม่ธรรมดาทั้งหมด<small>${lowR.length} ชิ้น · {{coin}}${lowR.reduce((a, i) => a + sellPrice(i), 0)}</small></div><button data-a="sellbulk" ${lowR.length ? '' : 'disabled'}>ขายทั้งหมด</button></div>`;
+      h += l.length ? '' : '<p class="dim">ไม่มีของที่ขายได้</p>'; l.sort((a, b) => DB[b.id].r - DB[a.id].r).slice(0, 80).forEach(i => { h += `<div class="row"><div>${itHtml(i)}<small>${DB[i.id].lv > 1 ? 'Lv' + DB[i.id].lv : ''}</small></div><button data-a="sellit" data-v="${i.uid}">ขาย {{coin}}${sellPrice(i)}</button></div>`; }); }
     else { let L = ITM.ORDER.filter(id => { const d = DB[id]; if (tab === 'potion') return d.cat === 'potion' && d.lv <= p.lv + 6 && d.use.k !== 'full'; if (tab === 'food') return d.cat === 'food' && d.lv <= p.lv + 4 && d.r <= 3; if (tab === 'scroll') return (d.cat === 'scroll' && ['town', 'protect', 'buff', 'bag', 'socket', 'reroll'].includes(d.use.k) && d.price <= 70000) || (d.cat === 'stone' && d.grade <= 2 + Math.floor(p.lv / 15)); return d.slot === tab && !d.set && d.r <= 2 && d.lv <= p.lv + 4 && d.lv >= p.lv - 14 && (!d.cls || d.cls.includes(p.job)); }).slice(0, 60);
       if (!L.length) h += '<p class="dim">ไม่มีสินค้าที่เหมาะกับเลเวลนี้</p>';
-      L.forEach(id => { const d = DB[id], pr = Math.round(d.price * (d.stack ? 1.4 : 2.2)); h += `<div class="row"><div><span style="color:${RAR[d.r].c}">${d.n}</span> <small>#${id}${d.lv > 1 ? ' · Lv' + d.lv : ''}${d.atk ? ' · ATK ' + d.atk : ''}${d.def ? ' · DEF ' + d.def : ''}${d.hp ? ' · HP ' + d.hp : ''}${d.use && d.use.v ? ' · +' + d.use.v : ''}</small></div><div>${d.stack ? `<button data-a="buyi" data-v="${id}:1" ${p.zeny < pr ? 'disabled' : ''}>🪙${pr}</button> <button data-a="buyi" data-v="${id}:10" ${p.zeny < pr * 10 ? 'disabled' : ''}>×10</button>` : `<button data-a="buyi" data-v="${id}:1" ${p.zeny < pr ? 'disabled' : ''}>🪙${pr}</button>`}</div></div>`; }); } }
-  else if (cur === 'smith') { T_.textContent = 'ช่างตีเหล็ก'; const SM = [['ref', 'ตีบวก'], ['sock', 'ช่องรูน'], ['rune', 'รวมรูน'], ['opt', 'ออปชั่น']]; if (!SM.some(x => x[0] === tab)) tab = 'ref'; h += tabs(SM);
+      L.forEach(id => { const d = DB[id], pr = Math.round(d.price * (d.stack ? 1.4 : 2.2)); h += `<div class="row"><div><span style="color:${RAR[d.r].c}">${d.n}</span> <small>#${id}${d.lv > 1 ? ' · Lv' + d.lv : ''}${d.atk ? ' · ATK ' + d.atk : ''}${d.def ? ' · DEF ' + d.def : ''}${d.hp ? ' · HP ' + d.hp : ''}${d.use && d.use.v ? ' · +' + d.use.v : ''}</small></div><div>${d.stack ? `<button data-a="buyi" data-v="${id}:1" ${p.zeny < pr ? 'disabled' : ''}>{{coin}}${pr}</button> <button data-a="buyi" data-v="${id}:10" ${p.zeny < pr * 10 ? 'disabled' : ''}>×10</button>` : `<button data-a="buyi" data-v="${id}:1" ${p.zeny < pr ? 'disabled' : ''}>{{coin}}${pr}</button>`}</div></div>`; }); } }
+  else if (cur === 'smith') { T_.innerHTML = 'ช่างตีเหล็ก'; const SM = [['ref', 'ตีบวก'], ['sock', 'ช่องรูน'], ['rune', 'รวมรูน'], ['opt', 'ออปชั่น']]; if (!SM.some(x => x[0] === tab)) tab = 'ref'; h += tabs(SM);
     const gear = p.items.filter(i => EQ.includes(DB[i.id].slot)).sort((a, b) => (Object.values(p.eq).includes(b.uid) ? 1 : 0) - (Object.values(p.eq).includes(a.uid) ? 1 : 0) || DB[b.id].r - DB[a.id].r);
     if (tab === 'rune') { const rs = p.items.filter(i => DB[i.id].cat === 'rune').sort((a, b) => DB[a.id].rune.localeCompare(DB[b.id].rune) || DB[a.id].rank - DB[b.id].rank);
       h += '<p class="dim">รวมรูนชนิดเดียวกัน 3 ดอก → ขั้นถัดไป 1 ดอก (ค่าบริการตามขั้น)</p>'; if (!rs.length) h += '<p class="dim">ยังไม่มีรูน — ได้จากมอนสเตอร์และกล่องรูน</p>';
-      rs.forEach(i => { const d = DB[i.id], c = 500 * 3 ** d.rank, nx = ITM.runeMerge(i.id); h += `<div class="row"><div>${itHtml(i)}<small>${Object.entries(d.mod).map(([k, v]) => ITM.fmtAff(k, v)).join(' ')}</small></div>${nx ? `<button data-a="rmerge" data-v="${i.uid}" ${i.qty >= 3 && p.zeny >= c ? '' : 'disabled'}>รวม 3→1 🪙${c}</button>` : '<span class="gold">MAX</span>'}</div>`; }); }
+      rs.forEach(i => { const d = DB[i.id], c = 500 * 3 ** d.rank, nx = ITM.runeMerge(i.id); h += `<div class="row"><div>${itHtml(i)}<small>${Object.entries(d.mod).map(([k, v]) => ITM.fmtAff(k, v)).join(' ')}</small></div>${nx ? `<button data-a="rmerge" data-v="${i.uid}" ${i.qty >= 3 && p.zeny >= c ? '' : 'disabled'}>รวม 3→1 {{coin}}${c}</button>` : '<span class="gold">MAX</span>'}</div>`; }); }
     else { const sel = gear.find(i => i.uid === smSel);
-      h += `<div class="invl">` + (gear.length ? gear.map(i => `<div class="irow ${smSel === i.uid ? 'sel' : ''}" data-a="ssel" data-v="${i.uid}"><span style="color:${RAR[DB[i.id].r].c}">${itName(i)}</span><small>${Object.values(p.eq).includes(i.uid) ? 'สวมอยู่' : ''}</small></div>`).join('') : '<p class="dim">ไม่มีอุปกรณ์</p>') + `</div>`;
+      h += `<div class="invl">` + (gear.length ? gear.map(i => `<div class="irow ${smSel === i.uid ? 'sel' : ''}" data-a="ssel" data-v="${i.uid}"><span style="color:${RAR[DB[i.id].r].c}">${ICO.h2(ICO.item(DB[i.id]))} ${itName(i)}</span><small>${Object.values(p.eq).includes(i.uid) ? 'สวมอยู่' : ''}</small></div>`).join('') : '<p class="dim">ไม่มีอุปกรณ์</p>') + `</div>`;
       if (sel) { h += itDesc(sel);
         if (tab === 'ref') { const c = ITM.refCost(sel), g_ = ITM.refStone(sel), st = STONE[g_], have = itemCount(st), pr = itemCount(PROT);
-          if (sel.enh >= 20) h += '<p class="gold">ตีบวกสูงสุด +20 แล้ว</p>'; else h += `<div class="row"><div>ตีบวก +${sel.enh} → +${sel.enh + 1}<small>โอกาส <b>${ITM.refRate(sel)}%</b>${sel.pity ? ` (pity +${Math.min(20, sel.pity * 3)}%)` : ''} · ถ้าพลาด: ${sel.enh < 7 ? 'ไม่เสียระดับ' : sel.enh < 10 ? 'ลด 1 ระดับ' : `ลด 1 ระดับ / แตกสลาย ${ITM.breakP(sel.enh).toFixed(0)}%`}<br>ต้องใช้ ${DB[st].n} ×1 (มี ${have}) · 🪙${c}</small></div><button data-a="refine" data-v="${sel.uid}" ${have && p.zeny >= c ? '' : 'disabled'}>ตีบวก</button></div>
+          if (sel.enh >= 20) h += '<p class="gold">ตีบวกสูงสุด +20 แล้ว</p>'; else h += `<div class="row"><div>ตีบวก +${sel.enh} → +${sel.enh + 1}<small>โอกาส <b>${ITM.refRate(sel)}%</b>${sel.pity ? ` (pity +${Math.min(20, sel.pity * 3)}%)` : ''} · ถ้าพลาด: ${sel.enh < 7 ? 'ไม่เสียระดับ' : sel.enh < 10 ? 'ลด 1 ระดับ' : `ลด 1 ระดับ / แตกสลาย ${ITM.breakP(sel.enh).toFixed(0)}%`}<br>ต้องใช้ ${DB[st].n} ×1 (มี ${have}) · {{coin}}${c}</small></div><button data-a="refine" data-v="${sel.uid}" ${have && p.zeny >= c ? '' : 'disabled'}>ตีบวก</button></div>
             <div class="row"><div>ใช้ผงกันแตกอัตโนมัติ<small>มี ${pr} ผง · ป้องกันแตก/ลดระดับเมื่อพลาด</small></div><button data-a="tprot" class="${p.prot ? 'on' : 'off'}">${p.prot ? 'เปิด' : 'ปิด'}</button></div>`; }
         else if (tab === 'sock') { const sc = DB[ITM.ORDER.find(x => DB[x].use && DB[x].use.k === 'socket')], maxS = 4; const ru = p.items.filter(i => DB[i.id].cat === 'rune');
-          sel.sock = sel.sock || []; sel.sock.forEach((r, k) => { h += `<div class="row"><div>ช่อง ${k + 1}: ${r ? `<span style="color:${RAR[DB[r].r].c}">${DB[r].n}</span>` : '<span class="dim">ว่าง</span>'}</div>${r ? `<button data-a="unsock" data-v="${sel.uid}:${k}" ${p.zeny >= 1500 * DB[r].rank ? '' : 'disabled'}>ถอดรูน 🪙${1500 * DB[r].rank}</button>` : `<div>${ru.slice(0, 8).map(x => `<button data-a="dosock" data-v="${sel.uid}:${k}:${x.uid}">${DB[x.id].n}</button>`).join(' ') || '<span class="dim">ไม่มีรูน</span>'}</div>`}</div>`; });
+          sel.sock = sel.sock || []; sel.sock.forEach((r, k) => { h += `<div class="row"><div>ช่อง ${k + 1}: ${r ? `<span style="color:${RAR[DB[r].r].c}">${DB[r].n}</span>` : '<span class="dim">ว่าง</span>'}</div>${r ? `<button data-a="unsock" data-v="${sel.uid}:${k}" ${p.zeny >= 1500 * DB[r].rank ? '' : 'disabled'}>ถอดรูน {{coin}}${1500 * DB[r].rank}</button>` : `<div>${ru.slice(0, 8).map(x => `<button data-a="dosock" data-v="${sel.uid}:${k}:${x.uid}">${DB[x.id].n}</button>`).join(' ') || '<span class="dim">ไม่มีรูน</span>'}</div>`}</div>`; });
           h += `<div class="row"><div>เจาะช่องเพิ่ม (${sel.sock.length}/${maxS})<small>ใช้ ${sc.n} ×1 (มี ${itemCount(sc.id)})</small></div><button data-a="addsock" data-v="${sel.uid}" ${sel.sock.length < maxS && itemCount(sc.id) ? '' : 'disabled'}>เจาะ</button></div>`; }
-        else { const sc = ITM.ORDER.find(x => DB[x].use && DB[x].use.k === 'reroll'), n = itemCount(sc); h += (sel.aff && sel.aff.length ? '' : '<p class="dim">ไอเทมนี้ไม่มีออปชั่นเสริม</p>'); (sel.aff || []).forEach((a, k) => { h += `<div class="row"><div style="color:#8fd0ff">${ITM.fmtAff(a.k, a.v)}</div><button data-a="reroll" data-v="${sel.uid}:${k}" ${n && p.zeny >= 3000 ? '' : 'disabled'}>รีโรล 🪙3000 (มีสกรอลล์ ${n})</button></div>`; }); } } } }
-  else if (cur === 'warp') { T_.textContent = 'ช่างวาร์ป'; h += `<p class="dim">เดินทางไปยังแมพที่เคยไปแล้ว · ค่าบริการ 🪙 ตามภูมิภาค</p>`;
+        else { const sc = ITM.ORDER.find(x => DB[x].use && DB[x].use.k === 'reroll'), n = itemCount(sc); h += (sel.aff && sel.aff.length ? '' : '<p class="dim">ไอเทมนี้ไม่มีออปชั่นเสริม</p>'); (sel.aff || []).forEach((a, k) => { h += `<div class="row"><div style="color:#8fd0ff">${ITM.fmtAff(a.k, a.v)}</div><button data-a="reroll" data-v="${sel.uid}:${k}" ${n && p.zeny >= 3000 ? '' : 'disabled'}>รีโรล {{coin}}3000 (มีสกรอลล์ ${n})</button></div>`; }); } } } }
+  else if (cur === 'warp') { T_.innerHTML = 'ช่างวาร์ป'; h += `<p class="dim">เดินทางไปยังแมพที่เคยไปแล้ว · ค่าบริการ {{coin}} ตามภูมิภาค</p>`;
     REGIONS.forEach((R, ri_) => { const L = WORLD.ORDER.filter(k => MAPS[k].region === ri_ && p.seen && p.seen[k]); h += `<h4 style="color:${R.c}">${R.n} (Lv ${R.lv[0]}-${R.lv[1]})</h4>`; if (!L.length) h += '<p class="dim">ยังไม่เคยไปที่นี่</p>';
-      L.forEach(k => { const mp = MAPS[k], c = mp.town ? 0 : 60 * (ri_ + 1) + mp.lv0 * 8; h += `<div class="row"><div>${mp.n}<small>${mp.rec}${mp.boss ? ' · มีบอส' : ''}</small></div><button data-a="warpto" data-v="${k}" ${p.zeny < c || k === M.id ? 'disabled' : ''}>${k === M.id ? 'อยู่ที่นี่' : c ? '🪙' + c : 'ฟรี'}</button></div>`; }); }); }
-  else if (cur === 'job') { T_.textContent = '🎓 ครูฝึก'; const j = JOBS[p.job];
-    h += `<div class="row"><div><b>${j.icon} ${j.n} (${j.e})</b><small>${j.role} · ${j.d}</small></div></div>`;
-    j.br.forEach((b, k) => { h += `<div class="row"><div><b>${b.i} ${b.t}</b> <span class="dim">${b.n}</span><small>${b.d}</small></div><button data-a="setbuild" data-v="${k}" ${(p.build || 0) === k ? 'disabled' : ''}>${(p.build || 0) === k ? 'แนวทางปัจจุบัน' : 'เลือกแนวทางนี้'}</button></div>`; });
+      L.forEach(k => { const mp = MAPS[k], c = mp.town ? 0 : 60 * (ri_ + 1) + mp.lv0 * 8; h += `<div class="row"><div>${mp.n}<small>${mp.rec}${mp.boss ? ' · มีบอส' : ''}</small></div><button data-a="warpto" data-v="${k}" ${p.zeny < c || k === M.id ? 'disabled' : ''}>${k === M.id ? 'อยู่ที่นี่' : c ? '{{coin}}' + c : 'ฟรี'}</button></div>`; }); }); }
+  else if (cur === 'job') { T_.innerHTML = '{{grad}} ครูฝึก'; const j = JOBS[p.job];
+    h += `<div class="row"><div><b>${ic(j.icon)} ${j.n} (${j.e})</b><small>${j.role} · ${j.d}</small></div></div>`;
+    j.br.forEach((b, k) => { h += `<div class="row"><div><b>${ic(b.i)} ${b.t}</b> <span class="dim">${b.n}</span><small>${b.d}</small></div><button data-a="setbuild" data-v="${k}" ${(p.build || 0) === k ? 'disabled' : ''}>${(p.build || 0) === k ? 'แนวทางปัจจุบัน' : 'เลือกแนวทางนี้'}</button></div>`; });
     h += `<p class="dim">แนวทางที่เลือกกำหนดการแจกสเตตัส/สกิลอัตโนมัติ (ตั้งใจแจกเองได้ทุกโหนดในหน้าสกิล)</p>`;
-    h += `<div class="row"><div>รีเซ็ตสเตตัส & สกิล<small>คืนแต้มทั้งหมด · ค่าบริการ 🪙${p.lv * 300}</small></div><button data-a="resetall" ${p.zeny < p.lv * 300 ? 'disabled' : ''}>รีเซ็ต</button></div>`; }
-  else if (cur === 'gm') { T_.textContent = '🛡 เมนูแอดมิน (GM)'; const b = (v, n, d) => `<button data-a="gm" data-v="${v}">${n}</button>`;
+    h += `<div class="row"><div>รีเซ็ตสเตตัส & สกิล<small>คืนแต้มทั้งหมด · ค่าบริการ {{coin}}${p.lv * 300}</small></div><button data-a="resetall" ${p.zeny < p.lv * 300 ? 'disabled' : ''}>รีเซ็ต</button></div>`; }
+  else if (cur === 'gm') { T_.innerHTML = '{{shield}} เมนูแอดมิน (GM)'; const b = (v, n, d) => `<button data-a="gm" data-v="${v}">${n}</button>`;
     h += '<p class="note">เมนูทดสอบฝั่งไคลเอนต์ — ใครเปิดซอร์สก็เห็นคำสั่ง ไม่ปลอดภัยสำหรับเกมออนไลน์จริง</p>';
-    h += `<div class="gmbar"><span>🛡 โหมดแอดมิน (ทดสอบ)</span><button data-a="gmoff">ปิดโหมดแอดมิน</button></div><h4>ตัวละคร</h4><div class="tabs">${b('lvup', 'Base Lv +1')}${b('lv10', 'Lv 10')}${b('lv25', 'Lv 25')}${b('lvmax', 'Lv MAX')}${b('jlvup', 'Job Lv +1')}${b('pts', 'Stat +20')}${b('skp', 'Skill +30')}${b('heal', 'ฟื้นเต็ม')}${b('god', p.god ? 'อมตะ: เปิด' : 'อมตะ: ปิด')}${b('expx', 'EXP ×10: ' + (p.gmExp > 1 ? 'เปิด' : 'ปิด'))}</div>`;
-    h += `<h4>เงินและไอเทม</h4><div class="tabs">${b('zeny', '🪙 +100,000')}${b('potions', 'ยา ×50 หลายระดับ')}${b('cards', 'การ์ดทุกใบ ×3')}${b('items', 'สุ่มอุปกรณ์ทุกระดับ')}${b('kit', 'ชุดตีบวก/รูน')}${b('enh', 'ตีบวกทุกชิ้น +1')}${b('box', 'กล่องทุกชนิด')}</div>`;
-    h += `<h4>อาชีพ (บังคับเปลี่ยน)</h4><div class="tabs">${Object.entries(JOBS).map(([k, v]) => b('job:' + k, v.icon + ' ' + v.n)).join('')}</div>`;
+    h += `<div class="gmbar"><span>{{shield}} โหมดแอดมิน (ทดสอบ)</span><button data-a="gmoff">ปิดโหมดแอดมิน</button></div><h4>ตัวละคร</h4><div class="tabs">${b('lvup', 'Base Lv +1')}${b('lv10', 'Lv 10')}${b('lv25', 'Lv 25')}${b('lvmax', 'Lv MAX')}${b('jlvup', 'Job Lv +1')}${b('pts', 'Stat +20')}${b('skp', 'Skill +30')}${b('heal', 'ฟื้นเต็ม')}${b('god', p.god ? 'อมตะ: เปิด' : 'อมตะ: ปิด')}${b('expx', 'EXP ×10: ' + (p.gmExp > 1 ? 'เปิด' : 'ปิด'))}</div>`;
+    h += `<h4>เงินและไอเทม</h4><div class="tabs">${b('zeny', '{{coin}} +100,000')}${b('potions', 'ยา ×50 หลายระดับ')}${b('cards', 'การ์ดทุกใบ ×3')}${b('items', 'สุ่มอุปกรณ์ทุกระดับ')}${b('kit', 'ชุดตีบวก/รูน')}${b('enh', 'ตีบวกทุกชิ้น +1')}${b('box', 'กล่องทุกชนิด')}</div>`;
+    h += `<h4>อาชีพ (บังคับเปลี่ยน)</h4><div class="tabs">${Object.entries(JOBS).map(([k, v]) => b('job:' + k, ic(v.icon) + ' ' + v.n)).join('')}</div>`;
     h += `<h4>วาร์ป</h4><div class="tabs">${WORLD.ORDER.map(k => b('map:' + k, MAPS[k].n)).join('')}</div>`;
     h += `<h4>มอนสเตอร์</h4><div class="tabs">${b('killall', 'ฆ่าทั้งหมดในแมพ')}${Object.entries(MON).filter(([k, v]) => v.lv >= p.lv - 8 && v.lv <= p.lv + 12 || v.boss).slice(0, 30).map(([k, v]) => b('spawn:' + k, 'เสก ' + v.n)).join('')}</div>`;
     h += `<h4>ภารกิจ</h4><div class="tabs">${b('qdone', 'ทำครบทุกภารกิจ')}${b('qreset', 'รีเซ็ตภารกิจ')}</div>`; }
-  else if (cur === 'elem') { T_.textContent = '🔮 ตารางธาตุ'; const E = Object.keys(EL); h += '<p class="dim">แถว = ธาตุโจมตี · คอลัมน์ = ธาตุเป้าหมาย (% ดาเมจ) ตัวเลขเป็นค่าประมาณของเกมนี้ ไม่ใช่ตารางเต็มของ RO</p><table class="et"><tr><th></th>' + E.map(e => `<th>${EL[e]}</th>`).join('') + '</tr>';
+  else if (cur === 'elem') { T_.innerHTML = '{{orb}} ตารางธาตุ'; const E = Object.keys(EL); h += '<p class="dim">แถว = ธาตุโจมตี · คอลัมน์ = ธาตุเป้าหมาย (% ดาเมจ) ตัวเลขเป็นค่าประมาณของเกมนี้ ไม่ใช่ตารางเต็มของ RO</p><table class="et"><tr><th></th>' + E.map(e => `<th>${EL[e]}</th>`).join('') + '</tr>';
     E.forEach(a => { h += `<tr><th>${EL[a]}</th>` + E.map(d => { const v = Math.round(elMul(a, d) * 100); return `<td class="${v > 100 ? 'up' : v < 100 ? 'dn' : ''}">${v}</td>`; }).join('') + '</tr>'; }); h += '</table>';
     h += '<h4>มอนสเตอร์</h4>' + Object.values(MON).map(m => `<div class="row"><div>${m.n} Lv${m.lv}<small>${EL[m.el]} · ขนาด${SIZEN[m.size]} · FLEE ${m.flee}</small></div></div>`).join(''); }
-  else if (cur === 'boss') { T_.textContent = 'บอส'; h += '<p class="dim">บอสเกิดใหม่ทุก 60 วินาที · มีวงแดงบอกจุดโจมตี หลบให้ทัน · ดรอปอุปกรณ์หายาก/เซ็ต/การ์ด</p>';
+  else if (cur === 'boss') { T_.innerHTML = 'บอส'; h += '<p class="dim">บอสเกิดใหม่ทุก 60 วินาที · มีวงแดงบอกจุดโจมตี หลบให้ทัน · ดรอปอุปกรณ์หายาก/เซ็ต/การ์ด</p>';
     WORLD.ORDER.filter(k => MAPS[k].boss).forEach(k => { const mp = MAPS[k], m = MON[mp.boss]; h += `<div class="row"><div><b>${m.n}</b> Lv${m.lv}<small>${EL[m.el]} · HP ${m.hp.toLocaleString()} · ATK ${m.atk} · อยู่ที่ ${mp.n} (${REGIONS[mp.region].n})</small></div></div>`; }); }
-  else if (cur === 'help') { T_.textContent = '📖 คู่มือ'; h += `<div class="row"><div>เดิน<small>คลิก/แตะพื้น · WASD/ลูกศร · จอยสติ๊ก (มือถือ)</small></div></div><div class="row"><div>ต่อสู้<small>คลิกมอนสเตอร์เพื่อล็อกเป้า · เปิด AUTO (Space) ให้ตีเอง</small></div></div>
+  else if (cur === 'help') { T_.innerHTML = '{{book}} คู่มือ'; h += `<div class="row"><div>เดิน<small>คลิก/แตะพื้น · WASD/ลูกศร · จอยสติ๊ก (มือถือ)</small></div></div><div class="row"><div>ต่อสู้<small>คลิกมอนสเตอร์เพื่อล็อกเป้า · เปิด AUTO (Space) ให้ตีเอง</small></div></div>
     <div class="row"><div>Hotbar<small>แถวล่างปุ่ม 1-9 · แถวบนปุ่ม F1-F9 · ลากสกิลจากหน้าสกิลลงช่อง · คลิกขวา/กดค้างเพื่อล้างหรือเลือก</small></div></div><div class="row"><div>ปุ่มลัด<small>V สเตตัส · K สกิล · B กระเป๋า · C การ์ด · Q ภารกิจ</small></div></div>`; }
-  else if (cur === 'login') { T_.textContent = '🎁 ล็อกอินรายวัน'; h += `<p>ล็อกอินติดต่อกัน <b>${p.streak.n}</b> วัน!</p><p>รางวัล: 🪙${Math.min(7, p.streak.n) * 300}${p.streak.n % 7 === 0 ? ' + 🧪15 (โบนัสวันที่ 7)' : ''}</p><button data-a="loginok">รับรางวัล</button>`; }
-  else if (cur === 'offline') { T_.textContent = '🌙 รางวัลตอนออฟไลน์'; h += off; h += '<p><button data-a="close">ตกลง</button></p>'; }
-  B.innerHTML = h;
+  else if (cur === 'login') { T_.innerHTML = '{{gift}} ล็อกอินรายวัน'; h += `<p>ล็อกอินติดต่อกัน <b>${p.streak.n}</b> วัน!</p><p>รางวัล: {{coin}}${Math.min(7, p.streak.n) * 300}${p.streak.n % 7 === 0 ? ' + {{potion}}15 (โบนัสวันที่ 7)' : ''}</p><button data-a="loginok">รับรางวัล</button>`; }
+  else if (cur === 'offline') { T_.innerHTML = '{{moon}} รางวัลตอนออฟไลน์'; h += off; h += '<p><button data-a="close">ตกลง</button></p>'; }
+  B.innerHTML = IC(h); T_.innerHTML = IC(T_.innerHTML);
 }
 let off = '';
 function gmDo(v) {
@@ -829,7 +830,7 @@ let drag = null; const PN = $('#panel'), PH = $('#panel-h');
 PH.addEventListener('pointerdown', e => { if (e.target.id === 'panel-x') return; const r = PN.getBoundingClientRect(), sr = ST.getBoundingClientRect(); drag = { dx: (e.clientX - r.left) / STG, dy: (e.clientY - r.top) / STG }; PH.setPointerCapture(e.pointerId); PN.style.transform = 'none'; PN.style.left = (r.left - sr.left) / STG + 'px'; PN.style.top = (r.top - sr.top) / STG + 'px'; });
 PH.addEventListener('pointermove', e => { if (drag) { const sr = ST.getBoundingClientRect(); PN.style.left = clamp((e.clientX - sr.left) / STG - drag.dx, 0, DW - 90) + 'px'; PN.style.top = clamp((e.clientY - sr.top) / STG - drag.dy, 0, DH - 40) + 'px'; } });
 PH.addEventListener('pointerup', () => { drag = null; });
-$('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) return; $('#chatin').value = ''; $('#chatin').blur(); if (v === ';gmstefan') { $('#gmbtn').classList.remove('hidden'); openPanel('gm'); log('[GM] เปิดโหมดแอดมินแล้ว — ปุ่ม 🛡 GM สีแดงอยู่มุมขวาบน (พิมพ์ซ้ำเพื่อปิดโหมด)', 'sys'); return; } const ch = $('#chsel').value; chat(p.name, v.replace(/</g, '&lt;'), ch, true);
+$('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) return; $('#chatin').value = ''; $('#chatin').blur(); if (v === ';gmstefan') { $('#gmbtn').classList.remove('hidden'); openPanel('gm'); log('[GM] เปิดโหมดแอดมินแล้ว — ปุ่ม {{shield}} GM สีแดงอยู่มุมขวาบน (พิมพ์ซ้ำเพื่อปิดโหมด)', 'sys'); return; } const ch = $('#chsel').value; chat(p.name, v.replace(/</g, '&lt;'), ch, true);
   if (Math.random() < .6) setTimeout(() => { if (M && M.bots.length) chat(pick(M.bots).name, pick(['555', 'จริงดิ', 'เห็นด้วย', 'ไปล่าบอสกัน', 'ขอปาร์ตี้ด้วย', 'ได้เลย']), ch); }, rnd(1200, 3000)); });
 
 /* ================= BOOT ================= */
@@ -837,7 +838,7 @@ function offlineReward() {
   const mins = Math.min(720, (Date.now() - p.last) / 60000); if (mins < 2) return;
   const mp_ = WORLD.ORDER.map(k => MAPS[k]).filter(q => !q.town && q.lv0 <= p.lv + 2 && q.lv1 >= p.lv - 6).pop() || MAPS.field1, ms = mp_.mons.filter(q => !MON[q[0]].boss).slice(0, 2).map(q => MON[q[0]]); if (ms.length < 2) ms.push(ms[0]);
   const kills = mins * .25, ex = Math.round(kills * (ms[0].exp + ms[1].exp) / 2 * .8), z = Math.round(kills * (ms[0].zeny + ms[1].zeny) / 2), l0 = p.lv; giveExp(ex); p.zeny += z;
-  off = `<p>คุณออฟไลน์ ${Math.floor(mins)} นาที (สูงสุด 12 ชม.)<br>ตัวละครฟาร์มต่อ: <b>${Math.round(kills)}</b> ตัว</p><p class="gold">+${ex} EXP · +${z} 🪙${p.lv > l0 ? ` · เลเวลอัพ ${l0} → ${p.lv}` : ''}</p>`;
+  off = `<p>คุณออฟไลน์ ${Math.floor(mins)} นาที (สูงสุด 12 ชม.)<br>ตัวละครฟาร์มต่อ: <b>${Math.round(kills)}</b> ตัว</p><p class="gold">+${ex} EXP · +${z} {{coin}}${p.lv > l0 ? ` · เลเวลอัพ ${l0} → ${p.lv}` : ''}</p>`;
 }
 function daily() {
   const today = new Date().toDateString(); let login = false;
@@ -861,9 +862,9 @@ addEventListener('resize', () => p && resize());
 const saved = load();
 let pickCls = 'warrior';
 const drawPortrait = (cv0, look, w) => { const c = cv0.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv0.width, cv0.height); const F = EFS.frames[look] || EFS.frames.novice; if (F && F[0]) { const f = F[0]; c.drawImage(f, 0, 0, f.width, f.height, (cv0.width - f.width * 2) / 2, 0, f.width * 2, f.height * 2); } };
-function buildPicker() { const box = $('#clspick'); box.innerHTML = Object.values(JOBS).map(j => `<div class="ccard${j.id === pickCls ? ' on' : ''}" data-c="${j.id}"><canvas width="52" height="78" data-look="${j.look}"></canvas><b>${j.icon} ${j.n}</b><small>${j.e}</small><i>${j.role}</i><span>${j.br[0].i} ${j.br[0].t}<br>${j.br[1].i} ${j.br[1].t}</span></div>`).join('');
-  box.querySelectorAll('canvas').forEach(c => drawPortrait(c, c.dataset.look)); box.querySelectorAll('.ccard').forEach(e => e.onclick = () => { pickCls = e.dataset.c; beep(600, .04); box.querySelectorAll('.ccard').forEach(x => x.classList.toggle('on', x === e)); $('#clsinfo').innerHTML = `<b>${JOBS[pickCls].icon} ${JOBS[pickCls].n}</b> — ${JOBS[pickCls].d}`; }); $('#clsinfo').innerHTML = `<b>${JOBS[pickCls].icon} ${JOBS[pickCls].n}</b> — ${JOBS[pickCls].d}`; }
-buildPicker();
+function buildPicker() { const box = $('#clspick'); box.innerHTML = Object.values(JOBS).map(j => `<div class="ccard${j.id === pickCls ? ' on' : ''}" data-c="${j.id}"><canvas width="52" height="78" data-look="${j.look}"></canvas><b>${ic(j.icon)} ${j.n}</b><small>${j.e}</small><i>${j.role}</i><span>${ic(j.br[0].i)} ${j.br[0].t}<br>${ic(j.br[1].i)} ${j.br[1].t}</span></div>`).join('');
+  box.querySelectorAll('canvas').forEach(c => drawPortrait(c, c.dataset.look)); box.querySelectorAll('.ccard').forEach(e => e.onclick = () => { pickCls = e.dataset.c; beep(600, .04); box.querySelectorAll('.ccard').forEach(x => x.classList.toggle('on', x === e)); $('#clsinfo').innerHTML = `<b>${ic(JOBS[pickCls].icon)} ${JOBS[pickCls].n}</b> — ${JOBS[pickCls].d}`; }); $('#clsinfo').innerHTML = `<b>${ic(JOBS[pickCls].icon)} ${JOBS[pickCls].n}</b> — ${JOBS[pickCls].d}`; }
+ICO.kit(); ICO.hydrate(); buildPicker();
 if (saved && saved.job && JOBS[saved.job]) { $('#name-in').value = saved.name; $('#start-btn').textContent = `เล่นต่อ (${saved.name} Lv${saved.lv})`; pickCls = saved.job; buildPicker(); }
 $('#start-btn').onclick = () => { const n = ($('#name-in').value.trim() || 'Hero').slice(0, 12); beep(500, .05); startGame(saved && saved.job && JOBS[saved.job] && saved.name === n ? saved : newPlayer(n, pickCls)); };
 })();

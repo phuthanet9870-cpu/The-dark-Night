@@ -33,7 +33,7 @@
 
   <!-- top-center: target frame -->
   <div id="target" class="hidden">
-    <div id="tg-h"><b id="tg-n"></b><button data-a="untarget" title="ยกเลิกเป้าหมาย">✕</button></div>
+    <div id="tg-h"><b id="tg-n"></b><button data-a="untarget" title="ยกเลิกเป้าหมาย"><i class="pi" data-i="x"></i></button></div>
     <div class="bar tg"><i id="tg-b"></i><span id="tg-t"></span></div>
   </div>
 
@@ -44,8 +44,8 @@
       <div id="mmi"><b id="mmn"></b><span id="mmco"></span></div>
       <div id="mmz"><button id="zm-">−</button><input type="range" id="zr" min="50" max="200" step="10" value="100"><button id="zm+">+</button><span id="zp">100%</span></div>
     </div>
-    <div id="camz"><span>🔍 กล้อง</span><button id="cz-" title="ซูมออก (-)">−</button><b id="czp">100%</b><button id="cz+" title="ซูมเข้า (+ / ล้อเมาส์ / จีบนิ้ว)">+</button></div>
-    <div id="tracker"><div id="tr-h"><b>📜 ภารกิจประจำวัน</b><span id="tr-t"></span></div><div id="tr-b"></div></div>
+    <div id="camz"><span><i class="pi" data-i="search"></i> กล้อง</span><button id="cz-" title="ซูมออก (-)">−</button><b id="czp">100%</b><button id="cz+" title="ซูมเข้า (+ / ล้อเมาส์ / จีบนิ้ว)">+</button></div>
+    <div id="tracker"><div id="tr-h"><b><i class="pi" data-i="scroll"></i> ภารกิจประจำวัน</b><span id="tr-t"></span></div><div id="tr-b"></div></div>
   </div>
 
   <!-- bottom-left: chat -->
@@ -65,39 +65,39 @@
   <!-- bottom-center: hotbar (row 1-9 + row F1-F9) -->
   <div id="hotbar">
     <div id="skills"></div>
-    <div id="hbside"><button id="autobtn" data-a="auto" title="ออโต้ (Space)">AUTO<br>ปิด</button><button id="gearbtn" data-a="settings" title="ตั้งค่า">⚙</button></div>
+    <div class="vial" id="vialHP" title="HP"><i></i></div><div class="vial" id="vialSP" title="SP"><i></i></div><div id="hbside"><button id="autobtn" data-a="auto" title="ออโต้ (Space)">AUTO<br>ปิด</button><button id="gearbtn" data-a="settings" title="ตั้งค่า"><i class="pi" data-i="gear"></i></button></div>
   </div>
 
   <!-- bottom-right: menu -->
   <div id="menugrid" class="hidden">
-    <button data-a="stats"><span>📊</span>ตัวละคร</button>
-    <button data-a="skills"><span>✨</span>สกิล</button>
-    <button data-a="bag"><span>🎒</span>กระเป๋า</button>
-    <button data-a="soon" data-n="ปาร์ตี้" class="soon"><span>👥</span>ปาร์ตี้</button>
-    <button data-a="soon" data-n="กิลด์" class="soon"><span>🏰</span>กิลด์</button>
-    <button data-a="soon" data-n="เพื่อน" class="soon"><span>🤝</span>เพื่อน</button>
-    <button data-a="cards"><span>🃏</span>สมุดการ์ด</button>
-    <button data-a="soon" data-n="ตลาดผู้เล่น" class="soon"><span>🏪</span>ตลาด</button>
-    <button data-a="elem"><span>🔮</span>ตารางธาตุ</button>
-    <button data-a="quests"><span>📜</span>ภารกิจ</button>
-    <button data-a="help"><span>📖</span>คู่มือ</button>
-    <button data-a="boss"><span>👹</span>บอส</button>
-    <button data-a="soon" data-n="จดหมาย" class="soon"><span>✉</span>จดหมาย</button>
-    <button data-a="soon" data-n="ข่าวสาร" class="soon"><span>📢</span>ข่าวสาร</button>
-    <button data-a="settings"><span>🛠</span>ตั้งค่า</button>
+    <button data-a="stats"><span><i class="pi" data-i="stats"></i></span>ตัวละคร</button>
+    <button data-a="skills"><span><i class="pi" data-i="spark"></i></span>สกิล</button>
+    <button data-a="bag"><span><i class="pi" data-i="pack"></i></span>กระเป๋า</button>
+    <button data-a="soon" data-n="ปาร์ตี้" class="soon"><span><i class="pi" data-i="people"></i></span>ปาร์ตี้</button>
+    <button data-a="soon" data-n="กิลด์" class="soon"><span><i class="pi" data-i="castle"></i></span>กิลด์</button>
+    <button data-a="soon" data-n="เพื่อน" class="soon"><span><i class="pi" data-i="hands"></i></span>เพื่อน</button>
+    <button data-a="cards"><span><i class="pi" data-i="card"></i></span>สมุดการ์ด</button>
+    <button data-a="soon" data-n="ตลาดผู้เล่น" class="soon"><span><i class="pi" data-i="shop"></i></span>ตลาด</button>
+    <button data-a="elem"><span><i class="pi" data-i="orb"></i></span>ตารางธาตุ</button>
+    <button data-a="quests"><span><i class="pi" data-i="scroll"></i></span>ภารกิจ</button>
+    <button data-a="help"><span><i class="pi" data-i="book"></i></span>คู่มือ</button>
+    <button data-a="boss"><span><i class="pi" data-i="demon"></i></span>บอส</button>
+    <button data-a="soon" data-n="จดหมาย" class="soon"><span><i class="pi" data-i="mail"></i></span>จดหมาย</button>
+    <button data-a="soon" data-n="ข่าวสาร" class="soon"><span><i class="pi" data-i="horn"></i></span>ข่าวสาร</button>
+    <button data-a="settings"><span><i class="pi" data-i="wrench"></i></span>ตั้งค่า</button>
   </div>
-  <button id="gmbtn" class="hidden" data-a="gmopen">🛡 GM</button>
+  <button id="gmbtn" class="hidden" data-a="gmopen"><i class="pi" data-i="shield"></i> GM</button>
   <button id="menubtn" data-a="menu">▲ เมนู</button>
 </div>
 
 <div id="panel" class="hidden">
-  <div id="panel-h"><b id="panel-t"></b><button id="panel-x">✕</button></div>
+  <div id="panel-h"><b id="panel-t"></b><button id="panel-x"><i class="pi" data-i="x"></i></button></div>
   <div id="panel-b"></div>
 </div>
 
 </div><!-- /stage 16:9 -->
 
-<div id="rot" class="hidden">📱 หมุนจอเป็นแนวนอนเพื่อให้พอดีสัดส่วน 16:9 (แตะเพื่อปิด)</div>
+<div id="rot" class="hidden"><i class="pi" data-i="phone"></i> หมุนจอเป็นแนวนอนเพื่อให้พอดีสัดส่วน 16:9 (แตะเพื่อปิด)</div>
 <div id="start" class="overlay">
   <div class="box">
     <h1>ECLIPSE FRONTIER</h1>
@@ -113,6 +113,7 @@
 <script src="world.js"></script>
 <script src="sprites.js"></script>
 <script src="fx.js"></script>
+<script src="icons.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

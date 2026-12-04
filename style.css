@@ -207,3 +207,26 @@ body.touch #menugrid button span{font-size:17px}
 .irow{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #1a2442;cursor:pointer;font-size:12px}.irow:hover{background:#17224a}
 .idet{background:#0b1226;border:1px solid #3a4a7a;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px;line-height:1.5}
 .bad{color:#ff7a7a}
+
+.pi{display:inline-block;width:1.15em;height:1.15em;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:-.22em}
+.pi.el{width:1em;height:1em}
+.sknode .ic .pi{width:30px;height:30px}.buff .pi{width:20px;height:20px}
+.sk .pi{width:26px;height:26px}.hrow.f .sk .pi{width:20px;height:20px}
+
+/* Phase 4 ornate frames (procedural border-images from icons.js kit) */
+#panel{border:16px solid transparent;border-image:var(--fr-panel) 16 fill stretch;border-radius:0;background:none}
+#panel-h{border-radius:0;background:linear-gradient(#2a2250,#14102c);border-bottom:2px solid #a8782c;margin:-4px -4px 0}
+#panel-x{border-radius:3px;width:22px;height:22px;background:#3a1010;border-color:#f0cc6a}
+.hrow{border:12px solid transparent;border-image:var(--fr-hot) 16 fill stretch;border-radius:0;background:none;padding:0 2px;box-shadow:none}
+.hrow.f{border-width:8px;border-image-width:8px}
+.sk{border-radius:2px;border:2px solid #5a4a2a;background:linear-gradient(#1c2040,#0a0c1c)}
+.irow{display:flex;align-items:center;gap:4px}
+.irow .pi{width:20px;height:20px;flex:none;vertical-align:middle}
+.irow span{display:flex;align-items:center;gap:5px}
+#hbside{position:relative}
+.vial{position:absolute;bottom:0;width:34px;height:56px;border:3px solid #f0cc6a;border-radius:6px 6px 16px 16px;background:#150a0a;overflow:hidden;box-shadow:0 0 8px #000}
+.vial i{position:absolute;left:0;right:0;bottom:0;display:block}
+#vialHP{left:-46px}#vialHP i{background:linear-gradient(#ff7a7a,#b01818)}
+#vialSP{right:-46px}#vialSP i{background:linear-gradient(#7ac8ff,#1850b0)}
+#panel #panel-x{padding:0;display:flex;align-items:center;justify-content:center;background:#3a1010}
+#panel-x .pi{width:14px;height:14px;margin:0}

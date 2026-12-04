@@ -20,7 +20,7 @@
   const ci = (x, y, r, c) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + r * .6) px(Math.round(x + i), Math.round(y + j), c); };
   // shaded ball: light from upper-left
   const ball = (x, y, r, p) => { ci(x, y, r, p.m); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = i * i + j * j; if (d > r * r + r * .6) continue; if (d > (r - 1) * (r - 1) && (i + j > 0)) px(x + i, y + j, p.d); else if (i + j < -r * .8 && d < r * r * .7) px(x + i, y + j, p.l); } px(x - Math.round(r * .4), y - Math.round(r * .5), p.h); };
-  const tc = p => (T ? rp(T) : p);
+  const tc = p => p; let POST = null;
 
   const G = {
     sword: () => { const s = P.steel; ln(13, 2, 5, 10, s.m); ln(12, 2, 4, 10, s.l); ln(13, 3, 5, 11, s.d); px(13, 2, s.h); ln(3, 8, 7, 12, P.gold.m); ln(3, 9, 6, 12, P.gold.d); ln(4, 11, 2, 13, P.wood.m); ln(5, 11, 3, 13, P.wood.d); px(2, 14, P.gold.m); },
@@ -105,6 +105,17 @@
     ingot: () => { const g = tc(P.steel); rc(2, 8, 12, 5, g.m); rc(4, 5, 8, 3, g.l); rc(2, 12, 12, 1, g.d); px(5, 6, g.h); },
     wood2: () => { rc(2, 4, 12, 4, P.wood.m); rc(2, 9, 12, 4, P.wood.l); ci(13, 6, 1, P.wood.d); ci(13, 11, 1, P.wood.d); px(5, 6, P.wood.d); px(9, 11, P.wood.d); },
     card: () => { const c = tc(P.purple); rc(3, 1, 10, 14, '#f4ecd0'); rc(4, 2, 8, 12, c.m); ball(8, 8, 3, rp('#f0c040')); px(5, 3, c.h); },
+
+    cape: () => { const c = P.red; rc(4, 2, 8, 2, P.gold.m); for (let y = 4; y <= 14; y++) { const w = 3 + Math.round((y - 4) * .5); rc(8 - w, y, w * 2, 1, y < 9 ? c.m : c.d); } rc(3, 4, 3, 10, c.l); rc(7, 2, 2, 2, P.gold.h); px(6, 13, c.k); px(10, 13, c.k); },
+    hat: () => { const h = P.purple; rc(2, 10, 12, 3, h.m); rc(2, 10, 12, 1, h.l); rc(5, 6, 6, 4, h.m); rc(6, 3, 4, 3, h.m); px(8, 1, h.l); px(9, 2, h.d); rc(5, 9, 6, 1, P.gold.m); },
+    meat: () => { ci(7, 8, 4, rp('#b8602e').m); ci(6, 7, 2, rp('#d8844a').l); rc(10, 10, 4, 2, P.white.m); ci(14, 10, 1, P.white.l); ci(14, 12, 1, P.white.l); px(5, 6, '#fff'); },
+    cloth: () => { rc(2, 4, 12, 9, P.white.m); rc(2, 4, 12, 2, P.white.l); for (let x = 2; x < 14; x += 3) rc(x, 7, 1, 6, P.white.d); rc(2, 12, 12, 1, P.white.d); },
+    quiver: () => { rc(5, 5, 6, 10, P.brown.m); rc(5, 5, 2, 10, P.brown.l); rc(5, 5, 6, 1, P.gold.m); for (const x of [6, 8, 10]) { rc(x, 1, 1, 4, P.wood.m); px(x, 1, P.red.m); px(x, 0, P.red.l); } },
+    tome: () => { rc(3, 2, 10, 12, P.purple.d); rc(3, 2, 10, 12, P.purple.m); rc(3, 2, 2, 12, P.purple.d); rc(5, 3, 7, 10, P.purple.l); ci(8, 8, 2, P.gold.m); px(8, 8, '#fff'); rc(4, 13, 9, 1, P.gold.m); },
+    drop: () => { const w = P.blue; for (let y = 2; y <= 14; y++) { const t = y < 8 ? (y - 2) / 6 * 4 : Math.sqrt(Math.max(0, 25 - (y - 10) * (y - 10) * 1.1)); const wd = Math.round(y < 8 ? t : t); rc(8 - wd, y, wd * 2, 1, y > 11 ? w.d : w.m); } px(6, 10, w.h); px(6, 11, w.l); },
+    mountain: () => { const m = P.brown; for (let y = 3; y <= 14; y++) { const w = Math.round((y - 3) * .75); rc(8 - w, y, w * 2, 1, y < 6 ? P.white.m : m.m); } rc(8, 5, 6, 9, m.d); px(8, 3, '#fff'); },
+    bones: () => { ln(3, 12, 13, 4, P.white.m); ln(3, 4, 13, 12, P.white.m); ci(3, 12, 1, P.white.l); ci(13, 4, 1, P.white.l); ci(3, 4, 1, P.white.l); ci(13, 12, 1, P.white.l); },
+    wing2: () => G.wing(),
     unknown: () => { rc(4, 3, 8, 2, P.grey.m); rc(10, 5, 2, 3, P.grey.m); rc(7, 8, 3, 2, P.grey.m); rc(7, 12, 2, 2, P.grey.m); },
   };
   const alias = { coin: 'coin', zeny: 'coin' };
@@ -113,6 +124,7 @@
     const key = name + (tint || ''); if (cache[key]) return cache[key];
     const c = document.createElement('canvas'); c.width = c.height = S; cx = c.getContext('2d'); T = tint || null; cx.imageSmoothingEnabled = false;
     (G[name] || G.unknown)(); T = null;
+    if (tint) { const im = cx.getImageData(0, 0, S, S), d = im.data, tg = hex(tint); for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const lu = (.3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2]) / 255, k = .3 + lu * .95; d[i] = d[i] * .4 + tg[0] * k * .6; d[i + 1] = d[i + 1] * .4 + tg[1] * k * .6; d[i + 2] = d[i + 2] * .4 + tg[2] * k * .6; } cx.putImageData(im, 0, 0); }
     // outline pass
     const d = cx.getImageData(0, 0, S, S).data, o = cx.getImageData(0, 0, S, S), a = (x, y) => x >= 0 && y >= 0 && x < S && y < S && d[(y * S + x) * 4 + 3] > 0;
     cx.fillStyle = OUT; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (!a(x, y) && (a(x + 1, y) || a(x - 1, y) || a(x, y + 1) || a(x, y - 1))) cx.fillRect(x, y, 1, 1);
@@ -121,5 +133,69 @@
   const url = (n, t) => draw(n, t);
   const h = (n, t, cls = '') => `<i class="pi ${cls}" style="background-image:url(${draw(n, t)})"></i>`;
   const hydrate = root => (root || document).querySelectorAll('i.pi[data-i]').forEach(e => { e.style.backgroundImage = `url(${draw(e.dataset.i, e.dataset.t)})`; e.removeAttribute('data-i'); });
-  window.ICO = { url, h, hydrate, names: Object.keys(G), canvas: (n, t) => { draw(n, t); const c = document.createElement('canvas'); c.width = c.height = S; const im = new Image(); im.src = cache[n + (t || '')]; return im; } };
+  /*API*/
+  /* ---------- mappings used by the game ---------- */
+  const ELT = { fire: '#ff6a2a', water: '#4aa8ff', wind: '#5ad88a', earth: '#c08a4a', holy: '#ffd24a', dark: '#a86aff', undead: '#b0a8d0', poison: '#8be33a', neutral: null };
+  const hash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+  const shade = (c, k) => { if (!c) return null; const a = hex(c); return rgb(a.map(v => v * k + (k > 1 ? 40 : 0))); };
+  const FXG = { slash: 'sword', bash: 'shield', quake: 'volcano', whirl: 'tornado', firebolt: 'flame', fire_nova: 'flame', napalm: 'flame', meteor: 'meteor', icebolt: 'snow', ice_nova: 'snow', blizzard: 'snow', bolt: 'bolt', storm: 'storm', arrow: 'bow', arrow_rain: 'arrows', trap: 'trap', falcon: 'wing', heal: 'heart', mass_heal: 'cross', holybeam: 'cross', holy_nova: 'sun', divine: 'sun', stab: 'dagger', smoke: 'smoke', cloud: 'cloud', bomb: 'bomb', cluster: 'bomb', megabomb: 'bomb', acid: 'acid', coil: 'gear' };
+  const AURG = { red: 'fist', shield: 'shield', blue: 'boot2', gold: 'halo', green: 'clover', dark: 'moon' }, AURC = { red: '#ff5a3a', shield: '#4a8aff', blue: '#4ad8e8', gold: '#ffd24a', green: '#5ad86a', dark: '#9a5aff' };
+  const PASG = { str: 'fist', agi: 'wing', vit: 'heart', int: 'book', dex: 'target', luk: 'clover', atkP: 'sword', matkP: 'staff', critA: 'spark', hpP: 'heart', mpP: 'orb', dr: 'shield', spdP: 'boot2', aspdP: 'hourglass', ls: 'heart', mpRegP: 'drop', hpRegP: 'heart', regen: 'heart', skillP: 'star', healP: 'cross', cdr: 'hourglass', mpc: 'orb', potP: 'potion', fleeA: 'wing', hitA: 'target', reflect: 'shield', all: 'star', shield: 'shield' };
+  function skill(sk) { // -> [glyph, tint]
+    const h = hash(sk.id), vary = .85 + (h % 5) * .08;
+    if (sk.type === 'passive') { const k = Object.keys(sk.mods)[0]; return [PASG[k] || 'passive', null]; }
+    if (sk.type === 'mod') return ['mod', shade(ELT[(window.CLS && CLS.SK[sk.of] && CLS.SK[sk.of].el) || 'neutral'] || '#9a7aff', vary)];
+    if (sk.type === 'buff') return [AURG[sk.aura] || 'spark', AURC[sk.aura]];
+    const g = FXG[sk.fx] || (sk.type === 'heal' ? 'heart' : 'sword'); let t = sk.c === 'poison' ? ELT.poison : sk.c === 'blood' ? '#ff4a5a' : ELT[sk.el || 'neutral'];
+    if (sk.type === 'heal') t = '#5ad86a'; return [g, t ? shade(t, vary) : null]; }
+  const TIERC = ['#9a7a4a', '#a8693a', '#b87333', '#8a8f9a', '#6a8f6a', '#9aa0b0', '#c0c8d8', '#4a4a5a', '#7ad0e8', '#a89a8a', '#6aa86a', '#9aa0c0', '#d8b04a', '#8ad0f0', '#ff7a3a', '#c83a3a', '#8a7aa8', '#aab0c4', '#d8d8f0', '#7ad040', '#ffd24a', '#ffc040', '#6a9aff', '#c8402a', '#5ad0c0', '#6a4aa0', '#e8c840', '#6ad8e0', '#e0507a', '#b0b0ff', '#e8c070', '#4a2a7a', '#fff0b0', '#ffd8a0', '#e8e8f8', '#ff9a50', '#40e0ff', '#ff5a5a', '#8a5aff', '#ff3a7a'];
+  const MATG = { 'เขี้ยว': 'fang', 'กรงเล็บ': 'fang', 'เกล็ด': 'hide', 'หนัง': 'hide', 'ขน': 'cloth', 'เศษกระดูก': 'bones', 'ผลึก': 'gem', 'ของเหลว': 'drop', 'ปีก': 'wing', 'หัวใจ': 'heart', 'ตา': 'orb', 'เปลือก': 'ore' };
+  const GRPG = { 'แร่': 'ore', 'สมุนไพร': 'herb', 'ไม้': 'wood2', 'อัญมณี': 'gem', 'ผ้า': 'cloth', 'หนัง': 'hide', 'แก่น': 'orb' };
+  function item(d) { // d = ITM.DB entry -> [glyph, tint]
+    const tc = TIERC[d.tier != null ? d.tier : 0];
+    if (d.slot === 'weapon') return [{ sword: 'sword', staff: 'staff', bow: 'bow', mace: 'mace', dagger: 'dagger', flask: 'flask' }[d.wt] || 'sword', tc];
+    if (d.slot === 'off') return [{ shield: 'shield', tome: 'tome', quiver: 'quiver', buckler: 'shield' }[d.ot] || 'shield', tc];
+    if (d.slot === 'head') return [d.wgt === 'light' ? 'hat' : 'helm', tc]; if (d.slot === 'body') return ['armor', tc]; if (d.slot === 'gloves') return ['glove', tc]; if (d.slot === 'boots') return ['boots', tc];
+    if (d.slot === 'cape') return ['cape', tc]; if (d.slot === 'ring') return ['ring', tc]; if (d.slot === 'amulet') return ['amulet', tc];
+    if (d.cat === 'rune') return ['rune', ['#ff7a3a', '#c040ff', '#ff4a5a', '#4a8aff', '#ffe14a', '#4ad8e8', '#8a8f9a', '#ff2a4a', '#9ad8ff', '#7ad040', '#ffd24a', '#ff8ad0', '#8ae8a0', '#c0a070', '#fff', '#5ad86a'][Object.keys(ITM.RUNE).indexOf(d.rune)]];
+    if (d.cat === 'potion') { const k = d.use.k; return ['potion', k === 'hp' ? '#ff4a4a' : k === 'mp' ? '#4a8aff' : k === 'both' ? '#c040ff' : k === 'cure' ? '#e8f0ff' : '#ffe14a']; }
+    if (d.cat === 'food') return [d.use.mods && Object.keys(d.use.mods).length > 1 ? 'meat' : 'meat', ['#ff8a4a', '#ffc04a', '#8ad060', '#6ab0ff', '#d070ff', '#ff6a8a'][hash(d.id) % 6]];
+    if (d.cat === 'scroll') return ['scroll', { town: '#4a8aff', protect: '#ffd24a', buff: '#ff8a4a', bag: '#8ad060', socket: '#c040ff', reroll: '#4ad8e8', resetstat: '#ff4a5a', resetskill: '#ff4a5a' }[d.use.k]];
+    if (d.cat === 'box') return ['gift', ['#c9cfdb', '#6fd36f', '#5aa8ff', '#b87aff', '#ffa236', '#ff4f6d'][d.r]];
+    if (d.cat === 'stone') return ['gem', ['#c9cfdb', '#6fd36f', '#5aa8ff', '#b87aff', '#ffa236', '#ff4f6d'][d.grade - 1]];
+    if (d.cat === 'card') return ['card', TIERC[(hash(d.id) % 40)]];
+    if (d.grp === 'drop') { const w = Object.keys(MATG).find(k => d.n.startsWith(k)); return [MATG[w] || 'fang', TIERC[Math.min(39, Math.floor(d.lv * .65))]]; }
+    if (d.grp) return [GRPG[d.grp] || 'ore', TIERC[Math.min(39, d.lv)]];
+    return ['unknown', null]; }
+  const ELG = { neutral: ['star', '#c9cfdb'], water: ['drop', null], earth: ['mountain', null], fire: ['flame', null], wind: ['wind', null], holy: ['cross', '#ffd24a'], undead: ['skull', null], dark: ['moon', '#a86aff'] };
+  const el = e => { const [n, t] = ELG[e] || ELG.neutral; return h(n, t, 'el'); };
+
+
+  /* ---------- UI kit: ornate frames drawn procedurally (border-image sources) ---------- */
+  function kit() {
+    const mkc = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); const R = (x, y, ww, hh, col) => { q.fillStyle = col; q.fillRect(x, y, ww, hh); }; fn(q, R, w, h); return c.toDataURL(); };
+    const frame = (bg, o, gem) => mkc(48, 48, (q, R, W, H) => {
+      R(0, 0, W, H, o.out); R(3, 3, W - 6, H - 6, o.m1); R(4, 4, W - 8, H - 8, o.hi); R(5, 5, W - 10, H - 10, o.m2); R(7, 7, W - 14, H - 14, o.in); R(8, 8, W - 16, H - 16, bg);
+      // inner bevel lines
+      R(8, 8, W - 16, 1, 'rgba(255,255,255,.07)'); R(8, H - 9, W - 16, 1, 'rgba(0,0,0,.4)');
+      // corner ornaments (16x16 each, mirrored)
+      const corner = (cx, cy, fx, fy) => { const P = (x, y, col) => R(cx + x * fx - (fx < 0 ? 1 : 0), cy + y * fy - (fy < 0 ? 1 : 0), 1, 1, col);
+        for (let i = 0; i < 14; i++) { P(i, 1, o.hi); P(1, i, o.hi); } for (let i = 0; i < 9; i++) { P(i + 3, 3, o.m1); P(3, i + 3, o.m1); }
+        // diamond jewel
+        for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (Math.abs(x) + Math.abs(y) <= 3) P(6 + x, 6 + y, Math.abs(x) + Math.abs(y) === 3 ? o.out : Math.abs(x) + Math.abs(y) === 2 ? o.hi : gem); P(5, 5, '#fff');
+        // curl
+        for (let i = 0; i < 6; i++) { P(11 + i, 6 - (i > 3 ? 1 : 0), o.hi); P(6 - (i > 3 ? 1 : 0), 11 + i, o.hi); } };
+      corner(0, 0, 1, 1); corner(W, 0, -1, 1); corner(0, H, 1, -1); corner(W, H, -1, -1);
+      // edge studs
+      for (const t of [W / 2 | 0]) { R(t - 1, 2, 3, 3, o.hi); R(t, 3, 1, 1, gem); R(t - 1, H - 5, 3, 3, o.hi); R(t, H - 4, 1, 1, gem); R(2, t - 1, 3, 3, o.hi); R(3, t, 1, 1, gem); R(W - 5, t - 1, 3, 3, o.hi); R(W - 4, t, 1, 1, gem); } });
+    const gold = { out: '#1a1008', m1: '#7a5420', hi: '#f0cc6a', m2: '#a8782c', in: '#2a1a08' };
+    const stone = { out: '#14120e', m1: '#5a5a58', hi: '#a8a69c', m2: '#7a786e', in: '#2a2824' };
+    const root = document.documentElement.style;
+    root.setProperty('--fr-panel', `url(${frame('#10162e', gold, '#9a3fe0')})`);
+    root.setProperty('--fr-stone', `url(${frame('#3a3a3c', stone, '#c83a3a')})`);
+    root.setProperty('--fr-slot', `url(${mkc(24, 24, (q, R, W, H) => { R(0, 0, W, H, '#0a0c16'); R(1, 1, W - 2, H - 2, '#5a4a2a'); R(2, 2, W - 4, H - 4, '#1a1c2c'); R(3, 3, W - 6, H - 6, '#0e1020'); R(2, 2, W - 4, 1, 'rgba(255,255,255,.12)'); R(1, H - 2, W - 2, 1, '#c8a050'); })})`);
+    root.setProperty('--fr-hot', `url(${frame('#161a30', { out: '#0c0a10', m1: '#4a4658', hi: '#b8b4c8', m2: '#6a667a', in: '#1c1a28' }, '#3fa0e0')})`);
+  }
+
+  window.ICO = { kit, skill, item, el, h2: (pair, cls) => h(pair[0], pair[1], cls), url, h, hydrate, names: Object.keys(G), canvas: (n, t) => { draw(n, t); const c = document.createElement('canvas'); c.width = c.height = S; const im = new Image(); im.src = cache[n + (t || '')]; return im; } };
 })();
