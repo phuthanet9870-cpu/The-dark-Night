@@ -10,30 +10,60 @@
 <canvas id="cv"></canvas>
 
 <div id="hud">
+  <!-- top-left: portrait + bars + buffs + quest tracker -->
   <div id="hud-tl">
-    <div id="who"></div>
-    <div class="bar hp"><i id="b-hp"></i><span id="t-hp"></span></div>
-    <div class="bar mp"><i id="b-mp"></i><span id="t-mp"></span></div>
-    <div class="bar xp"><i id="b-xp"></i><span id="t-xp"></span></div>
+    <div id="pcard">
+      <canvas id="portrait" width="52" height="52"></canvas>
+      <div id="pinfo">
+        <div id="who"></div>
+        <div class="bar hp"><i id="b-hp"></i><span id="t-hp"></span></div>
+        <div class="bar mp"><i id="b-mp"></i><span id="t-mp"></span></div>
+      </div>
+    </div>
+    <div id="buffs"></div>
+    <div id="tracker"><div id="tr-h">📜 ภารกิจประจำวัน <span id="tr-t">▾</span></div><div id="tr-b"></div></div>
   </div>
+
+  <!-- top-center: target frame -->
+  <div id="target" class="hidden">
+    <div id="tg-n"></div>
+    <div class="bar hp"><i id="tg-b"></i><span id="tg-t"></span></div>
+  </div>
+
+  <!-- top-right: minimap + menu -->
   <div id="hud-tr">
-    <div id="mapname"></div>
+    <div id="mm"><canvas id="mmc" width="132" height="86"></canvas><div id="mmn"></div></div>
     <div id="money"></div>
     <div id="menu">
-      <button data-a="bag">🎒</button>
-      <button data-a="cards">🃏</button>
-      <button data-a="quests">📜</button>
-      <button data-a="stats">📊</button>
-      <button data-a="skills">✨</button>
-      <button data-a="settings">⚙</button>
+      <button data-a="bag" title="กระเป๋า (B)">🎒<em>กระเป๋า</em></button>
+      <button data-a="skills" title="สกิล (K)">✨<em>สกิล</em></button>
+      <button data-a="stats" title="สเตตัส (V)">📊<em>สเตตัส</em></button>
+      <button data-a="cards" title="การ์ด (C)">🃏<em>การ์ด</em></button>
+      <button data-a="quests" title="ภารกิจ (Q)">📜<em>ภารกิจ</em></button>
+      <button data-a="settings" title="ตั้งค่า">⚙<em>ตั้งค่า</em></button>
     </div>
-    <button id="autobtn" data-a="auto">⚔ AUTO</button>
   </div>
+
+  <!-- bottom-left: chat + joystick -->
   <div id="chat">
-    <div id="chatlog"></div>
-    <form id="chatform"><input id="chatin" maxlength="60" placeholder="พิมพ์แชทโลก…" autocomplete="off"></form>
+    <div id="chtabs"><button data-ch="all" class="on">ทั้งหมด</button><button data-ch="w">โลก</button><button data-ch="s">ระบบ</button></div>
+    <div id="chatlog" data-f="all"></div>
+    <form id="chatform"><input id="chatin" maxlength="60" placeholder="แตะเพื่อพิมพ์แชท…" autocomplete="off"></form>
   </div>
-  <div id="skills"></div>
+  <div id="joy"><div id="knob"></div></div>
+
+  <!-- bottom-right: attack cluster -->
+  <div id="act">
+    <div id="skills"></div>
+    <button id="atkbtn" data-a="atk"><span>⚔</span></button>
+    <button id="autobtn" data-a="auto">AUTO</button>
+  </div>
+
+  <!-- bottom: exp bars -->
+  <div id="exps">
+    <div class="xb"><i id="b-xp" class="base"></i><span id="t-xp"></span></div>
+    <div class="xb"><i id="b-jx" class="job"></i><span id="t-jx"></span></div>
+  </div>
 </div>
 
 <div id="panel" class="hidden">
@@ -47,7 +77,7 @@
     <p class="sub">MMORPG บนเว็บ · ออโต้ตี · สะสมการ์ด · ตีบวก · บอสสุสาน</p>
     <input id="name-in" maxlength="12" placeholder="ตั้งชื่อตัวละคร" value="">
     <button id="start-btn" class="big">เริ่มผจญภัย</button>
-    <p class="note">เดโมออฟไลน์: ผู้เล่นคนอื่นในเกมเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง<br>คลิก/แตะพื้นเพื่อเดิน · คลิกมอนสเตอร์เพื่อล็อกเป้า · ปุ่ม 1-5 สกิล · 6 ยา · V สเตตัส · K สกิล · Space เปิด/ปิดออโต้</p>
+    <p class="note">เดโมออฟไลน์: ผู้เล่นคนอื่นในเกมเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง<br>คลิก/แตะพื้นเพื่อเดิน · คลิกมอนสเตอร์เพื่อล็อกเป้า · ปุ่ม ⚔ โจมตีเป้าใกล้สุด · ปุ่ม 1-5 สกิล · 6 ยา · V สเตตัส · K สกิล · Space เปิด/ปิดออโต้</p>
   </div>
 </div>
 <script src="game.js"></script>

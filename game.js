@@ -237,7 +237,7 @@ function learn(id) { p.skl[id] = (p.skl[id] || 0) + 1; p.skp--; }
 function autoLearn() { while (p.skp > 0) { const c = jobSk().filter(skReady); if (!c.length) break; c.sort((a, b) => (p.skl[a] || 0) / SK[a].max - (p.skl[b] || 0) / SK[b].max); learn(c[0]); } recalc(); buildSkillBar(); }
 
 /* ================= UI helpers ================= */
-function log(msg, cls = '') { const d = document.createElement('div'); d.className = cls; d.innerHTML = msg; const l = $('#chatlog'); l.appendChild(d); while (l.children.length > 40) l.removeChild(l.firstChild); }
+function log(msg, cls = '') { const d = document.createElement('div'); d.className = cls + (cls === 'bot' || cls === 'me' ? ' ch-w' : ' ch-s'); d.innerHTML = msg; const l = $('#chatlog'); l.appendChild(d); while (l.children.length > 40) l.removeChild(l.firstChild); }
 function beep(f, d = .06, type = 'square', v = .04) {
   if (muted) return; try {
     const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), gn = A.createGain();
@@ -281,7 +281,6 @@ function enterMap(id, x, y) {
   // bots (simulated online players)
   const bn = id === 'town' ? 7 : 4;
   for (let i = 0; i < bn; i++) M.bots.push({ name: pick(BOT_NAMES) + ri(1, 99), look: pick(['b1', 'b2', 'b3']), x: ri(150, 870), y: ri(120, 520), tx: 0, ty: 0, w: rnd(0, 3), face: 1, fr: 0 });
-  $('#mapname').innerHTML = `${d.n}<br><small class="dim">${d.rec}</small>`;
   log(`เข้าสู่ <b>${d.n}</b> (${d.rec})`, 'sys');
 }
 function spawn(t, nearP) {
@@ -386,7 +385,7 @@ function update(dt) {
   if (p.bless > 0) { p.bless -= dt; if (p.bless <= 0) { p.bless = 0; recalc(); } } if (p.haste > 0) { p.haste -= dt; if (p.haste <= 0) { p.haste = 0; recalc(); } }
   p.mp = Math.min(p.maxMp, p.mp + p.maxMp * p.mpReg * dt); if (!p.hurtT) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.hpReg * dt);
   // keyboard move
-  let kx = (keys.d || keys.ArrowRight ? 1 : 0) - (keys.a || keys.ArrowLeft ? 1 : 0), ky = (keys.s || keys.ArrowDown ? 1 : 0) - (keys.w || keys.ArrowUp ? 1 : 0);
+  let kx = (keys.d || keys.ArrowRight ? 1 : 0) - (keys.a || keys.ArrowLeft ? 1 : 0), ky = (keys.s || keys.ArrowDown ? 1 : 0) - (keys.w || keys.ArrowUp ? 1 : 0); if (JOY.x || JOY.y) { kx = JOY.x; ky = JOY.y; }
   p.moving = false;
   if (kx || ky) { const l = Math.hypot(kx, ky); p.x += kx / l * 58 * dt; p.y += ky / l * 58 * dt; if (kx) p.face = kx; p.moveTo = null; p.target = null; p.goNpc = null; p.autoPause = 1.5; p.moving = true; }
   else if (p.target && !p.target.dead) {
@@ -490,20 +489,46 @@ function render() {
 }
 
 /* ================= HUD ================= */
+const ELI = { neutral: '⚪', water: '💧', earth: '⛰', fire: '🔥', wind: '🌀', holy: '✨', undead: '💀' };
+const skIcon = id => { const k = SK[id]; if (k.type === 'heal') return '💚'; if (k.type === 'buff') return k.kind === 'haste' ? '⚡' : k.kind === 'bless' ? '✝' : '🛡'; if (k.el === 'fire') return '🔥'; if (k.el === 'water') return '❄'; if (k.el === 'wind') return '🌀'; if (k.el === 'holy') return '✨'; if (k.type === 'aoe') return '💥'; return JOBS[p.job].type === 'ranged' ? '🏹' : '🗡'; };
+const mg = $('#mmc').getContext('2d'), pgx = $('#portrait').getContext('2d'); let lastBuff = '', lastTr = '';
+function drawMini() {
+  const W = 132, H = 86, sx = W / MW, sy = H / MH; mg.fillStyle = M.d.c[0]; mg.fillRect(0, 0, W, H); mg.fillStyle = 'rgba(0,0,0,.4)'; mg.fillRect(0, 0, W, H);
+  if (M.id !== 'crypt') { mg.fillStyle = 'rgba(210,180,120,.55)'; mg.fillRect(0, 304 * sy, W, 32 * sy); } if (M.id === 'town') { mg.fillStyle = 'rgba(190,190,210,.5)'; mg.fillRect(240 * sx, 120 * sy, 544 * sx, 420 * sy); }
+  mg.fillStyle = '#c79bff'; for (const pt of M.d.portals) mg.fillRect(pt.x * sx - 3, pt.y * sy - 3, 6, 6);
+  if (M.id === 'town') { mg.fillStyle = '#ffe066'; for (const n of NPCS) mg.fillRect(n.x * sx - 2, n.y * sy - 2, 4, 4); }
+  mg.fillStyle = '#6fb8ff'; for (const b of M.bots) mg.fillRect(b.x * sx - 1, b.y * sy - 1, 3, 3);
+  for (const m of M.mons) { if (m.dead) continue; mg.fillStyle = m.d.boss ? '#ff9f1c' : '#ff5a5a'; const z = m.d.boss ? 6 : 3; mg.fillRect(m.x * sx - z / 2, m.y * sy - z / 2, z, z); }
+  mg.strokeStyle = 'rgba(255,255,255,.5)'; mg.strokeRect(camX * sx, camY * sy, LW * sx, LH * sy);
+  if (Math.floor(T * 3) % 2) { mg.fillStyle = '#fff'; mg.fillRect(p.x * sx - 3, p.y * sy - 3, 6, 6); } mg.fillStyle = '#ff3b3b'; mg.fillRect(p.x * sx - 1, p.y * sy - 1, 3, 3);
+}
 function hud() {
-  const j = JOBS[p.job]; $('#who').textContent = `${p.name} · ${j.n} Lv${p.lv} / Job ${p.jlv}`;
+  const j = JOBS[p.job]; $('#who').textContent = `${p.name} · ${j.n} Lv${p.lv}`;
   $('#b-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#t-hp').textContent = `HP ${Math.ceil(p.hp)}/${p.maxHp}`;
   $('#b-mp').style.width = p.mp / p.maxMp * 100 + '%'; $('#t-mp').textContent = `SP ${Math.floor(p.mp)}/${p.maxMp}`;
-  const n = p.lv >= MAXLV ? 1 : need(p.lv); $('#b-xp').style.width = (p.lv >= MAXLV ? 100 : p.exp / n * 100) + '%'; $('#t-xp').textContent = p.lv >= MAXLV ? 'MAX' : `EXP ${p.exp}/${n}`;
-  $('#money').innerHTML = `🪙 ${p.zeny.toLocaleString()} · 🧪 ${p.potions}`;
-  $('#autobtn').classList.toggle('on', p.auto); $('#autobtn').textContent = p.auto ? '⚔ AUTO: เปิด' : '⚔ AUTO: ปิด';
-  $('[data-a=stats]').textContent = '📊' + (p.pts ? ' ❗' : ''); $('[data-a=skills]').textContent = '✨' + (p.skp && jobSk().some(skReady) ? ' ❗' : '');
-  document.querySelectorAll('.sk').forEach(e => { const id = e.dataset.id; if (id === 'pot') { e.querySelector('.cd').style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('.n').textContent = '🧪 ' + p.potions; return; }
+  const bx = p.lv >= MAXLV ? 100 : p.exp / need(p.lv) * 100, cap = CAPS[j.tier], jx = p.jlv >= cap ? 100 : p.jexp / jneed(p.jlv) * 100;
+  $('#b-xp').style.width = bx + '%'; $('#t-xp').textContent = `Base Lv${p.lv} ${p.lv >= MAXLV ? 'MAX' : bx.toFixed(1) + '%'}`; $('#b-jx').style.width = jx + '%'; $('#t-jx').textContent = `Job Lv${p.jlv} ${p.jlv >= cap ? 'MAX' : jx.toFixed(1) + '%'}`;
+  $('#money').innerHTML = `🪙 ${p.zeny.toLocaleString()} &nbsp; 🧪 ${p.potions}`;
+  $('#autobtn').classList.toggle('on', p.auto);
+  $('[data-a=stats]').classList.toggle('badge', p.pts > 0); $('[data-a=skills]').classList.toggle('badge', p.skp > 0 && jobSk().some(skReady));
+  $('[data-a=quests]').classList.toggle('badge', QUESTS.some(q => (p.q.prog[q.id] || 0) >= q.need && !p.q.claimed[q.id]));
+  // portrait
+  pgx.imageSmoothingEnabled = false; pgx.clearRect(0, 0, 52, 52); pgx.drawImage(SPR[p.job], 3, 0, 12, 12, 0, 0, 52, 52);
+  // target
+  const tg = p.target && !p.target.dead ? p.target : null; $('#target').classList.toggle('hidden', !tg);
+  if (tg) { $('#tg-n').textContent = `${ELI[tg.d.el]} ${tg.d.n} Lv${tg.d.lv} · ${SIZEN[tg.d.size]}`; $('#tg-b').style.width = tg.hp / tg.max * 100 + '%'; $('#tg-t').textContent = `${Math.max(0, Math.ceil(tg.hp))}/${tg.max}`; }
+  // buffs
+  const bf = [[p.guard, '🛡'], [p.bless, '✝'], [p.haste, '⚡']].filter(b => b[0] > 0).map(b => `<div class="buff">${b[1]}<b>${Math.ceil(b[0])}</b></div>`).join(''); if (bf !== lastBuff) { $('#buffs').innerHTML = bf; lastBuff = bf; }
+  // quest tracker
+  const tr = QUESTS.map(q => { const pr = p.q.prog[q.id] || 0, d = pr >= q.need; return `<div data-a="quests" class="${d ? 'done' : ''}"><span>${p.q.claimed[q.id] ? '✔ ' : d ? '❗ ' : '• '}${q.t}</span><span>${pr}/${q.need}</span></div>`; }).join(''); if (tr !== lastTr) { $('#tr-b').innerHTML = tr; lastTr = tr; }
+  $('#mmn').textContent = `${M.d.n} (${p.x / 16 | 0},${p.y / 16 | 0})`; drawMini();
+  document.querySelectorAll('.sk').forEach(e => { const id = e.dataset.id; if (id === 'pot') { e.querySelector('.cd').style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('small').textContent = 'ยา ×' + p.potions; return; }
     const sk = SK[id]; e.classList.toggle('lock', p.mp < skMp(id, sLv(id))); e.querySelector('.cd').style.height = ((p.cd[id] || 0) > 0 ? p.cd[id] / sk.cd * 100 : 0) + '%'; });
 }
 function buildSkillBar() {
-  let h = ''; barSkills().forEach((id, i) => { h += `<div class="sk" data-id="${id}" data-a="skill"><span class="k">${i + 1}</span>${SK[id].n}<br><small>Lv${sLv(id)}</small><div class="cd"></div></div>`; });
-  h += `<div class="sk" data-id="pot" data-a="pot"><span class="k">6</span><span class="n"></span><small>ยา</small><div class="cd"></div></div>`; $('#skills').innerHTML = h;
+  const ids = barSkills(), n = ids.length, C = 258, R = 122; let h = '';
+  ids.forEach((id, i) => { const a = (n === 1 ? 222 : 175 + i * (95 / (n - 1))) * Math.PI / 180; h += `<div class="sk" data-id="${id}" data-a="skill" style="left:${Math.round(C + R * Math.cos(a))}px;top:${Math.round(C + R * Math.sin(a))}px"><span class="k">${i + 1}</span>${skIcon(id)}<small>${SK[id].n}</small><div class="cd"></div></div>`; });
+  h += `<div class="sk pot" data-id="pot" data-a="pot" style="left:186px;top:316px"><span class="k">6</span>🧪<small>ยา</small><div class="cd"></div></div>`; $('#skills').innerHTML = h;
 }
 
 /* ================= PANELS ================= */
@@ -606,9 +631,20 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; });
 $('#hud').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !p) return; const a = b.dataset.a;
-  if (['bag', 'cards', 'quests', 'settings', 'stats', 'skills'].includes(a)) openPanel(a); else if (a === 'auto') p.auto = !p.auto; else if (a === 'skill') useSkill(b.dataset.id); else if (a === 'pot') usePotion(); });
+  if (['bag', 'cards', 'quests', 'settings', 'stats', 'skills'].includes(a)) openPanel(a); else if (a === 'auto') p.auto = !p.auto; else if (a === 'atk') { const t = p.target && !p.target.dead ? p.target : nearest(300); if (t) { p.target = t; p.moveTo = null; p.autoPause = 0; } } else if (a === 'skill') useSkill(b.dataset.id); else if (a === 'pot') usePotion(); });
 $('#panel-b').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.v); });
 $('#panel-x').onclick = closePanel;
+const JOY = { x: 0, y: 0 }; const joyEl = $('#joy'), knob = $('#knob'); let jid = null;
+if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
+function jm(e) { const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const m = Math.hypot(dx, dy), mx = r.width / 2 - 10; if (m > mx) { dx *= mx / m; dy *= mx / m; } knob.style.transform = `translate(${dx}px,${dy}px)`; JOY.x = dx / mx; JOY.y = dy / mx; if (Math.hypot(JOY.x, JOY.y) < .2) JOY.x = JOY.y = 0; }
+joyEl.addEventListener('pointerdown', e => { jid = e.pointerId; joyEl.setPointerCapture(jid); jm(e); }); joyEl.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
+const ju = e => { if (e.pointerId === jid) { jid = null; JOY.x = JOY.y = 0; knob.style.transform = ''; } }; joyEl.addEventListener('pointerup', ju); joyEl.addEventListener('pointercancel', ju);
+$('#tr-h').addEventListener('click', () => { $('#tracker').classList.toggle('min'); $('#tr-t').textContent = $('#tracker').classList.contains('min') ? '▸' : '▾'; });
+$('#chtabs').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; document.querySelectorAll('#chtabs button').forEach(x => x.classList.toggle('on', x === b)); $('#chatlog').dataset.f = b.dataset.ch; });
+let drag = null; const PN = $('#panel'), PH = $('#panel-h');
+PH.addEventListener('pointerdown', e => { if (e.target.id === 'panel-x') return; const r = PN.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; PH.setPointerCapture(e.pointerId); PN.style.transform = 'none'; PN.style.left = r.left + 'px'; PN.style.top = r.top + 'px'; });
+PH.addEventListener('pointermove', e => { if (drag) { PN.style.left = clamp(e.clientX - drag.dx, 0, innerWidth - 90) + 'px'; PN.style.top = clamp(e.clientY - drag.dy, 0, innerHeight - 40) + 'px'; } });
+PH.addEventListener('pointerup', () => { drag = null; });
 $('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) return; $('#chatin').value = ''; $('#chatin').blur(); log(`<b>${p.name}</b>: ${v.replace(/</g, '&lt;')}`, 'me');
   if (Math.random() < .6) setTimeout(() => { if (M && M.bots.length) log(`<b>${pick(M.bots).name}</b>: ${pick(['555', 'จริงดิ', 'เห็นด้วย', 'ไปล่าบอสกัน', 'ขอปาร์ตี้ด้วย', 'ได้เลย'])}`, 'bot'); }, rnd(1200, 3000)); });
 
