@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="stage">
 <canvas id="cv"></canvas>
 
 <div id="hud">
@@ -43,6 +44,7 @@
       <div id="mmi"><b id="mmn"></b><span id="mmco"></span></div>
       <div id="mmz"><button id="zm-">−</button><input type="range" id="zr" min="50" max="200" step="10" value="100"><button id="zm+">+</button><span id="zp">100%</span></div>
     </div>
+    <div id="camz"><span>🔍 กล้อง</span><button id="cz-" title="ซูมออก (-)">−</button><b id="czp">100%</b><button id="cz+" title="ซูมเข้า (+ / ล้อเมาส์ / จีบนิ้ว)">+</button></div>
     <div id="tracker"><div id="tr-h"><b>📜 ภารกิจประจำวัน</b><span id="tr-t"></span></div><div id="tr-b"></div></div>
   </div>
 
@@ -92,13 +94,16 @@
   <div id="panel-b"></div>
 </div>
 
+</div><!-- /stage 16:9 -->
+
+<div id="rot" class="hidden">📱 หมุนจอเป็นแนวนอนเพื่อให้พอดีสัดส่วน 16:9 (แตะเพื่อปิด)</div>
 <div id="start" class="overlay">
   <div class="box">
     <h1>ECLIPSE FRONTIER</h1>
     <p class="sub">MMORPG บนเว็บ · ออโต้ตี · สะสมการ์ด · ตีบวก · บอสสุสาน</p>
     <input id="name-in" maxlength="12" placeholder="ตั้งชื่อตัวละคร" value="">
     <button id="start-btn" class="big">เริ่มผจญภัย</button>
-    <p class="note">เดโมออฟไลน์: ผู้เล่นคนอื่นในเกมเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง<br>คลิก/แตะพื้นเพื่อเดิน · คลิกมอนสเตอร์เพื่อล็อกเป้า · Hotbar: แถวล่างปุ่ม 1-9 · แถวบนปุ่ม F1-F9 (ลากสกิลลงช่อง · คลิกขวาล้าง · คลิกช่องว่างเพื่อเลือก) · V สเตตัส · K สกิล · Space ออโต้</p>
+    <p class="note">เดโมออฟไลน์: ผู้เล่นคนอื่นในเกมเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง<br>คลิก/แตะพื้นเพื่อเดิน · ล้อเมาส์/จีบนิ้ว/ปุ่ม +− ซูมกล้อง · คลิกมอนสเตอร์เพื่อล็อกเป้า · Hotbar: แถวล่างปุ่ม 1-9 · แถวบนปุ่ม F1-F9 (ลากสกิลลงช่อง · คลิกขวาล้าง · คลิกช่องว่างเพื่อเลือก) · V สเตตัส · K สกิล · Space ออโต้</p>
   </div>
 </div>
 <script src="game.js"></script>
