@@ -33,6 +33,7 @@ const HUM = [
 const LOOKS = {
   novice: { h: '#7a4a24', o: '#d8d2c0' }, swordsman: { h: '#8b2e2e', o: '#b83232' },
   mage: { h: '#e8e8ff', o: '#5a3fb5' }, archer: { h: '#8a5a22', o: '#2f8f4e' },
+  acolyte: { h: '#ddd', o: '#f2f2f2' }, thief: { h: '#333', o: '#3d3d4a' }, knight: { h: '#8b2e2e', o: '#9aa0b0' }, wizard: { h: '#fff', o: '#2b3a8f' }, hunter: { h: '#8a5a22', o: '#1f6b3a' }, priest: { h: '#eee', o: '#ffe9a0' }, assassin: { h: '#111', o: '#23232d' },
   npc1: { h: '#222', o: '#c98a2e' }, npc2: { h: '#ccc', o: '#8a8a96' }, npc3: { h: '#a33', o: '#3a6fb5' },
   npc4: { h: '#d4a017', o: '#8b5a2b' }, npc5: { h: '#f5f5f5', o: '#f0f0f0' },
   b1: { h: '#2b6cb0', o: '#c05621' }, b2: { h: '#d69e2e', o: '#2c7a7b' }, b3: { h: '#702459', o: '#4a5568' },
@@ -41,6 +42,8 @@ const SPR = {};
 for (const k in LOOKS) SPR[k] = mk(HUM, { h: LOOKS[k].h, S: '#f2c9a0', e: '#222', o: LOOKS[k].o, b: '#4a2f18' });
 SPR.sword = mk(['.......w', '......ww', '.....ww.', 'w...ww..', '.wwww...', '..kk....', '.kk.....', 'kk......'], { w: '#e8eef5', k: '#8b5a2b' }, 8);
 SPR.staff = mk(['..oo....', '..oo....', '...b....', '...b....', '...b....', '...b....', '...b....', '...b....'], { o: '#f687b3', b: '#8b5a2b' }, 8);
+SPR.mace = mk(['......oo', '.....oo.', '....bb..', '...bb...', '..bb....', '.bb.....', 'bb......', '........'], { o: '#e6c84a', b: '#8b5a2b' }, 8);
+SPR.dagger = mk(['......w.', '.....w..', '....w...', '...kk...', '..k.....', '.k......', '........', '........'], { w: '#e8eef5', k: '#8b5a2b' }, 8);
 SPR.bow = mk(['..bb....', '.b.s....', 'b..s....', 'b..s....', 'b..s....', '.b.s....', '..bb....', '........'], { b: '#c68642', s: '#eee' }, 8);
 SPR.novw = mk(['......w.', '.....w..', '....w...', '...w....', '..k.....', '.k......', 'k.......', '........'], { w: '#c0c0c0', k: '#8b5a2b' }, 8);
 SPR.jelly = mk(['................', '................', '................', '................', '......gggg......', '....gggggggg....', '...ggwwgggggg...', '..ggwgggggggGg..', '..ggggkgggkgGg..', '..ggggkgggkgGg..', '..gggggggggGGg..', '...ggggggggGG...', '....GGGGGGGG....'],
@@ -65,45 +68,87 @@ SPR.shadow = (() => { const c = document.createElement('canvas'); c.width = 14; 
 function tint(src) { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return c; }
 
 /* ================= DATA ================= */
-const MAXLV = 30;
+const CAPS = [10, 30, 50], MAXLV = 40;
 const need = lv => Math.round(12 * Math.pow(lv, 1.5));
+const jneed = jl => Math.round(10 * Math.pow(jl, 1.5));
+const STN = ['str', 'agi', 'vit', 'int', 'dex', 'luk'];
+const STD = { str: 'ATK/ดาเมจใกล้ตัว', agi: 'FLEE · ความเร็วโจมตี', vit: 'HP · DEF', int: 'MATK · SP', dex: 'HIT · ATK ไกล · ASPD', luk: 'CRIT · FLEE · ATK' };
+const statCost = v => Math.floor((v - 1) / 10) + 2;
+const ptsGain = lv => Math.floor((lv - 1) / 5) + 3;
+const EL = { neutral: 'ไร้ธาตุ', water: 'น้ำ', earth: 'ดิน', fire: 'ไฟ', wind: 'ลม', holy: 'ศักดิ์สิทธิ์', undead: 'อันเดด' };
+const STRONG = { fire: 'earth', earth: 'wind', wind: 'water', water: 'fire' };
+function elMul(a, d) { if (!a || a === 'neutral') return 1; if (a === d) return .5; if (STRONG[a] === d) return 1.5; if (STRONG[d] === a) return .6; if (a === 'holy' && d === 'undead') return 1.6; if (a === 'fire' && d === 'undead') return 1.3; return 1; }
+const SIZEN = { small: 'เล็ก', medium: 'กลาง', large: 'ใหญ่' };
+const WSIZE = { fist: { small: 1, medium: 1, large: 1 }, sword: { small: .75, medium: 1, large: .75 }, bow: { small: 1, medium: 1, large: .75 }, dagger: { small: 1, medium: .75, large: .5 }, staff: { small: 1, medium: 1, large: 1 }, mace: { small: 1, medium: .85, large: .7 } };
+const SK = {
+  pstrike: { n: 'Power Strike', max: 5, type: 'single', mp: [5, 1], cd: 3, mult: [1.3, .15] },
+  bash: { n: 'Bash', max: 10, type: 'single', mp: [6, 1], cd: 3, mult: [1.5, .2] },
+  guard: { n: 'Guard', max: 5, type: 'buff', mp: [10, 2], cd: 14, dur: [4, 1], need: { bash: 3 }, d: 'ลดดาเมจ 30%+8%/lv' },
+  magnum: { n: 'Magnum', max: 5, type: 'aoe', self: true, r: 44, el: 'fire', mp: [16, 3], cd: 8, mult: [1.1, .2], need: { bash: 5 } },
+  swordm: { n: 'Sword Mastery', max: 10, type: 'passive', d: 'ATK +4/lv (สายโจมตีกายภาพ)' },
+  firebolt: { n: 'Fire Bolt', max: 10, type: 'single', magic: true, el: 'fire', mp: [8, 1.5], cd: 2.2, mult: [1.2, .25] },
+  frost: { n: 'Frost Nova', max: 10, type: 'aoe', magic: true, el: 'water', r: 48, mp: [14, 2], cd: 7, mult: [1.0, .2], slow: 3, need: { firebolt: 3 } },
+  thunder: { n: 'Thunder Bolt', max: 10, type: 'single', magic: true, el: 'wind', mp: [9, 1.5], cd: 2.5, mult: [1.2, .25] },
+  soulp: { n: 'SP Recovery', max: 10, type: 'passive', d: 'ฟื้น SP เร็วขึ้น +6%/lv' },
+  dstrafe: { n: 'Double Strafe', max: 10, type: 'single', hits: 2, mp: [8, 1], cd: 3, mult: [.8, .1] },
+  ashower: { n: 'Arrow Shower', max: 10, type: 'aoe', r: 52, mp: [14, 1.5], cd: 7, mult: [1.0, .12], need: { dstrafe: 3 } },
+  owl: { n: 'Owl Eye', max: 10, type: 'passive', d: 'DEX +1/lv' },
+  heal: { n: 'Heal', max: 10, type: 'heal', mp: [10, 3], cd: 2, mult: [4, 8] },
+  holylight: { n: 'Holy Light', max: 10, type: 'single', magic: true, el: 'holy', mp: [10, 1.5], cd: 2.5, mult: [1.2, .12] },
+  bless: { n: 'Bless', max: 10, type: 'buff', kind: 'bless', mp: [24, 2], cd: 20, dur: [40, 8], need: { heal: 3 }, d: 'STR/DEX/INT +1/lv' },
+  divprot: { n: 'Divine Protection', max: 10, type: 'passive', d: 'Soft DEF +3/lv' },
+  envenom: { n: 'Envenom', max: 10, type: 'single', mp: [8, 1], cd: 2.5, mult: [1.2, .15], flat: [10, 4] },
+  dblatk: { n: 'Double Attack', max: 10, type: 'passive', d: 'โอกาสโจมตีซ้ำ 5%/lv' },
+  dodge: { n: 'Improve Dodge', max: 10, type: 'passive', d: 'FLEE +3/lv' },
+  whirl: { n: 'Whirl Blade', max: 10, type: 'aoe', self: true, r: 50, mp: [18, 2], cd: 6, mult: [1.4, .2], need: { magnum: 3 } },
+  quicken: { n: 'Quicken', max: 5, type: 'buff', kind: 'haste', mp: [30, 5], cd: 40, dur: [20, 10], d: 'ความเร็วโจมตี +30%' },
+  meteor: { n: 'Meteor Fall', max: 10, type: 'aoe', magic: true, el: 'fire', r: 62, mp: [30, 4], cd: 12, mult: [2.2, .3], need: { frost: 3 } },
+  tstorm: { n: 'Thunder Storm', max: 10, type: 'aoe', magic: true, el: 'wind', r: 56, mp: [24, 3], cd: 9, mult: [1.5, .2], need: { thunder: 3 } },
+  falcon: { n: 'Falcon Hit', max: 5, type: 'single', mp: [22, 3], cd: 8, mult: [3, .5] },
+  trap: { n: 'Trap Burst', max: 5, type: 'aoe', r: 40, el: 'fire', mp: [18, 2], cd: 8, mult: [1.8, .3] },
+  holynova: { n: 'Holy Nova', max: 10, type: 'aoe', magic: true, el: 'holy', self: true, r: 60, mp: [30, 3], cd: 9, mult: [1.8, .25], need: { holylight: 3 } },
+  massheal: { n: 'Mass Heal', max: 5, type: 'heal', mp: [40, 6], cd: 5, mult: [8, 12], need: { heal: 5 } },
+  shadow: { n: 'Shadow Strike', max: 10, type: 'single', mp: [16, 2], cd: 5, mult: [2.5, .3], need: { envenom: 3 } },
+  poisonedge: { n: 'Poison Edge', max: 10, type: 'aoe', self: true, r: 44, mp: [18, 2], cd: 7, mult: [1.5, .2], need: { envenom: 3 } },
+};
 const JOBS = {
-  novice: { n: 'ผู้ฝึกหัด', hp: 60, hpL: 8, mp: 20, mpL: 2, atk: 6, atkL: 2, def: 1, defL: .5, range: 18, aspd: .9, w: 'novw', sk: [{ n: 'Power Strike', mp: 6, cd: 3, type: 'single', mult: 1.9, minLv: 1 }] },
-  swordsman: { n: 'นักดาบ', hp: 100, hpL: 16, mp: 20, mpL: 2, atk: 8, atkL: 3.5, def: 3, defL: 1.2, range: 20, aspd: .85, w: 'sword', sk: [
-    { n: 'Bash', mp: 8, cd: 3, type: 'single', mult: 2.4, minLv: 10 },
-    { n: 'Guard', mp: 12, cd: 14, type: 'buff', minLv: 10 },
-    { n: 'Magnum', mp: 24, cd: 8, type: 'aoe', self: true, r: 44, mult: 2.2, minLv: 20 }] },
-  mage: { n: 'จอมเวท', hp: 55, hpL: 8, mp: 50, mpL: 6, atk: 8, atkL: 4.5, def: 1, defL: .5, range: 95, aspd: 1.05, w: 'staff', sk: [
-    { n: 'Fire Bolt', mp: 10, cd: 2.5, type: 'single', mult: 2.7, minLv: 10 },
-    { n: 'Frost Nova', mp: 18, cd: 7, type: 'aoe', r: 48, mult: 1.6, slow: 3, minLv: 10 },
-    { n: 'Meteor', mp: 40, cd: 15, type: 'aoe', r: 60, mult: 3.4, minLv: 20 }] },
-  archer: { n: 'นักธนู', hp: 70, hpL: 11, mp: 30, mpL: 3, atk: 8, atkL: 4, def: 2, defL: .8, range: 105, aspd: .7, w: 'bow', sk: [
-    { n: 'Double Strafe', mp: 8, cd: 3, type: 'single', mult: 1.2, hits: 2, minLv: 10 },
-    { n: 'Arrow Rain', mp: 20, cd: 8, type: 'aoe', r: 52, mult: 1.7, minLv: 10 },
-    { n: 'Falcon Hit', mp: 30, cd: 12, type: 'single', mult: 4.4, minLv: 20 }] },
+  novice: { n: 'ผู้ฝึกหัด', tier: 0, hp: 45, hpL: 7, mp: 15, mpL: 2, range: 18, aspd: 1.0, w: 'novw', wt: 'fist', type: 'melee', sk: ['pstrike'], d: '' },
+  swordsman: { n: 'นักดาบ', tier: 1, from: 'novice', hp: 70, hpL: 14, mp: 12, mpL: 2, range: 20, aspd: .9, w: 'sword', wt: 'sword', type: 'melee', sk: ['bash', 'guard', 'magnum', 'swordm'], d: 'ถึก ตีใกล้ วงกว้าง' },
+  mage: { n: 'จอมเวท', tier: 1, from: 'novice', hp: 40, hpL: 7, mp: 35, mpL: 6, range: 95, aspd: 1.1, w: 'staff', wt: 'staff', type: 'magic', sk: ['firebolt', 'frost', 'thunder', 'soulp'], d: 'เวทธาตุ ไฟ/น้ำ/ลม ระยะไกล เปราะ' },
+  archer: { n: 'นักธนู', tier: 1, from: 'novice', hp: 50, hpL: 9, mp: 20, mpL: 3, range: 105, aspd: .8, w: 'bow', wt: 'bow', type: 'ranged', sk: ['dstrafe', 'ashower', 'owl'], d: 'ยิงไกล DEX สูง' },
+  acolyte: { n: 'อโคไลท์', tier: 1, from: 'novice', hp: 55, hpL: 10, mp: 30, mpL: 4, range: 20, aspd: 1.0, w: 'mace', wt: 'mace', type: 'melee', sk: ['heal', 'holylight', 'bless', 'divprot'], d: 'ฮีลตัวเอง เวทศักดิ์สิทธิ์ บัฟ' },
+  thief: { n: 'ขโมย', tier: 1, from: 'novice', hp: 55, hpL: 10, mp: 15, mpL: 2, range: 18, aspd: .65, w: 'dagger', wt: 'dagger', type: 'melee', sk: ['envenom', 'dblatk', 'dodge'], d: 'ตีเร็ว หลบเก่ง ออกคริ' },
+  knight: { n: 'อัศวิน', tier: 2, from: 'swordsman', hp: 95, hpL: 18, mp: 15, mpL: 3, range: 22, aspd: .85, w: 'sword', wt: 'sword', type: 'melee', sk: ['bash', 'guard', 'magnum', 'swordm', 'whirl', 'quicken'], d: 'สายถึกอัปเกรด + Quicken' },
+  wizard: { n: 'พ่อมด', tier: 2, from: 'mage', hp: 50, hpL: 9, mp: 50, mpL: 8, range: 100, aspd: 1.0, w: 'staff', wt: 'staff', type: 'magic', sk: ['firebolt', 'frost', 'thunder', 'soulp', 'meteor', 'tstorm'], d: 'เวทวงกว้างรุนแรง' },
+  hunter: { n: 'นักล่า', tier: 2, from: 'archer', hp: 65, hpL: 11, mp: 28, mpL: 4, range: 115, aspd: .72, w: 'bow', wt: 'bow', type: 'ranged', sk: ['dstrafe', 'ashower', 'owl', 'falcon', 'trap'], d: 'ดาเมจเดี่ยวสูง + กับดักระเบิด' },
+  priest: { n: 'นักบวช', tier: 2, from: 'acolyte', hp: 70, hpL: 12, mp: 45, mpL: 6, range: 22, aspd: .95, w: 'mace', wt: 'mace', type: 'melee', sk: ['heal', 'holylight', 'bless', 'divprot', 'holynova', 'massheal'], d: 'ศักดิ์สิทธิ์ล้างอันเดด + ฮีลแรง' },
+  assassin: { n: 'แอสซาซิน', tier: 2, from: 'thief', hp: 70, hpL: 12, mp: 22, mpL: 3, range: 18, aspd: .6, w: 'dagger', wt: 'dagger', type: 'melee', sk: ['envenom', 'dblatk', 'dodge', 'shadow', 'poisonedge'], d: 'ตีรัวคริสูง' },
 };
 const MON = {
-  jelly:    { n: 'เจลลี่', lv: 1, hp: 40, atk: 6, def: 0, exp: 10, zeny: 6, spd: 14, r: 6, aggro: 0, card: .04 },
-  mushroom: { n: 'เห็ดพิษ', lv: 4, hp: 90, atk: 12, def: 1, exp: 22, zeny: 12, spd: 16, r: 7, aggro: 40, card: .03 },
-  goblin:   { n: 'ก็อบลิน', lv: 8, hp: 260, atk: 26, def: 4, exp: 46, zeny: 28, spd: 26, r: 7, aggro: 70, card: .03 },
-  wolf:     { n: 'หมาป่า', lv: 12, hp: 520, atk: 46, def: 8, exp: 85, zeny: 45, spd: 42, r: 8, aggro: 90, card: .025 },
-  skeleton: { n: 'โครงกระดูก', lv: 16, hp: 1000, atk: 80, def: 14, exp: 140, zeny: 80, spd: 24, r: 7, aggro: 80, card: .02 },
-  lord:     { n: 'Crypt Lord', lv: 20, hp: 15000, atk: 150, def: 20, exp: 2500, zeny: 3000, spd: 28, r: 15, aggro: 120, card: .15, boss: true },
+  jelly:    { n: 'เจลลี่', lv: 1, hp: 40, atk: 6, def: 0, exp: 10, zeny: 6, spd: 14, r: 6, aggro: 0, card: .04, el: 'water', size: 'small' },
+  mushroom: { n: 'เห็ดพิษ', lv: 4, hp: 90, atk: 12, def: 1, exp: 22, zeny: 12, spd: 16, r: 7, aggro: 40, card: .03, el: 'earth', size: 'small' },
+  goblin:   { n: 'ก็อบลิน', lv: 8, hp: 260, atk: 26, def: 4, exp: 46, zeny: 28, spd: 26, r: 7, aggro: 70, card: .03, el: 'earth', size: 'medium' },
+  wolf:     { n: 'หมาป่า', lv: 12, hp: 520, atk: 46, def: 8, exp: 85, zeny: 45, spd: 42, r: 8, aggro: 90, card: .025, el: 'neutral', size: 'medium' },
+  skeleton: { n: 'โครงกระดูก', lv: 16, hp: 1000, atk: 80, def: 14, exp: 140, zeny: 80, spd: 24, r: 7, aggro: 80, card: .02, el: 'undead', size: 'medium' },
+  lord:     { n: 'Crypt Lord', lv: 20, hp: 15000, atk: 150, def: 20, exp: 2500, zeny: 3000, spd: 28, r: 15, aggro: 120, card: .15, boss: true, el: 'undead', size: 'large' },
 };
+for (const k in MON) { const m = MON[k]; m.flee = Math.round(10 + m.lv * 2.5); m.hit = 120 + m.lv * 3; m.mdef = Math.min(60, m.lv * .5); }
 const CARDS = {
   jelly: { n: 'การ์ดเจลลี่', e: { hp: 8 } }, mushroom: { n: 'การ์ดเห็ดพิษ', e: { mp: 12 } },
-  goblin: { n: 'การ์ดก็อบลิน', e: { atk: 6 } }, wolf: { n: 'การ์ดหมาป่า', e: { crit: 4 } },
-  skeleton: { n: 'การ์ดโครงกระดูก', e: { def: 6 } }, lord: { n: 'การ์ด Crypt Lord', e: { atk: 12, exp: 10 } },
+  goblin: { n: 'การ์ดก็อบลิน', e: { dmgM: 10 } }, wolf: { n: 'การ์ดหมาป่า', e: { crit: 4 } },
+  skeleton: { n: 'การ์ดโครงกระดูก', e: { def: 6 } }, lord: { n: 'การ์ด Crypt Lord', e: { atk: 12, dmgL: 15 } },
 };
-const EFN = { hp: 'HP', mp: 'MP', atk: 'ATK', crit: 'CRIT', def: 'DEF', exp: 'EXP', drop: 'DROP' };
+const EFN = { hp: 'HP', mp: 'MP', atk: 'ATK', crit: 'CRIT', def: 'DEF', exp: 'EXP', drop: 'DROP', dmgS: 'ดาเมจ vs เล็ก', dmgM: 'ดาเมจ vs กลาง', dmgL: 'ดาเมจ vs ใหญ่' };
 const effTxt = (e, m = 1) => Object.entries(e).map(([k, v]) => `${EFN[k]} +${+(v * m).toFixed(1)}${k === 'def' ? '' : '%'}`).join(' ');
 const ITEMS = {
-  wood: { n: 'ดาบไม้', slot: 'weapon', atk: 5, price: 0 }, iron: { n: 'ดาบเหล็ก', slot: 'weapon', atk: 15, price: 1500 },
-  steel: { n: 'ดาบเหล็กกล้า', slot: 'weapon', atk: 35, price: 8000 }, lordb: { n: 'ดาบราชา', slot: 'weapon', atk: 62, price: 0, rare: true },
+  wood: { n: 'ดาบไม้', slot: 'weapon', wlv: 1, atk: 5, price: 0 }, iron: { n: 'ดาบเหล็ก', slot: 'weapon', wlv: 2, atk: 15, price: 1500 },
+  steel: { n: 'ดาบเหล็กกล้า', slot: 'weapon', wlv: 3, atk: 35, price: 8000 }, lordb: { n: 'ดาบราชา', slot: 'weapon', wlv: 4, atk: 62, price: 0, rare: true },
   cloth: { n: 'ชุดผ้า', slot: 'armor', def: 3, hp: 30, price: 0 }, leather: { n: 'เกราะหนัง', slot: 'armor', def: 8, hp: 80, price: 1200 },
   plate: { n: 'เกราะเหล็ก', slot: 'armor', def: 18, hp: 200, price: 7500 },
 };
-const RATE = [100, 100, 100, 90, 80, 65, 50, 40, 30, 20];
+const WREF = [2, 3, 5, 7];
+const safeLim = i => ITEMS[i.id].slot === 'weapon' ? ({ 1: 7, 2: 6, 3: 5, 4: 4 })[ITEMS[i.id].wlv] : 4;
+const refRate = i => { if (i.enh >= 10) return 0; const l = safeLim(i), b = i.enh < l ? 100 : [60, 50, 40, 30, 20, 10, 10, 10, 10, 10][i.enh - l]; return Math.min(100, b + i.pity * 6); };
 const MAPS = {
   town: { n: 'เมืองเอคลิปส์', rec: 'ปลอดภัย', c: ['#4f8f3f', '#468339'], mons: [], portals: [{ x: 1000, y: 320, to: 'field1', tx: 40, ty: 320, label: 'ทุ่งเจลลี่' }] },
   field1: { n: 'ทุ่งเจลลี่', rec: 'Lv 1-8', c: ['#4f9a43', '#468c3b'], mons: [['jelly', 16], ['mushroom', 8]],
@@ -129,7 +174,7 @@ const BOT_NAMES = ['KuroNeko', 'Mintsy', 'ZeroHour', 'PangYa99', 'SiamKnight', '
 const BOT_SAY = ['ใครว่างจับปาร์ตี้ลงสุสานบ้าง', 'การ์ดหมาป่าดรอปยากมาก T_T', 'ตีบวก +7 พังอีกแล้ว', 'กิลด์ไหนรับสมัครบ้าง', 'ขายดาบเหล็ก ราคาถูก', 'บอสสุสานรีสปอนแล้ว!', 'ออฟไลน์ฟาร์มคุ้มมาก', 'เลเวล 10 เปลี่ยนอาชีพไรดี', 'gg', 'เจลลี่น่ารักจัง ตีไม่ลง', 'ใครมียาเหลือขายบ้าง', 'ดันเจี้ยนวันนี้ดรอปดี'];
 
 /* ================= STATE ================= */
-const KEY = 'eclipse_frontier_v2';
+const KEY = 'eclipse_frontier_v3';
 let p = null, M = null, T = 0;
 const cv = $('#cv'), ctx = cv.getContext('2d'), lo = document.createElement('canvas'), g = lo.getContext('2d');
 let SC = 3, LW = 400, LH = 225, DPR = 1, camX = 0, camY = 0;
@@ -137,7 +182,8 @@ const keys = {};
 let floaters = [], parts = [], projs = [], muted = false;
 
 function newPlayer(name) {
-  return { name, job: 'novice', lv: 1, exp: 0, hp: 68, mp: 22, zeny: 300, potions: 5, map: 'town', x: 512, y: 330,
+  return { name, job: 'novice', lv: 1, exp: 0, jlv: 1, jexp: 0, pts: 24, ptsAll: 24, skp: 1, skpAll: 1, st: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, skl: {}, autoStat: true, autoSkill: true,
+    hp: 60, mp: 20, zeny: 300, potions: 5, map: 'town', x: 512, y: 330,
     items: [{ uid: 1, id: 'wood', enh: 0, pity: 0 }, { uid: 2, id: 'cloth', enh: 0, pity: 0 }], uid: 3, eq: { weapon: 1, armor: 2 },
     cards: {}, slots: [], q: { day: '', prog: {}, claimed: {} }, streak: { last: '', n: 0 }, last: Date.now(), auto: true, autoPot: true, kills: 0 };
 }
@@ -149,19 +195,46 @@ const itemOf = uid => p.items.find(i => i.uid === uid);
 const cardStar = id => { const c = p.cards[id] || 0; return c >= 6 ? 3 : c >= 3 ? 2 : c >= 1 ? 1 : 0; };
 const STARM = [0, 1, 1.5, 2];
 const slotCount = () => p.lv >= 25 ? 4 : p.lv >= 15 ? 3 : p.lv >= 8 ? 2 : 1;
+const jobSk = () => JOBS[p.job].sk;
+const sLv = id => jobSk().includes(id) ? (p.skl[id] || 0) : 0;
+const skMp = (id, l) => Math.round(SK[id].mp[0] + SK[id].mp[1] * l);
+function barSkills() { return jobSk().filter(id => SK[id].type !== 'passive' && sLv(id) > 0).slice(0, 5); }
 function recalc() {
-  const j = JOBS[p.job], lv = p.lv, w = itemOf(p.eq.weapon), a = itemOf(p.eq.armor);
-  const ce = { hp: 0, mp: 0, atk: 0, crit: 0, def: 0, exp: 0, drop: 0 };
+  const j = JOBS[p.job], lv = p.lv, w = itemOf(p.eq.weapon), a = itemOf(p.eq.armor), S = Object.assign({}, p.st);
+  if (p.bless > 0) { S.str += p.blessLv; S.dex += p.blessLv; S.int += p.blessLv; }
+  S.dex += sLv('owl'); p.S = S;
+  const ce = { hp: 0, mp: 0, atk: 0, crit: 0, def: 0, exp: 0, drop: 0, dmgS: 0, dmgM: 0, dmgL: 0 };
   p.slots.forEach(id => { const m = STARM[cardStar(id)]; for (const k in CARDS[id].e) ce[k] += CARDS[id].e[k] * m; });
-  const wa = w ? ITEMS[w.id].atk * (1 + .12 * w.enh) + w.enh * 1.5 : 0;
-  const ad = a ? ITEMS[a.id].def * (1 + .1 * a.enh) + a.enh : 0, ah = a ? ITEMS[a.id].hp * (1 + .1 * a.enh) : 0;
-  p.maxHp = Math.round((j.hp + j.hpL * lv + ah) * (1 + ce.hp / 100));
-  p.maxMp = Math.round((j.mp + j.mpL * lv) * (1 + ce.mp / 100));
-  p.atk = (j.atk + j.atkL * lv + wa) * (1 + ce.atk / 100);
-  p.def = j.def + j.defL * lv + ad + ce.def;
-  p.crit = 5 + ce.crit; p.expB = ce.exp / 100; p.dropB = ce.drop / 100;
+  p.ce = ce;
+  const wd = w ? ITEMS[w.id] : null, wBase = wd ? wd.atk + w.enh * WREF[wd.wlv - 1] : 0;
+  const melee = Math.floor(S.str + Math.pow(S.str / 10, 2) + S.dex / 5 + S.luk / 5), ranged = Math.floor(S.dex + Math.pow(S.dex / 10, 2) + S.str / 5 + S.luk / 5);
+  p.statAtk = j.type === 'ranged' ? ranged : melee;
+  p.wAtk = wBase * (1 + (j.type === 'ranged' ? S.dex : S.str) / 200) + (j.type === 'magic' ? 0 : sLv('swordm') * 4);
+  p.atk = (p.statAtk + p.wAtk) * (1 + ce.atk / 100);
+  p.matkMin = (S.int + Math.pow(S.int / 7, 2) + wBase * .5) * (1 + ce.atk / 100); p.matkMax = (S.int + Math.pow(S.int / 5, 2) + wBase * .6) * (1 + ce.atk / 100);
+  p.hit = 175 + lv + S.dex + Math.floor(S.luk / 3);
+  p.flee = 100 + lv + S.agi + Math.floor(S.luk / 5) + 3 * sLv('dodge');
+  p.crit = 1 + S.luk * .3 + ce.crit;
+  p.hard = a ? ITEMS[a.id].def * (1 + .1 * a.enh) + a.enh : 0;
+  p.soft = S.vit / 2 + Math.max(S.vit * .3, S.vit * S.vit / 150 - 1) + 3 * sLv('divprot') + ce.def;
+  p.mdefv = Math.floor(S.int + S.vit / 5 + S.dex / 5 + lv / 4);
+  p.aspd = j.aspd * 100 / (100 + S.agi * .9 + S.dex * .25) / (p.haste > 0 ? 1.3 : 1);
+  const ah = a ? ITEMS[a.id].hp * (1 + .1 * a.enh) : 0;
+  p.maxHp = Math.round(((j.hp + j.hpL * lv) * (1 + S.vit / 100) + ah) * (1 + ce.hp / 100));
+  p.maxMp = Math.round((j.mp + j.mpL * lv) * (1 + S.int / 100) * (1 + ce.mp / 100));
+  p.mpReg = .015 * (1 + sLv('soulp') * .06 + S.int / 200); p.hpReg = .012 * (1 + S.vit / 100);
+  p.expB = ce.exp / 100; p.dropB = ce.drop / 100;
   p.hp = Math.min(p.hp, p.maxHp); p.mp = Math.min(p.mp, p.maxMp);
 }
+const SW = { melee: { str: 4, vit: 2.5, dex: 2, agi: 2, luk: 1 }, magic: { int: 4, dex: 2, vit: 1.5, agi: 1, luk: 1 }, ranged: { dex: 4, agi: 3, str: 1, vit: 1.5, luk: 1 } };
+function autoStats() {
+  let w = SW[JOBS[p.job].type]; if (p.job === 'thief' || p.job === 'assassin') w = { agi: 4, str: 2.5, dex: 2, luk: 2, vit: 1 }; if (p.job === 'acolyte' || p.job === 'priest') w = { int: 3, vit: 3, dex: 1.5, str: 1, agi: 1 };
+  for (;;) { let b = null, bs = 1e9; for (const s in w) { const v = p.st[s], c = statCost(v); if (v >= 99 || c > p.pts) continue; if (v / w[s] < bs) { bs = v / w[s]; b = s; } } if (!b) break; p.pts -= statCost(p.st[b]); p.st[b]++; }
+  recalc();
+}
+function skReady(id) { const s = SK[id]; if ((p.skl[id] || 0) >= s.max) return false; if (s.need) for (const k in s.need) if ((p.skl[k] || 0) < s.need[k]) return false; return true; }
+function learn(id) { p.skl[id] = (p.skl[id] || 0) + 1; p.skp--; }
+function autoLearn() { while (p.skp > 0) { const c = jobSk().filter(skReady); if (!c.length) break; c.sort((a, b) => (p.skl[a] || 0) / SK[a].max - (p.skl[b] || 0) / SK[b].max); learn(c[0]); } recalc(); buildSkillBar(); }
 
 /* ================= UI helpers ================= */
 function log(msg, cls = '') { const d = document.createElement('div'); d.className = cls; d.innerHTML = msg; const l = $('#chatlog'); l.appendChild(d); while (l.children.length > 40) l.removeChild(l.firstChild); }
@@ -219,26 +292,44 @@ function spawn(t, nearP) {
 }
 
 /* ================= PLAYER ACTIONS ================= */
-const skills = () => JOBS[p.job].sk;
-function dealDmg(t, mult, o = {}) {
-  if (!t || t.dead) return;
-  let b = p.atk * mult * rnd(.9, 1.1), crit = Math.random() * 100 < p.crit; if (crit) b *= 1.6;
-  const dmg = Math.max(1, Math.round(b - t.d.def * .5));
-  t.hp -= dmg; t.agg = 6; t.flash = .12; floater(t.x, t.y - 14, dmg + (crit ? '!' : ''), crit ? '#ffd24a' : '#fff', crit); burst(t.x, t.y - 6, crit ? '#ffd24a' : '#fff', crit ? 6 : 3);
-  beep(crit ? 520 : 300, .05);
-  if (t.hp <= 0) kill(t);
+function calcPlayerDmg(t, sk, sl, basic) {
+  const j = JOBS[p.job], magic = sk ? !!sk.magic : j.type === 'magic';
+  const mult = sk ? sk.mult[0] + sk.mult[1] * sl : (j.type === 'magic' ? .7 : 1), el = sk && sk.el ? sk.el : 'neutral';
+  let dmg = 0, crit = false, miss = false;
+  if (magic) dmg = rnd(p.matkMin, p.matkMax) * mult * (100 - t.d.mdef) / 100;
+  else {
+    if (basic && Math.random() * 100 < p.crit) crit = true;
+    if (!crit && Math.random() * 100 >= clamp(80 + p.hit - t.d.flee, 5, 95)) miss = true;
+    if (!miss) { let a = p.atk * rnd(.9, 1.1); if (sk && sk.flat) a += sk.flat[0] + sk.flat[1] * sl; const size = t.d.size, sm = WSIZE[j.wt][size] * (1 + (size === 'small' ? p.ce.dmgS : size === 'medium' ? p.ce.dmgM : p.ce.dmgL) / 100);
+      dmg = a * mult * sm * (crit ? 1.4 : (100 - t.d.def) / 100); }
+  }
+  const em = elMul(el, t.d.el); return { dmg: dmg * em, crit, miss, em };
 }
-function giveExp(n) {
-  if (p.lv >= MAXLV) return; p.exp += n;
-  while (p.lv < MAXLV && p.exp >= need(p.lv)) { p.exp -= need(p.lv); p.lv++; recalc(); p.hp = p.maxHp; p.mp = p.maxMp; log(`⭐ เลเวลอัพ! Lv ${p.lv}`, 'sys'); floater(p.x, p.y - 26, 'LEVEL UP!', '#ffe066', true); burst(p.x, p.y - 8, '#ffe066', 24, 70); beep(880, .25, 'triangle', .08); buildSkillBar();
-    if (p.lv === 10 && p.job === 'novice') log('คุณเปลี่ยนอาชีพได้แล้ว! ไปหา "ครูฝึก" ในเมือง', 'sys'); if (p.lv === slotCount() * 0 + 8 || p.lv === 15 || p.lv === 25) log('ช่องการ์ดเพิ่มขึ้น 1 ช่อง!', 'sys'); }
-  if (p.lv >= MAXLV) p.exp = 0;
+function dealDmg(t, sk, sl, basic) {
+  if (!t || t.dead) return; t.agg = 6; const r = calcPlayerDmg(t, sk, sl, basic);
+  if (r.miss) { floater(t.x, t.y - 14, 'MISS', '#aaa'); return; }
+  const d = Math.max(1, Math.round(r.dmg)); t.hp -= d; t.flash = .12;
+  floater(t.x, t.y - 14, d + (r.crit ? '!' : '') + (r.em > 1.2 ? '▲' : r.em < .8 ? '▼' : ''), r.crit ? '#ffd24a' : r.em > 1.2 ? '#ff9f5a' : r.em < .8 ? '#9ab' : '#fff', r.crit || r.em > 1.2);
+  burst(t.x, t.y - 6, r.crit ? '#ffd24a' : '#fff', r.crit ? 6 : 3); beep(r.crit ? 520 : 300, .05); if (t.hp <= 0) kill(t);
+}
+function giveExp(b, jx) {
+  if (jx === undefined) jx = b;
+  if (p.lv < MAXLV) { p.exp += b;
+    while (p.lv < MAXLV && p.exp >= need(p.lv)) { p.exp -= need(p.lv); p.lv++; const g = ptsGain(p.lv); p.pts += g; p.ptsAll += g; if (p.autoStat) autoStats(); recalc(); p.hp = p.maxHp; p.mp = p.maxMp;
+      log(`⭐ Base Lv ${p.lv}! ได้ Stat Point +${g}`, 'sys'); floater(p.x, p.y - 26, 'LEVEL UP!', '#ffe066', true); burst(p.x, p.y - 8, '#ffe066', 24, 70); beep(880, .25, 'triangle', .08); buildSkillBar();
+      if (p.lv === 8 || p.lv === 15 || p.lv === 25) log('ช่องการ์ดเพิ่มขึ้น 1 ช่อง!', 'sys'); }
+    if (p.lv >= MAXLV) p.exp = 0; }
+  const cap = CAPS[JOBS[p.job].tier];
+  if (p.jlv < cap) { p.jexp += jx;
+    while (p.jlv < cap && p.jexp >= jneed(p.jlv)) { p.jexp -= jneed(p.jlv); p.jlv++; p.skp++; p.skpAll++; if (p.autoSkill) autoLearn(); log(`🔷 Job Lv ${p.jlv}! ได้ Skill Point +1`, 'sys');
+      if (p.jlv === 10 && p.job === 'novice') log('เปลี่ยนอาชีพได้แล้ว! ไปหา "ครูฝึก" ในเมือง', 'sys'); if (p.jlv === 25 && JOBS[p.job].tier === 1 && p.lv >= 25) log('เปลี่ยนเป็นอาชีพขั้นสูงได้แล้ว! ไปหา "ครูฝึก"', 'sys'); }
+    if (p.jlv >= cap) p.jexp = 0; }
 }
 function questEv(ev) { QUESTS.forEach(q => { if (q.ev === ev || (q.ev === 'kill' && ev.startsWith('kill:'))) p.q.prog[q.id] = Math.min(q.need, (p.q.prog[q.id] || 0) + 1); }); }
 function kill(m) {
   m.dead = true; m.rt = m.d.boss ? 60 : rnd(6, 10); p.kills++;
   let e = m.d.exp * (1 + p.expB); if (p.lv > m.d.lv + 10) e *= .2; else if (p.lv > m.d.lv + 6) e *= .5; e = Math.round(e);
-  giveExp(e); const z = Math.round(rnd(.7, 1.3) * m.d.zeny); p.zeny += z; burst(m.x, m.y - 6, m.t === 'jelly' ? '#6fdc6f' : '#ddd', 12, 55);
+  giveExp(e, e); const z = Math.round(rnd(.7, 1.3) * m.d.zeny); p.zeny += z; burst(m.x, m.y - 6, m.t === 'jelly' ? '#6fdc6f' : '#ddd', 12, 55);
   floater(m.x, m.y - 20, `+${e}xp`, '#f6e05e'); log(`ปราบ ${m.d.n} +${e}exp +${z}z`, 'loot');
   if (Math.random() < .08) { const n = ri(1, 2); p.potions += n; log(`ได้ยา x${n}`, 'loot'); }
   if (CARDS[m.t] && Math.random() < m.d.card * (1 + p.dropB)) { p.cards[m.t] = (p.cards[m.t] || 0) + 1; log(`🃏 ได้ <b>${CARDS[m.t].n}</b>!!`, 'sys'); beep(1000, .3, 'triangle', .08); floater(m.x, m.y - 30, '🃏 CARD!', '#ff9fff', true); recalc(); }
@@ -247,27 +338,42 @@ function kill(m) {
   if (m.temp) M.mons.splice(M.mons.indexOf(m), 1);
 }
 function hurt(d) {
-  if (p.guard > 0) d *= .5; d = Math.max(1, Math.round(d)); p.hp -= d; p.hurtT = 4; floater(p.x, p.y - 20, '-' + d, '#ff6b6b'); beep(140, .08, 'sawtooth'); burst(p.x, p.y - 6, '#e53e3e', 4);
+  if (p.guard > 0) d *= 1 - p.guardPct / 100; d = Math.max(1, Math.round(d)); p.hp -= d; p.hurtT = 4; floater(p.x, p.y - 20, '-' + d, '#ff6b6b'); beep(140, .08, 'sawtooth'); burst(p.x, p.y - 6, '#e53e3e', 4);
   if (p.hp <= 0) { log('คุณพ่ายแพ้... ฟื้นที่เมือง', 'bad'); p.hp = Math.round(p.maxHp * .5); enterMap('town', 512, 380); }
 }
-const nearest = (rg, from = p) => { let b = null, bd = rg; for (const m of M.mons) { if (m.dead) continue; const d = dist(m, from); if (d < bd) { bd = d; b = m; } } return b; };
-function shoot(t, mult, col) { projs.push({ x: p.x, y: p.y - 8, t, mult, col, a: 0 }); }
-function basicAttack(t) {
-  const j = JOBS[p.job]; p.atkCd = j.aspd; p.swing = .2; p.face = t.x >= p.x ? 1 : -1;
-  if (j.range > 30) shoot(t, 1, p.job === 'mage' ? '#f687b3' : '#e8d9a8'); else dealDmg(t, 1);
+function monHit(m) {
+  if (Math.random() * 100 >= clamp(80 + m.d.hit - p.flee, 5, 95)) { floater(p.x, p.y - 20, 'MISS', '#aaa'); return; }
+  hurt(m.d.atk * rnd(.9, 1.1) * (100 - clamp(p.hard, 0, 80)) / 100 - p.soft);
 }
-function useSkill(i, auto) {
-  const sk = skills()[i]; if (!sk || p.lv < sk.minLv || p.cd[i] > 0 || p.mp < sk.mp) return false;
-  const j = JOBS[p.job];
-  if (sk.type === 'buff') { p.mp -= sk.mp; p.cd[i] = sk.cd; p.guard = 6; floater(p.x, p.y - 26, 'GUARD', '#63b3ff'); burst(p.x, p.y - 8, '#63b3ff', 12); beep(400, .15, 'triangle'); return true; }
-  const t = p.target && !p.target.dead ? p.target : nearest(j.range + 30);
-  if (!t) return false; if (dist(p, t) > j.range + t.d.r) { if (!auto) p.target = t; return false; }
-  p.mp -= sk.mp; p.cd[i] = sk.cd; p.swing = .3; p.face = t.x >= p.x ? 1 : -1; p.atkCd = Math.max(p.atkCd, .4); p.target = t;
-  if (sk.type === 'single') { for (let h = 0; h < (sk.hits || 1); h++) { if (j.range > 30) setTimeout(() => shoot(t, sk.mult, '#ffd24a'), h * 120); else dealDmg(t, sk.mult); } }
-  else { const c = sk.self ? p : t; for (const m of M.mons.slice()) if (!m.dead && dist(m, c) <= sk.r + m.d.r) { dealDmg(m, sk.mult); if (sk.slow) m.slow = sk.slow; }
-    for (let a = 0; a < 6.28; a += .35) parts.push({ x: c.x + Math.cos(a) * sk.r * .8, y: c.y + Math.sin(a) * sk.r * .8, vx: Math.cos(a) * 20, vy: Math.sin(a) * 20, t: 0, life: .5, col: sk.slow ? '#9fd8ff' : '#ffb347' }); }
+const nearest = (rg, from = p) => { let b = null, bd = rg; for (const m of M.mons) { if (m.dead) continue; const d = dist(m, from); if (d < bd) { bd = d; b = m; } } return b; };
+const ELC = { fire: '#ff7043', water: '#63b3ff', wind: '#9ae6b4', holy: '#fff3a0', earth: '#c9a66b' };
+function shoot(t, sk, sl, basic, col, delay = 0) { projs.push({ x: p.x, y: p.y - 8, t, sk, sl, basic, delay, col: sk && sk.el && ELC[sk.el] || col, a: 0 }); }
+function basicAttack(t) {
+  const j = JOBS[p.job]; p.atkCd = p.aspd; p.swing = .2; p.face = t.x >= p.x ? 1 : -1;
+  const n = (sLv('dblatk') && Math.random() < .05 * sLv('dblatk')) ? 2 : 1;
+  for (let i = 0; i < n; i++) { if (j.range > 30) shoot(t, null, 0, true, j.type === 'magic' ? '#f687b3' : '#e8d9a8', i * .11); else dealDmg(t, null, 0, true); }
+}
+function useSkill(id, auto) {
+  const sk = SK[id]; if (!sk) return false; const sl = sLv(id); if (!sl || sk.type === 'passive') return false;
+  if ((p.cd[id] || 0) > 0) return false; const mp = skMp(id, sl); if (p.mp < mp) return false; const j = JOBS[p.job], fin = () => { p.mp -= mp; p.cd[id] = sk.cd; };
+  if (sk.type === 'heal') { if (auto && p.hp >= p.maxHp) return false; fin(); const amt = Math.floor((p.lv + p.S.int) / 8 * (sk.mult[0] + sk.mult[1] * sl)); p.hp = Math.min(p.maxHp, p.hp + amt); floater(p.x, p.y - 22, '+' + amt, '#68d391', true); burst(p.x, p.y - 8, '#68d391', 14); beep(700, .15, 'triangle'); return true; }
+  if (sk.type === 'buff') { fin(); const dur = sk.dur[0] + sk.dur[1] * sl; if (sk.kind === 'bless') { p.bless = dur; p.blessLv = sl; recalc(); } else if (sk.kind === 'haste') { p.haste = dur; recalc(); } else { p.guard = dur; p.guardPct = Math.min(80, 30 + 8 * sl); }
+    floater(p.x, p.y - 26, sk.n.toUpperCase(), '#63b3ff'); burst(p.x, p.y - 8, '#63b3ff', 12); beep(400, .15, 'triangle'); return true; }
+  const rg = sk.magic ? Math.max(j.range, 90) : j.range, t = p.target && !p.target.dead ? p.target : nearest(rg + 30);
+  if (!t) return false; if (dist(p, t) > rg + t.d.r) { if (!auto) p.target = t; return false; }
+  fin(); p.swing = .3; p.face = t.x >= p.x ? 1 : -1; p.atkCd = Math.max(p.atkCd, .4); p.target = t; const proj = j.range > 30 || sk.magic;
+  if (sk.type === 'single') { for (let h = 0; h < (sk.hits || 1); h++) { if (proj) shoot(t, sk, sl, false, undefined, h * .12); else dealDmg(t, sk, sl, false); } }
+  else { const c = sk.self ? p : t; for (const m of M.mons.slice()) if (!m.dead && dist(m, c) <= sk.r + m.d.r) { dealDmg(m, sk, sl, false); if (sk.slow) m.slow = sk.slow; }
+    for (let a = 0; a < 6.28; a += .35) parts.push({ x: c.x + Math.cos(a) * sk.r * .8, y: c.y + Math.sin(a) * sk.r * .8, vx: Math.cos(a) * 20, vy: Math.sin(a) * 20, t: 0, life: .5, col: ELC[sk.el] || '#ffb347' }); }
   beep(600, .12, 'sawtooth', .05); return true;
 }
+function autoCast(t) {
+  for (const id of barSkills().slice().reverse()) { const sk = SK[id], sl = sLv(id); if ((p.cd[id] || 0) > 0 || p.mp < skMp(id, sl) || sk.type === 'heal') continue;
+    if (sk.type === 'aoe') { const c = M.mons.filter(m => !m.dead && dist(m, sk.self ? p : t) < sk.r).length; if (c < 2 && !t.d.boss) continue; }
+    if (sk.type === 'buff') { if (sk.kind === 'bless' && p.bless > 0) continue; if (sk.kind === 'haste' && p.haste > 0) continue; if (!sk.kind && !(p.guard <= 0 && M.mons.some(m => !m.dead && m.agg > 0 && dist(m, p) < 40))) continue; }
+    if (useSkill(id, true)) return; }
+}
+function autoHeal() { if (p.hp < p.maxHp * .55) for (const id of barSkills()) if (SK[id].type === 'heal' && useSkill(id, true)) return; }
 function usePotion() { if (p.potions < 1 || p.hp >= p.maxHp || p.potCd > 0) return; p.potions--; p.potCd = 2; const h = Math.round(p.maxHp * .4); p.hp = Math.min(p.maxHp, p.hp + h); floater(p.x, p.y - 22, '+' + h, '#68d391'); burst(p.x, p.y - 8, '#68d391', 8); beep(700, .1, 'triangle'); }
 
 /* ================= UPDATE ================= */
@@ -276,8 +382,9 @@ function update(dt) {
   T += dt; const j = JOBS[p.job];
   p.atkCd = Math.max(0, p.atkCd - dt); p.swing = Math.max(0, (p.swing || 0) - dt); p.guard = Math.max(0, (p.guard || 0) - dt); p.potCd = Math.max(0, (p.potCd || 0) - dt);
   p.autoPause = Math.max(0, (p.autoPause || 0) - dt); p.hurtT = Math.max(0, (p.hurtT || 0) - dt);
-  for (let i = 0; i < 3; i++) p.cd[i] = Math.max(0, p.cd[i] - dt);
-  p.mp = Math.min(p.maxMp, p.mp + p.maxMp * .015 * dt); if (!p.hurtT) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * .012 * dt);
+  for (const k in p.cd) p.cd[k] = Math.max(0, p.cd[k] - dt);
+  if (p.bless > 0) { p.bless -= dt; if (p.bless <= 0) { p.bless = 0; recalc(); } } if (p.haste > 0) { p.haste -= dt; if (p.haste <= 0) { p.haste = 0; recalc(); } }
+  p.mp = Math.min(p.maxMp, p.mp + p.maxMp * p.mpReg * dt); if (!p.hurtT) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.hpReg * dt);
   // keyboard move
   let kx = (keys.d || keys.ArrowRight ? 1 : 0) - (keys.a || keys.ArrowLeft ? 1 : 0), ky = (keys.s || keys.ArrowDown ? 1 : 0) - (keys.w || keys.ArrowUp ? 1 : 0);
   p.moving = false;
@@ -285,30 +392,28 @@ function update(dt) {
   else if (p.target && !p.target.dead) {
     const t = p.target, d = dist(p, t), rg = j.range + t.d.r;
     if (d > rg) { stepTo(p, t.x, t.y, 58, dt); p.moving = true; } else { p.face = t.x >= p.x ? 1 : -1; if (p.atkCd <= 0) { basicAttack(t); } }
-    if (p.auto && d <= rg + 2) { const s = skills(); for (let i = s.length - 1; i >= 0; i--) { const sk = s[i]; if (p.lv < sk.minLv || p.cd[i] > 0 || p.mp < sk.mp) continue;
-      if (sk.type === 'aoe') { const c = M.mons.filter(m => !m.dead && dist(m, sk.self ? p : t) < sk.r).length; if (c < 2 && !t.d.boss) continue; }
-      if (sk.type === 'buff' && !(M.mons.some(m => !m.dead && m.agg > 0 && dist(m, p) < 40))) continue; if (useSkill(i, true)) break; } }
+    if (p.auto && d <= rg + 2) autoCast(t);
   } else {
     p.target = null;
     if (p.moveTo) { p.moving = true; if (stepTo(p, p.moveTo.x, p.moveTo.y, 58, dt)) p.moveTo = null; }
     else if (p.auto && !p.autoPause && M.d.mons.length) { const t = nearest(260); if (t) p.target = t; }
   }
-  if (p.autoPot && p.hp < p.maxHp * .4) usePotion();
+  if (p.autoPot && p.hp < p.maxHp * .4) usePotion(); if (p.auto) autoHeal();
   p.x = clamp(p.x, 8, MW - 8); p.y = clamp(p.y, 14, MH - 4);
   // npc / portal
   if (M.id === 'town') for (const n of NPCS) if (p.goNpc === n.id && dist(p, { x: n.x, y: n.y + 12 }) < 26) { p.goNpc = null; p.moveTo = null; openNpc(n.id); }
   for (const pt of M.d.portals) if (dist(p, pt) < 14 && !p.portalCd) { p.portalCd = 1.5; enterMap(pt.to, pt.tx, pt.ty); return; }
   p.portalCd = Math.max(0, (p.portalCd || 0) - dt);
   // projectiles
-  for (const q of projs.slice()) { const t = q.t; if (t.dead) { projs.splice(projs.indexOf(q), 1); continue; } const dx = t.x - q.x, dy = t.y - 6 - q.y, d = Math.hypot(dx, dy); q.a = Math.atan2(dy, dx);
-    if (d < 6) { dealDmg(t, q.mult); projs.splice(projs.indexOf(q), 1); } else { q.x += dx / d * 220 * dt; q.y += dy / d * 220 * dt; } }
+  for (const q of projs.slice()) { const t = q.t; if (t.dead) { projs.splice(projs.indexOf(q), 1); continue; } if (q.delay > 0) { q.delay -= dt; continue; } const dx = t.x - q.x, dy = t.y - 6 - q.y, d = Math.hypot(dx, dy); q.a = Math.atan2(dy, dx);
+    if (d < 6) { dealDmg(t, q.sk, q.sl, q.basic); projs.splice(projs.indexOf(q), 1); } else { q.x += dx / d * 220 * dt; q.y += dy / d * 220 * dt; } }
   // monsters
   for (const m of M.mons.slice()) {
     if (m.dead) { if (!m.temp) { m.rt -= dt; if (m.rt <= 0) { m.dead = false; m.hp = m.max; m.x = m.hx; m.y = m.hy; m.agg = 0; m.phase2 = false; } } continue; }
     m.slow = Math.max(0, m.slow - dt); m.cd -= dt; m.flash = Math.max(0, m.flash - dt); m.agg = Math.max(0, m.agg - dt); m.w += dt;
     const sp = m.d.spd * (m.slow > 0 ? .4 : 1), d = dist(m, p); if (d < m.d.aggro && !m.d.boss) m.agg = Math.max(m.agg, 3); if (m.d.boss && d < m.d.aggro) m.agg = Math.max(m.agg, 3);
     if (m.d.boss) bossAI(m, dt, sp, d);
-    else if (m.agg > 0) { if (d > m.d.r + 9) { stepTo(m, p.x, p.y, sp, dt); } else if (m.cd <= 0) { m.cd = 1.3; hurt(m.d.atk * rnd(.9, 1.1) - p.def * .6); } if (dist(m, { x: m.hx, y: m.hy }) > 260) m.agg = 0; }
+    else if (m.agg > 0) { if (d > m.d.r + 9) { stepTo(m, p.x, p.y, sp, dt); } else if (m.cd <= 0) { m.cd = 1.3; monHit(m); } if (dist(m, { x: m.hx, y: m.hy }) > 260) m.agg = 0; }
     else { if (!m.wt || m.wt < T) { m.wt = T + rnd(1.5, 4); m.wx = clamp(m.hx + rnd(-28, 28), 8, MW - 8); m.wy = clamp(m.hy + rnd(-20, 20), 10, MH - 4); } if (Math.random() < .5) stepTo(m, m.wx, m.wy, sp * .4, dt); }
   }
   // telegraphs
@@ -325,7 +430,7 @@ function update(dt) {
 function bossAI(b, dt, sp, d) {
   if (!b.phase2 && b.hp < b.max * .5) { b.phase2 = true; log('Crypt Lord: "ลุกขึ้นมา ทหารของข้า!"', 'bad'); for (let i = 0; i < 3; i++) { const s = spawn('skeleton'); s.temp = true; s.x = b.x + rnd(-30, 30); s.y = b.y + rnd(-20, 20); s.agg = 10; } }
   if (b.st === 'chase') { b.ct -= dt;
-    if (b.agg > 0) { if (d > b.d.r + 10) stepTo(b, p.x, p.y, sp, dt); else if (b.cd <= 0) { b.cd = 1.8; hurt(b.d.atk * rnd(.9, 1.1) - p.def * .6); } }
+    if (b.agg > 0) { if (d > b.d.r + 10) stepTo(b, p.x, p.y, sp, dt); else if (b.cd <= 0) { b.cd = 1.8; monHit(b); } }
     if (b.ct <= 0 && b.agg > 0) { b.ct = rnd(3, 5); b.st = 'cast'; b.cast = 1.2;
       if (Math.random() < .5) { const n = b.phase2 ? 3 : 1; for (let i = 0; i < n; i++) M.tele.push({ k: 'c', x: clamp(p.x + (i ? rnd(-50, 50) : 0), 10, MW - 10), y: clamp(p.y + (i ? rnd(-40, 40) : 0), 10, MH - 10), r: 36, t: 0, dur: 1.2, dmg: 260 }); }
       else { const a = Math.atan2(p.y - b.y, p.x - b.x); M.tele.push({ k: 'l', x: b.x, y: b.y, x2: b.x + Math.cos(a) * 140, y2: b.y + Math.sin(a) * 140, w: 12, t: 0, dur: 1.2, dmg: 220, boss: b }); } } }
@@ -380,26 +485,25 @@ function render() {
   txt(p.name, ...S(p.x, p.y + 9), '#fff', 11); for (const b of M.bots) txt(b.name, ...S(b.x, b.y + 9), '#90cdf4', 10);
   for (const n of NPCS) if (M.id === 'town') txt(n.label, ...S(n.x, n.y + 21), '#ffe066', 11, true);
   for (const pt of M.d.portals) txt('➤ ' + pt.label, ...S(pt.x, pt.y - 16), '#d6bcfa', 11, true);
-  for (const m of M.mons) if (!m.dead && (p.target === m || m.d.boss)) txt(`${m.d.n} Lv${m.d.lv}`, ...S(m.x, m.y - (m.d.boss ? 50 : 24)), m.d.boss ? '#ff8a80' : '#fff', m.d.boss ? 13 : 10, true);
+  for (const m of M.mons) if (!m.dead && (p.target === m || m.d.boss)) txt(`${m.d.n} Lv${m.d.lv} ${EL[m.d.el]}/${SIZEN[m.d.size]}`, ...S(m.x, m.y - (m.d.boss ? 50 : 24)), m.d.boss ? '#ff8a80' : '#fff', m.d.boss ? 13 : 10, true);
   for (const f of floaters) txt(f.txt, ...S(f.x, f.y - f.t * 18), f.col, f.big ? 16 : 12, true);
 }
 
 /* ================= HUD ================= */
 function hud() {
-  const j = JOBS[p.job]; $('#who').textContent = `${p.name} · ${j.n} Lv${p.lv}`;
+  const j = JOBS[p.job]; $('#who').textContent = `${p.name} · ${j.n} Lv${p.lv} / Job ${p.jlv}`;
   $('#b-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#t-hp').textContent = `HP ${Math.ceil(p.hp)}/${p.maxHp}`;
-  $('#b-mp').style.width = p.mp / p.maxMp * 100 + '%'; $('#t-mp').textContent = `MP ${Math.floor(p.mp)}/${p.maxMp}`;
+  $('#b-mp').style.width = p.mp / p.maxMp * 100 + '%'; $('#t-mp').textContent = `SP ${Math.floor(p.mp)}/${p.maxMp}`;
   const n = p.lv >= MAXLV ? 1 : need(p.lv); $('#b-xp').style.width = (p.lv >= MAXLV ? 100 : p.exp / n * 100) + '%'; $('#t-xp').textContent = p.lv >= MAXLV ? 'MAX' : `EXP ${p.exp}/${n}`;
   $('#money').innerHTML = `🪙 ${p.zeny.toLocaleString()} · 🧪 ${p.potions}`;
   $('#autobtn').classList.toggle('on', p.auto); $('#autobtn').textContent = p.auto ? '⚔ AUTO: เปิด' : '⚔ AUTO: ปิด';
-  document.querySelectorAll('.sk').forEach(e => { const i = +e.dataset.i; if (i === 3) { e.querySelector('.cd').style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('.n').textContent = '🧪 ' + p.potions; return; }
-    const sk = skills()[i]; if (!sk) return; e.classList.toggle('lock', p.lv < sk.minLv || p.mp < sk.mp); e.querySelector('.cd').style.height = (p.cd[i] > 0 ? p.cd[i] / sk.cd * 100 : 0) + '%'; });
+  $('[data-a=stats]').textContent = '📊' + (p.pts ? ' ❗' : ''); $('[data-a=skills]').textContent = '✨' + (p.skp && jobSk().some(skReady) ? ' ❗' : '');
+  document.querySelectorAll('.sk').forEach(e => { const id = e.dataset.id; if (id === 'pot') { e.querySelector('.cd').style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('.n').textContent = '🧪 ' + p.potions; return; }
+    const sk = SK[id]; e.classList.toggle('lock', p.mp < skMp(id, sLv(id))); e.querySelector('.cd').style.height = ((p.cd[id] || 0) > 0 ? p.cd[id] / sk.cd * 100 : 0) + '%'; });
 }
 function buildSkillBar() {
-  const s = skills(); let h = '';
-  for (let i = 0; i < 3; i++) { const sk = s[i]; h += sk ? `<div class="sk" data-i="${i}" data-a="skill"><span class="k">${i + 1}</span>${sk.n}<br><small>${sk.minLv > p.lv ? 'Lv' + sk.minLv : sk.mp + 'mp'}</small><div class="cd"></div></div>` : ''; }
-  h += `<div class="sk" data-i="3" data-a="pot"><span class="k">4</span><span class="n"></span><small>ยา</small><div class="cd"></div></div>`;
-  $('#skills').innerHTML = h;
+  let h = ''; barSkills().forEach((id, i) => { h += `<div class="sk" data-id="${id}" data-a="skill"><span class="k">${i + 1}</span>${SK[id].n}<br><small>Lv${sLv(id)}</small><div class="cd"></div></div>`; });
+  h += `<div class="sk" data-id="pot" data-a="pot"><span class="k">6</span><span class="n"></span><small>ยา</small><div class="cd"></div></div>`; $('#skills').innerHTML = h;
 }
 
 /* ================= PANELS ================= */
@@ -409,13 +513,24 @@ function closePanel() { cur = null; $('#panel').classList.add('hidden'); }
 function openNpc(id) { ({ shop: () => openPanel('shop', 'weapon'), smith: () => openPanel('smith'), job: () => openPanel('job'), quest: () => openPanel('quests'),
   heal: () => { p.hp = p.maxHp; p.mp = p.maxMp; log('หมอรักษาคุณจนเต็ม ❤', 'sys'); floater(p.x, p.y - 20, 'HEAL', '#68d391'); beep(660, .2, 'triangle'); } })[id](); }
 const itName = i => `${ITEMS[i.id].n}${i.enh ? ' +' + i.enh : ''}`;
-const itStat = i => { const d = ITEMS[i.id]; return d.slot === 'weapon' ? `ATK ${(d.atk * (1 + .12 * i.enh) + i.enh * 1.5).toFixed(0)}` : `DEF ${(d.def * (1 + .1 * i.enh) + i.enh).toFixed(0)} · HP +${(d.hp * (1 + .1 * i.enh)).toFixed(0)}`; };
+const itStat = i => { const d = ITEMS[i.id]; return d.slot === 'weapon' ? `WLv${d.wlv} · ATK ${d.atk + i.enh * WREF[d.wlv - 1]} · safe +${safeLim(i)}` : `DEF ${(d.def * (1 + .1 * i.enh) + i.enh).toFixed(0)} · HP +${(d.hp * (1 + .1 * i.enh)).toFixed(0)} · safe +4`; };
 const smithCost = i => Math.round(Math.max(100, ITEMS[i.id].price * .1) * Math.pow(i.enh + 1, 1.5));
+const skDesc = (id, l) => { const s = SK[id]; if (s.type === 'passive') return s.d; const L = Math.max(l, 1), mp = skMp(id, L);
+  if (s.type === 'heal') return `ฟื้น HP ตามสูตร (Lv+INT)/8 · SP ${mp} · CD ${s.cd}s`; if (s.type === 'buff') return `${s.d} · ${Math.round(s.dur[0] + s.dur[1] * L)} วิ · SP ${mp}`;
+  return `${Math.round((s.mult[0] + s.mult[1] * L) * 100)}%${s.hits ? ' ×' + s.hits : ''}${s.type === 'aoe' ? ' วงกว้าง' : ''}${s.magic ? ' เวท' : ''}${s.el ? ' [' + EL[s.el] + ']' : ''} · SP ${mp} · CD ${s.cd}s`; };
 function renderPanel() {
   const T_ = $('#panel-t'), B = $('#panel-b'); let h = '';
-  const tabs = (arr) => `<div class="tabs">${arr.map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  if (cur === 'bag') { T_.textContent = '🎒 ตัวละคร & กระเป๋า'; const wa = itemOf(p.eq.weapon), ar = itemOf(p.eq.armor);
-    h += `<div class="row"><div><b>${p.name}</b> · ${JOBS[p.job].n} Lv${p.lv}<small>ATK ${p.atk.toFixed(0)} · DEF ${p.def.toFixed(0)} · CRIT ${p.crit.toFixed(0)}% · EXP +${(p.expB * 100).toFixed(0)}% · DROP +${(p.dropB * 100).toFixed(0)}%</small></div></div>
+  const tabs = arr => `<div class="tabs">${arr.map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  if (cur === 'stats') { T_.textContent = '📊 สเตตัส'; const S = p.S;
+    h += `<div class="row"><div>Stat Point คงเหลือ: <b class="gold">${p.pts}</b><small>ต้นทุน/แต้ม = floor((ค่า−1)/10)+2 · แจกอัตโนมัติเปิดอยู่ถ้าตั้งค่าไว้</small></div><button data-a="autostat">แจกอัตโนมัติ</button></div>`;
+    STN.forEach(s => { const v = p.st[s], c = statCost(v), bonus = S[s] - v; h += `<div class="row"><div><b>${s.toUpperCase()}</b> ${v}${bonus ? `<span class="good"> +${bonus}</span>` : ''}<small>${STD[s]}</small></div><button data-a="stat" data-v="${s}" ${p.pts < c || v >= 99 ? 'disabled' : ''}>+1 (${c})</button></div>`; });
+    h += `<h4>ค่าที่คำนวณได้</h4><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div>ATK ${p.atk.toFixed(0)} (stat ${p.statAtk} + อาวุธ ${p.wAtk.toFixed(0)})</div><div>MATK ${p.matkMin.toFixed(0)}–${p.matkMax.toFixed(0)}</div><div>HIT ${p.hit}</div><div>FLEE ${p.flee}</div><div>CRIT ${p.crit.toFixed(1)}%</div><div>ความเร็ว ${(1 / p.aspd).toFixed(2)}/วิ</div><div>DEF ${p.hard.toFixed(0)}% + ${p.soft.toFixed(0)}</div><div>MDEF ${p.mdefv}</div></div>
+    <p class="note">โอกาสโดน = 80 + HIT − FLEE ศัตรู (5–95%) · คริติคอลไม่สนใจ FLEE/DEF และแรง ×1.4 (ฐานสูตรจากข้อมูล RO ที่ตรวจสอบได้ บางค่าปรับสมดุลเอง)</p>`; }
+  else if (cur === 'skills') { T_.textContent = '✨ สกิล'; h += `<div class="row"><div>Skill Point: <b class="gold">${p.skp}</b> · Job Lv ${p.jlv}/${CAPS[JOBS[p.job].tier]}<small>สกิลที่ไม่ใช่ passive จะขึ้นแถบสกิล (ปุ่ม 1-5)</small></div><button data-a="autolearn">แจกอัตโนมัติ</button></div>`;
+    jobSk().forEach(id => { const s = SK[id], l = p.skl[id] || 0, req = s.need ? Object.entries(s.need).map(([k, v]) => `${SK[k].n} Lv${v}`).join(', ') : '', ok = skReady(id);
+      h += `<div class="row"><div><b>${s.n}</b> <span class="gold">${l}/${s.max}</span>${s.type === 'passive' ? ' <span class="dim">(passive)</span>' : ''}<small>${skDesc(id, l)}${req ? ' · ต้องมี ' + req : ''}</small></div><button data-a="skup" data-v="${id}" ${p.skp > 0 && ok ? '' : 'disabled'}>+1</button></div>`; }); }
+  else if (cur === 'bag') { T_.textContent = '🎒 ตัวละคร & กระเป๋า'; const wa = itemOf(p.eq.weapon), ar = itemOf(p.eq.armor);
+    h += `<div class="row"><div><b>${p.name}</b> · ${JOBS[p.job].n} Base Lv${p.lv} / Job Lv${p.jlv}<small>ATK ${p.atk.toFixed(0)} · DEF ${p.hard.toFixed(0)}%+${p.soft.toFixed(0)} · CRIT ${p.crit.toFixed(0)}% · EXP +${(p.expB * 100).toFixed(0)}% · DROP +${(p.dropB * 100).toFixed(0)}%</small></div></div>
     <div class="row"><div>⚔ ${wa ? itName(wa) : '-'}<small>${wa ? itStat(wa) : ''}</small></div><div>🛡 ${ar ? itName(ar) : '-'}<small>${ar ? itStat(ar) : ''}</small></div></div><h4>ไอเทมที่มี</h4>`;
     p.items.forEach(i => { const eq = p.eq.weapon === i.uid || p.eq.armor === i.uid; h += `<div class="row"><div>${ITEMS[i.id].slot === 'weapon' ? '⚔' : '🛡'} ${itName(i)}<small>${itStat(i)}</small></div><div>${eq ? '<span class="good">สวมอยู่</span>' : `<button data-a="equip" data-v="${i.uid}">สวม</button>`}</div></div>`; }); }
   else if (cur === 'cards') { T_.textContent = '🃏 สมุดการ์ด'; const sc = slotCount();
@@ -427,20 +542,24 @@ function renderPanel() {
     h += '<div class="row"><div>ภารกิจรีเซ็ตทุกวัน · ล็อกอินติดต่อกันได้รางวัลเพิ่ม<small>streak ปัจจุบัน: ' + p.streak.n + ' วัน</small></div></div>';
     QUESTS.forEach(q => { const pr = p.q.prog[q.id] || 0, done = pr >= q.need, cl = p.q.claimed[q.id]; h += `<div class="row"><div>${q.t}<small>${pr}/${q.need} · รางวัล 🪙${q.rew.zeny}${q.rew.potions ? ' 🧪' + q.rew.potions : ''}</small></div><div>${cl ? '<span class="good">รับแล้ว</span>' : `<button data-a="claim" data-v="${q.id}" ${done ? '' : 'disabled'}>รับ</button>`}</div></div>`; }); }
   else if (cur === 'settings') { T_.textContent = '⚙ ตั้งค่า';
-    h += `<div class="row"><div>ใช้ยาอัตโนมัติ (HP&lt;40%)</div><button data-a="tpot">${p.autoPot ? 'เปิด' : 'ปิด'}</button></div><div class="row"><div>เสียง</div><button data-a="tmute">${muted ? 'ปิด' : 'เปิด'}</button></div>
+    h += `<div class="row"><div>ใช้ยาอัตโนมัติ (HP&lt;40%)</div><button data-a="tpot">${p.autoPot ? 'เปิด' : 'ปิด'}</button></div>
+    <div class="row"><div>แจก Stat Point อัตโนมัติเมื่อเลเวลอัพ</div><button data-a="tstat">${p.autoStat ? 'เปิด' : 'ปิด'}</button></div>
+    <div class="row"><div>แจก Skill Point อัตโนมัติ</div><button data-a="tskill">${p.autoSkill ? 'เปิด' : 'ปิด'}</button></div>
+    <div class="row"><div>เสียง</div><button data-a="tmute">${muted ? 'ปิด' : 'เปิด'}</button></div>
     <div class="row"><div>ลบเซฟและเริ่มใหม่<small>ลบข้อมูลทั้งหมดถาวร</small></div><button data-a="reset">ลบเซฟ</button></div>
     <p class="note">ผู้เล่นอื่นที่เห็นเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง</p>`; }
   else if (cur === 'shop') { T_.textContent = '🏪 ร้านค้า'; h += tabs([['weapon', 'อาวุธ'], ['armor', 'เกราะ'], ['potion', 'ยา'], ['sell', 'ขาย']]);
     if (tab === 'potion') h += `<div class="row"><div>🧪 ยาฟื้นฟู (40% HP)<small>50z/ขวด · มี ${p.potions}</small></div><div><button data-a="buyp" data-v="1" ${p.zeny < 50 ? 'disabled' : ''}>x1</button> <button data-a="buyp" data-v="10" ${p.zeny < 500 ? 'disabled' : ''}>x10</button></div></div>`;
     else if (tab === 'sell') { const l = p.items.filter(i => p.eq.weapon !== i.uid && p.eq.armor !== i.uid); h += l.length ? '' : '<p class="dim">ไม่มีของที่ขายได้</p>'; l.forEach(i => { const v = Math.round((ITEMS[i.id].price || 400) * .4 * (1 + i.enh * .5)); h += `<div class="row"><div>${itName(i)}<small>${itStat(i)}</small></div><button data-a="sell" data-v="${i.uid}">ขาย 🪙${v}</button></div>`; }); }
-    else Object.entries(ITEMS).filter(([k, v]) => v.slot === tab && v.price > 0).forEach(([k, v]) => { h += `<div class="row"><div>${v.n}<small>${v.slot === 'weapon' ? 'ATK ' + v.atk : 'DEF ' + v.def + ' · HP +' + v.hp}</small></div><button data-a="buy" data-v="${k}" ${p.zeny < v.price ? 'disabled' : ''}>🪙 ${v.price}</button></div>`; }); }
+    else Object.entries(ITEMS).filter(([k, v]) => v.slot === tab && v.price > 0).forEach(([k, v]) => { h += `<div class="row"><div>${v.n}<small>${v.slot === 'weapon' ? 'WLv' + v.wlv + ' · ATK ' + v.atk : 'DEF ' + v.def + ' · HP +' + v.hp}</small></div><button data-a="buy" data-v="${k}" ${p.zeny < v.price ? 'disabled' : ''}>🪙 ${v.price}</button></div>`; }); }
   else if (cur === 'smith') { T_.textContent = '🔨 ช่างตีเหล็ก';
-    h += '<p class="dim">+1~+3 สำเร็จ 100% · ตั้งแต่ +5 ถ้าพลาดจะลดเลเวล −1 · ยิ่งพลาดยิ่งมีโบนัสโอกาส (pity +6%/ครั้ง) · สูงสุด +10</p>';
-    p.items.forEach(i => { const rate = i.enh >= 10 ? 0 : Math.min(100, RATE[i.enh] + i.pity * 6), c = smithCost(i); h += `<div class="row"><div>${itName(i)} <small>${itStat(i)} · ${i.enh >= 10 ? 'MAX' : `โอกาส ${rate}%${i.pity ? ' (pity +' + i.pity * 6 + '%)' : ''} · ค่าตี 🪙${c}`}</small></div><button data-a="enh" data-v="${i.uid}" ${i.enh >= 10 || p.zeny < c ? 'disabled' : ''}>ตีบวก</button></div>`; }); }
-  else if (cur === 'job') { T_.textContent = '🎓 ครูฝึก';
-    if (p.job !== 'novice') h += `<p>คุณเป็น <b>${JOBS[p.job].n}</b> แล้ว สกิลที่ 3 ปลดล็อกที่ Lv20</p>`;
-    else if (p.lv < 10) h += `<p>กลับมาเมื่อถึง <b>Lv10</b> เพื่อเปลี่ยนอาชีพ (ตอนนี้ Lv${p.lv})</p>`;
-    else { h += '<p>เลือกเส้นทางของคุณ (เปลี่ยนฟรีครั้งเดียวในเดโมนี้)</p>'; [['swordsman', '⚔ นักดาบ — ถึกอึด ตีใกล้ สกิลถล่มวงกว้าง'], ['mage', '🔮 จอมเวท — ดาเมจเวทสูง ระยะไกล แต่เปราะ'], ['archer', '🏹 นักธนู — ยิงไกลเร็ว คริสูง']].forEach(([k, d]) => h += `<div class="row"><div>${d}</div><button data-a="job" data-v="${k}">เลือก</button></div>`); } }
+    h += '<p class="dim">ตีถึง safe limit สำเร็จ 100% (อาวุธ WLv1/2/3/4 = +7/+6/+5/+4 · เกราะ +4) เกินนั้นเสี่ยง ถ้าพลาดลด −1 (ไม่พังแบบ RO ต้นฉบับ) · pity +6%/ครั้งที่พลาด · สูงสุด +10 · ATK ต่อ +1: WLv1/2/3/4 = 2/3/5/7</p>';
+    p.items.forEach(i => { const rate = refRate(i), c = smithCost(i); h += `<div class="row"><div>${itName(i)} <small>${itStat(i)} · ${i.enh >= 10 ? 'MAX' : `โอกาส ${rate}%${i.pity ? ' (pity +' + i.pity * 6 + '%)' : ''} · ค่าตี 🪙${c}`}</small></div><button data-a="enh" data-v="${i.uid}" ${i.enh >= 10 || p.zeny < c ? 'disabled' : ''}>ตีบวก</button></div>`; }); }
+  else if (cur === 'job') { T_.textContent = '🎓 ครูฝึก'; const j = JOBS[p.job];
+    if (j.tier === 0) { if (p.jlv < 10) h += `<p>กลับมาเมื่อ <b>Job Lv10</b> เพื่อเปลี่ยนอาชีพ (ตอนนี้ Job Lv${p.jlv})</p>`; else { h += '<p>เลือกอาชีพแรก</p>'; Object.entries(JOBS).filter(([k, v]) => v.tier === 1).forEach(([k, v]) => h += `<div class="row"><div><b>${v.n}</b><small>${v.d}</small></div><button data-a="job" data-v="${k}">เลือก</button></div>`); } }
+    else if (j.tier === 1) { const nx = Object.entries(JOBS).filter(([k, v]) => v.from === p.job); if (p.jlv < 25 || p.lv < 25) h += `<p>อาชีพขั้นสูงต้อง <b>Job Lv25 และ Base Lv25</b> (ตอนนี้ Base ${p.lv} / Job ${p.jlv})</p>`; else nx.forEach(([k, v]) => h += `<div class="row"><div><b>${v.n}</b><small>${v.d}</small></div><button data-a="job" data-v="${k}">เปลี่ยน</button></div>`); }
+    else h += `<p>คุณเป็น <b>${j.n}</b> อาชีพขั้นสูงสุดในเดโมนี้</p>`;
+    h += `<div class="row"><div>รีเซ็ตสเตตัส & สกิล<small>คืนแต้มทั้งหมด · ค่าบริการ 🪙${p.lv * 300}</small></div><button data-a="resetall" ${p.zeny < p.lv * 300 ? 'disabled' : ''}>รีเซ็ต</button></div>`; }
   else if (cur === 'login') { T_.textContent = '🎁 ล็อกอินรายวัน'; h += `<p>ล็อกอินติดต่อกัน <b>${p.streak.n}</b> วัน!</p><p>รางวัล: 🪙${Math.min(7, p.streak.n) * 300}${p.streak.n % 7 === 0 ? ' + 🧪15 (โบนัสวันที่ 7)' : ''}</p><button data-a="loginok">รับรางวัล</button>`; }
   else if (cur === 'offline') { T_.textContent = '🌙 รางวัลตอนออฟไลน์'; h += off; h += '<p><button data-a="close">ตกลง</button></p>'; }
   B.innerHTML = h;
@@ -449,18 +568,23 @@ let off = '';
 function act(a, v) {
   if (a === 'close') return closePanel();
   if (a === 'tab') tab = v;
+  else if (a === 'stat') { const c = statCost(p.st[v]); if (p.pts >= c && p.st[v] < 99) { p.pts -= c; p.st[v]++; recalc(); } }
+  else if (a === 'autostat') autoStats();
+  else if (a === 'skup') { if (p.skp > 0 && skReady(v)) { learn(v); recalc(); buildSkillBar(); } }
+  else if (a === 'autolearn') autoLearn();
   else if (a === 'equip') { const i = itemOf(+v); p.eq[ITEMS[i.id].slot] = i.uid; recalc(); }
   else if (a === 'card') { if (p.slots.length < slotCount() && !p.slots.includes(v)) p.slots.push(v); recalc(); }
   else if (a === 'uncard') { p.slots = p.slots.filter(x => x !== v); recalc(); }
   else if (a === 'claim') { const q = QUESTS.find(x => x.id === v); if ((p.q.prog[v] || 0) >= q.need && !p.q.claimed[v]) { p.q.claimed[v] = 1; p.zeny += q.rew.zeny; p.potions += q.rew.potions || 0; log(`รับรางวัลภารกิจ: ${q.t}`, 'sys'); beep(800, .2, 'triangle'); } }
-  else if (a === 'tpot') p.autoPot = !p.autoPot; else if (a === 'tmute') muted = !muted;
+  else if (a === 'tpot') p.autoPot = !p.autoPot; else if (a === 'tmute') muted = !muted; else if (a === 'tstat') p.autoStat = !p.autoStat; else if (a === 'tskill') p.autoSkill = !p.autoSkill;
   else if (a === 'reset') { if (confirm('ลบเซฟทั้งหมด?')) { localStorage.removeItem(KEY); p = null; location.reload(); } return; }
   else if (a === 'buyp') { const n = +v; if (p.zeny >= 50 * n) { p.zeny -= 50 * n; p.potions += n; } }
   else if (a === 'buy') { const d = ITEMS[v]; if (p.zeny >= d.price) { p.zeny -= d.price; const it = { uid: p.uid++, id: v, enh: 0, pity: 0 }; p.items.push(it); p.eq[d.slot] = it.uid; recalc(); log(`ซื้อและสวม ${d.n}`, 'loot'); } }
   else if (a === 'sell') { const i = itemOf(+v); p.zeny += Math.round((ITEMS[i.id].price || 400) * .4 * (1 + i.enh * .5)); p.items = p.items.filter(x => x !== i); }
-  else if (a === 'enh') { const i = itemOf(+v), c = smithCost(i); if (i.enh < 10 && p.zeny >= c) { p.zeny -= c; const rate = Math.min(100, RATE[i.enh] + i.pity * 6); questEv('enh');
-    if (Math.random() * 100 < rate) { i.enh++; i.pity = 0; log(`✨ ตีบวกสำเร็จ! ${itName(i)}`, 'sys'); beep(900, .3, 'triangle', .08); } else { i.pity++; if (i.enh >= 5) i.enh--; log(`💥 ตีบวกล้มเหลว... ${itName(i)}`, 'bad'); beep(120, .3, 'sawtooth', .08); } recalc(); } }
-  else if (a === 'job') { if (p.job === 'novice' && p.lv >= 10) { p.job = v; recalc(); p.hp = p.maxHp; p.mp = p.maxMp; buildSkillBar(); log(`เปลี่ยนอาชีพเป็น <b>${JOBS[v].n}</b>!`, 'sys'); burst(p.x, p.y - 8, '#ffe066', 30, 80); closePanel(); return; } }
+  else if (a === 'enh') { const i = itemOf(+v), c = smithCost(i); if (i.enh < 10 && p.zeny >= c) { p.zeny -= c; const rate = refRate(i); questEv('enh');
+    if (Math.random() * 100 < rate) { i.enh++; i.pity = 0; log(`✨ ตีบวกสำเร็จ! ${itName(i)}`, 'sys'); beep(900, .3, 'triangle', .08); } else { i.pity++; if (i.enh > safeLim(i) - 1 && i.enh > 0) i.enh--; log(`💥 ตีบวกล้มเหลว... ${itName(i)}`, 'bad'); beep(120, .3, 'sawtooth', .08); } recalc(); } }
+  else if (a === 'job') { const nj = JOBS[v], j = JOBS[p.job]; if (nj && nj.from === p.job && ((j.tier === 0 && p.jlv >= 10) || (j.tier === 1 && p.jlv >= 25 && p.lv >= 25))) { p.job = v; p.jlv = 1; p.jexp = 0; p.skp++; p.skpAll++; if (p.autoStat) autoStats(); if (p.autoSkill) autoLearn(); recalc(); p.hp = p.maxHp; p.mp = p.maxMp; buildSkillBar(); log(`เปลี่ยนอาชีพเป็น <b>${nj.n}</b>! (Job Lv รีเซ็ตเป็น 1)`, 'sys'); burst(p.x, p.y - 8, '#ffe066', 30, 80); closePanel(); return; } }
+  else if (a === 'resetall') { const c = p.lv * 300; if (p.zeny >= c) { p.zeny -= c; p.st = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; p.pts = p.ptsAll; p.skl = {}; p.skp = p.skpAll; if (p.autoStat) autoStats(); if (p.autoSkill) autoLearn(); recalc(); buildSkillBar(); log('รีเซ็ตสเตตัสและสกิลแล้ว', 'sys'); } }
   else if (a === 'loginok') { const n = p.streak.n; p.zeny += Math.min(7, n) * 300; if (n % 7 === 0) p.potions += 15; closePanel(); }
   renderPanel();
 }
@@ -476,13 +600,13 @@ cv.addEventListener('pointerdown', e => {
 });
 addEventListener('keydown', e => {
   if (!p || e.target.tagName === 'INPUT') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true;
-  if (k === '1' || k === '2' || k === '3') useSkill(+k - 1); else if (k === '4') usePotion(); else if (k === ' ') { p.auto = !p.auto; e.preventDefault(); }
-  else if (k === 'b') openPanel('bag'); else if (k === 'c') openPanel('cards'); else if (k === 'q') openPanel('quests'); else if (k === 'Escape') closePanel();
+  if (k.length === 1 && k >= '1' && k <= '5') useSkill(barSkills()[+k - 1]); else if (k === '6') usePotion(); else if (k === ' ') { p.auto = !p.auto; e.preventDefault(); }
+  else if (k === 'v') openPanel('stats'); else if (k === 'k') openPanel('skills'); else if (k === 'b') openPanel('bag'); else if (k === 'c') openPanel('cards'); else if (k === 'q') openPanel('quests'); else if (k === 'Escape') closePanel();
   if (k.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; });
 $('#hud').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !p) return; const a = b.dataset.a;
-  if (a === 'bag' || a === 'cards' || a === 'quests' || a === 'settings') openPanel(a); else if (a === 'auto') p.auto = !p.auto; else if (a === 'skill') useSkill(+b.dataset.i); else if (a === 'pot') usePotion(); });
+  if (['bag', 'cards', 'quests', 'settings', 'stats', 'skills'].includes(a)) openPanel(a); else if (a === 'auto') p.auto = !p.auto; else if (a === 'skill') useSkill(b.dataset.id); else if (a === 'pot') usePotion(); });
 $('#panel-b').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.v); });
 $('#panel-x').onclick = closePanel;
 $('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) return; $('#chatin').value = ''; $('#chatin').blur(); log(`<b>${p.name}</b>: ${v.replace(/</g, '&lt;')}`, 'me');
@@ -502,7 +626,7 @@ function daily() {
   return login;
 }
 function startGame(pl) {
-  p = pl; p.cd = [0, 0, 0]; p.atkCd = 0; p.face = 1; p.potCd = 0; recalc(); p.hp = Math.max(1, Math.min(p.hp, p.maxHp));
+  p = pl; p.cd = {}; p.guard = 0; p.guardPct = 0; p.bless = 0; p.haste = 0; if (pl.pts === undefined) { Object.assign(pl, newPlayer(pl.name)); } if (p.autoStat && p.pts > 0 && p.lv === 1 && !p.kills) autoStats(); if (p.autoSkill) autoLearn(); p.atkCd = 0; p.face = 1; p.potCd = 0; recalc(); p.hp = Math.max(1, Math.min(p.hp, p.maxHp));
   $('#start').classList.add('hidden'); resize();
   const login = daily(); let hasOff = false; if (pl.last && Date.now() - pl.last > 120000) { offlineReward(); hasOff = !!off; }
   buildSkillBar(); enterMap(p.map && MAPS[p.map] ? p.map : 'town', p.x || 512, p.y || 330); p.portalCd = 1.5;
@@ -511,7 +635,7 @@ function startGame(pl) {
   let last = performance.now(), acc = 0, hudT = 0;
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); render(); hudT -= dt; if (hudT <= 0) { hud(); hudT = .08; if (cur && !['smith', 'shop', 'job'].includes(cur)) {} } requestAnimationFrame(loop); };
   requestAnimationFrame(loop); setInterval(save, 5000); addEventListener('beforeunload', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-  window.__G = { get p() { return p; }, get M() { return M; }, update, render, enterMap, giveExp, recalc };
+  window.__G = { get p() { return p; }, get M() { return M; }, update, render, enterMap, giveExp, recalc, act, openPanel, useSkill, barSkills, calcPlayerDmg };
 }
 addEventListener('resize', () => p && resize());
 const saved = load();
