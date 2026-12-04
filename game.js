@@ -144,7 +144,7 @@ let floaters = [], parts = [], projs = [], muted = false, timers = []; const lat
 
 function newPlayer(name, job = 'warrior') {
   job = JOBS[job] ? job : 'warrior'; const wt = ITM.ORDER.find(i => DB[i].slot === 'weapon' && DB[i].cls[0] === job && DB[i].tier === 0), wg = job === 'warrior' || job === 'cleric' ? 'heavy' : job === 'mage' ? 'light' : 'medium', body = ITM.ORDER.find(i => DB[i].slot === 'body' && DB[i].wgt === wg && DB[i].tier === 0);
-  const pl = { name, job, build: 0, buffs: {}, cb: {}, shieldHp: 0, lv: 1, exp: 0, jlv: 1, jexp: 0, pts: 24, ptsAll: 24, skp: 1, skpAll: 1, st: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, skl: {}, autoStat: true, autoSkill: true,
+  const pl = { name, job, build: 0, buffs: {}, cb: {}, shieldHp: 0, lv: 1, exp: 0, jlv: 1, jexp: 0, pts: 24, ptsAll: 24, skp: 1, skpAll: 1, st: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, skl: {}, autoStat: false, autoSkill: false,
     hp: 60, mp: 20, zeny: 300, map: 'town', x: 768, y: 540, items: [], uid: 1, eq: {}, bagMax: 100, prot: false,
     cards: {}, slots: [], q: { day: '', prog: {}, claimed: {} }, streak: { last: '', n: 0 }, last: Date.now(), auto: true, autoPot: true, kills: 0 };
   const w = ITM.mk(wt), b = ITM.mk(body); w.uid = pl.uid++; b.uid = pl.uid++; w.aff = []; b.aff = []; pl.items.push(w, b); pl.eq.weapon = w.uid; pl.eq.body = b.uid;
@@ -644,7 +644,7 @@ function renderPanel() {
   const T_ = $('#panel-t'), B = $('#panel-b'); let h = '';
   const tabs = arr => `<div class="tabs">${arr.map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   if (cur === 'stats') { T_.innerHTML = '{{stats}} สเตตัส'; const S = p.S;
-    h += `<div class="row"><div>Stat Point คงเหลือ: <b class="gold">${p.pts}</b><small>ต้นทุน/แต้ม = floor((ค่า−1)/10)+2 · แจกอัตโนมัติเปิดอยู่ถ้าตั้งค่าไว้</small></div><button data-a="autostat">แจกอัตโนมัติ</button></div>`;
+    h += `<div class="row"><div>Stat Point คงเหลือ: <b class="gold">${p.pts}</b><small>ต้นทุน/แต้ม = floor((ค่า−1)/10)+2</small></div><button data-a="autostat">แจกอัตโนมัติ</button></div>`;
     STN.forEach(s => { const v = p.st[s], c = statCost(v), bonus = S[s] - v; h += `<div class="row"><div><b>${s.toUpperCase()}</b> ${v}${bonus ? `<span class="good"> +${bonus}</span>` : ''}<small>${STD[s]}</small></div><button data-a="stat" data-v="${s}" ${p.pts < c || v >= 99 ? 'disabled' : ''}>+1 (${c})</button></div>`; });
     h += `<h4>ค่าที่คำนวณได้</h4><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div>ATK ${p.atk.toFixed(0)} (stat ${p.statAtk} + อาวุธ ${p.wAtk.toFixed(0)})</div><div>MATK ${p.matkMin.toFixed(0)}–${p.matkMax.toFixed(0)}</div><div>HIT ${p.hit}</div><div>FLEE ${p.flee}</div><div>CRIT ${p.crit.toFixed(1)}%</div><div>ความเร็ว ${(1 / p.aspd).toFixed(2)}/วิ</div><div>DEF ${p.hard.toFixed(0)}% + ${p.soft.toFixed(0)}</div><div>MDEF ${p.mdefv}</div></div>
     <p class="note">โอกาสโดน = 80 + HIT − FLEE ศัตรู (5–95%) · คริติคอลไม่สนใจ FLEE/DEF และแรง ×1.4 (ฐานสูตรจากข้อมูล RO ที่ตรวจสอบได้ บางค่าปรับสมดุลเอง)</p>`; }
@@ -686,8 +686,7 @@ function renderPanel() {
     h += tabs([['gen', '{{speaker}} ทั่วไป'], ['auto', '{{robot}} ออโต้'], ['data', '{{floppy}} ข้อมูล']]);
     if (st === 'gen') h += `<h4>เสียง</h4>${sw('tmute', !muted, 'เสียงเอฟเฟกต์')}<h4>หน้าจอ</h4><div class="row"><div>ซูมกล้อง<small>ล้อเมาส์ / จีบนิ้ว / ปุ่ม + − ที่มุมขวาบน</small></div><div><button data-a="zout">−</button> <button data-a="zin">+</button></div></div>`;
     else if (st === 'auto') { const pp = p.potPct || 40; h += `<h4>ต่อสู้อัตโนมัติ</h4>${sw('tauto', p.auto, 'ออโต้ต่อสู้', 'ตีมอนสเตอร์ ร่ายสกิล และฮีลเอง (ปุ่ม AUTO / Space)')}${sw('troam', p.roam !== false, 'เดินหามอนสเตอร์อัตโนมัติ', 'แมพกว้างมาก: ออโต้จะเดินไปหามอนสเตอร์ที่ใกล้ที่สุดเอง')}
-    <h4>ยา</h4>${sw('tpot', p.autoPot, 'ใช้ยาอัตโนมัติ')}<div class="row"><div>ใช้ยาเมื่อ HP ต่ำกว่า</div><div>${[20, 40, 60, 80].map(v => `<button data-a="potpct" data-v="${v}" class="${pp === v ? 'on' : 'off'}">${v}%</button>`).join(' ')}</div></div>
-    <h4>เลเวลอัพ</h4>${sw('tstat', p.autoStat, 'แจก Stat Point อัตโนมัติ', 'ตามแนวทางของอาชีพ')}${sw('tskill', p.autoSkill, 'แจก Skill Point อัตโนมัติ', 'เรียนสกิลตามลำดับของอาชีพ')}`; }
+    <h4>ยา</h4>${sw('tpot', p.autoPot, 'ใช้ยาอัตโนมัติ')}<div class="row"><div>ใช้ยาเมื่อ HP ต่ำกว่า</div><div>${[20, 40, 60, 80].map(v => `<button data-a="potpct" data-v="${v}" class="${pp === v ? 'on' : 'off'}">${v}%</button>`).join(' ')}</div></div>`; }
     else h += `<h4>เซฟ</h4><div class="row"><div>ลบเซฟและเริ่มใหม่<small>ลบข้อมูลทั้งหมดถาวร</small></div><button data-a="reset">ลบเซฟ</button></div><p class="note">ผู้เล่นอื่นที่เห็นเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง</p>`; }
   else if (cur === 'shop') { T_.innerHTML = 'SHOP'; const ST = [['potion', 'ยา', 'potion'], ['food', 'อาหาร', 'meat'], ['scroll', 'สกรอลล์', 'scroll'], ['weapon', 'อาวุธ', 'sword'], ['off', 'มือรอง', 'shield'], ['head', 'หมวก', 'hat'], ['body', 'เกราะ', 'armor'], ['gloves', 'มือ', 'glove'], ['boots', 'เท้า', 'boot'], ['sell', 'ขาย', 'coin']]; if (!ST.some(x => x[0] === tab)) tab = 'potion';
     h += `<div class="shwin"><div class="shtabs">${ST.map(([k, n, ic_]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}"><i class="pi" data-ic="${ic_}">{{${ic_}}}</i><span>${n}</span></button>`).join('')}</div><div class="shmain"><div class="shtop"><span>{{coin}} ${p.zeny.toLocaleString()}</span><span>กระเป๋า ${p.items.length}/${p.bagMax}</span></div>`;
@@ -875,7 +874,7 @@ function daily() {
   return login;
 }
 function startGame(pl) {
-  p = pl; p.cd = {}; p.god = false; p.gmExp = 1; p.buffs = {}; p.shieldHp = 0; p.auras = {}; p.build = p.build || 0; if (!JOBS[p.job]) p.job = 'warrior'; p.cb = p.cb || {}; p.bagMax = p.bagMax || 100; if (pl.pts === undefined) { Object.assign(pl, newPlayer(pl.name)); } if (p.autoStat && p.pts > 0 && p.lv === 1 && !p.kills) autoStats(); if (p.autoSkill) autoLearn(); p.atkCd = 0; p.face = 1; p.potCd = 0; recalc(); p.hp = Math.max(1, Math.min(p.hp, p.maxHp));
+  p = pl; p.autoStat = false; p.autoSkill = false; p.cd = {}; p.god = false; p.gmExp = 1; p.buffs = {}; p.shieldHp = 0; p.auras = {}; p.build = p.build || 0; if (!JOBS[p.job]) p.job = 'warrior'; p.cb = p.cb || {}; p.bagMax = p.bagMax || 100; if (pl.pts === undefined) { Object.assign(pl, newPlayer(pl.name)); } if (p.autoStat && p.pts > 0 && p.lv === 1 && !p.kills) autoStats(); if (p.autoSkill) autoLearn(); p.atkCd = 0; p.face = 1; p.potCd = 0; recalc(); p.hp = Math.max(1, Math.min(p.hp, p.maxHp));
   $('#start').classList.add('hidden'); resize();
   const login = daily(); let hasOff = false; if (pl.last && Date.now() - pl.last > 120000) { offlineReward(); hasOff = !!off; }
   buildSkillBar(); enterMap(p.map && MAPS[p.map] ? p.map : 'town', p.x || 512, p.y || 330); p.portalCd = 1.5;
