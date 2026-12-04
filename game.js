@@ -447,10 +447,10 @@ function applyZoom() { Z = ZS[zi]; K = kFor(zi); LW = Math.ceil(cv.width / K); L
 function zoomStep(d) { let n = zi; do { n += d; } while (n >= 0 && n < ZS.length && kFor(n) === K); if (n < 0 || n >= ZS.length) return; zi = n; applyZoom(); try { localStorage.setItem('ef_zoom', zi); } catch (e) {} }
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2); const w = innerWidth, h = innerHeight;
-  DW = (w >= 1100 && h >= 620) ? 1280 : 960; DH = DW * 9 / 16; STG = Math.min(w / DW, h / DH);
-  ST.style.width = DW + 'px'; ST.style.height = DH + 'px'; ST.style.transform = `translate(-50%,-50%) scale(${STG})`; ST.classList.toggle('sm', DW === 960);
+  const bw = (w >= 1100 && h >= 620) ? 1280 : 960, bh = bw * 9 / 16; STG = Math.min(w / bw, h / bh); DW = Math.round(w / STG); DH = Math.round(h / STG);
+  ST.style.width = DW + 'px'; ST.style.height = DH + 'px'; ST.style.transform = `translate(-50%,-50%) scale(${STG})`; ST.classList.toggle('sm', bw === 960);
   cv.width = Math.round(DW * STG * DPR); cv.height = Math.round(DH * STG * DPR);
-  if (zoomSaved !== null && ZS[+zoomSaved] !== undefined) { zi = +zoomSaved; zoomSaved = null; } else if (zoomSaved === null && !resize.done) zi = DW === 1280 ? 2 : 1; resize.done = true;
+  if (zoomSaved !== null && ZS[+zoomSaved] !== undefined) { zi = +zoomSaved; zoomSaved = null; } else if (zoomSaved === null && !resize.done) zi = bw === 1280 ? 2 : 1; resize.done = true;
   applyZoom(); $('#rot').classList.toggle('hidden', !(h > w * 1.05));
 }
 const TINT = {}; const tinted = k => TINT[k] || (TINT[k] = tint(SPR[k]));
@@ -625,7 +625,7 @@ function renderPanel() {
     h += `<div class="row"><div>รีเซ็ตสเตตัส & สกิล<small>คืนแต้มทั้งหมด · ค่าบริการ 🪙${p.lv * 300}</small></div><button data-a="resetall" ${p.zeny < p.lv * 300 ? 'disabled' : ''}>รีเซ็ต</button></div>`; }
   else if (cur === 'gm') { T_.textContent = '🛡 เมนูแอดมิน (GM)'; const b = (v, n, d) => `<button data-a="gm" data-v="${v}">${n}</button>`;
     h += '<p class="note">เมนูทดสอบฝั่งไคลเอนต์ — ใครเปิดซอร์สก็เห็นคำสั่ง ไม่ปลอดภัยสำหรับเกมออนไลน์จริง</p>';
-    h += `<h4>ตัวละคร</h4><div class="tabs">${b('lvup', 'Base Lv +1')}${b('lv10', 'Lv 10')}${b('lv25', 'Lv 25')}${b('lvmax', 'Lv MAX')}${b('jlvup', 'Job Lv +1')}${b('pts', 'Stat +20')}${b('skp', 'Skill +10')}${b('heal', 'ฟื้นเต็ม')}${b('god', p.god ? 'อมตะ: เปิด' : 'อมตะ: ปิด')}${b('expx', 'EXP ×10: ' + (p.gmExp > 1 ? 'เปิด' : 'ปิด'))}</div>`;
+    h += `<div class="gmbar"><span>🛡 โหมดแอดมิน (ทดสอบ)</span><button data-a="gmoff">ปิดโหมดแอดมิน</button></div><h4>ตัวละคร</h4><div class="tabs">${b('lvup', 'Base Lv +1')}${b('lv10', 'Lv 10')}${b('lv25', 'Lv 25')}${b('lvmax', 'Lv MAX')}${b('jlvup', 'Job Lv +1')}${b('pts', 'Stat +20')}${b('skp', 'Skill +10')}${b('heal', 'ฟื้นเต็ม')}${b('god', p.god ? 'อมตะ: เปิด' : 'อมตะ: ปิด')}${b('expx', 'EXP ×10: ' + (p.gmExp > 1 ? 'เปิด' : 'ปิด'))}</div>`;
     h += `<h4>เงินและไอเทม</h4><div class="tabs">${b('zeny', '🪙 +100,000')}${b('potions', '🧪 +50')}${b('cards', 'การ์ดทุกใบ ×3')}${b('items', 'ไอเทมทุกชิ้น')}${b('enh', 'ตีบวกทุกชิ้น +1')}</div>`;
     h += `<h4>อาชีพ (บังคับเปลี่ยน)</h4><div class="tabs">${Object.entries(JOBS).map(([k, v]) => b('job:' + k, v.n)).join('')}</div>`;
     h += `<h4>วาร์ป</h4><div class="tabs">${Object.entries(MAPS).map(([k, v]) => b('map:' + k, v.n)).join('')}</div>`;
@@ -677,6 +677,8 @@ function act(a, v) {
   else if (a === 'job') { const nj = JOBS[v], j = JOBS[p.job]; if (nj && nj.from === p.job && ((j.tier === 0 && p.jlv >= 10) || (j.tier === 1 && p.jlv >= 25 && p.lv >= 25))) { p.job = v; p.jlv = 1; p.jexp = 0; p.skp++; p.skpAll++; if (p.autoStat) autoStats(); if (p.autoSkill) autoLearn(); recalc(); p.hp = p.maxHp; p.mp = p.maxMp; buildSkillBar(); log(`เปลี่ยนอาชีพเป็น <b>${nj.n}</b>! (Job Lv รีเซ็ตเป็น 1)`, 'sys'); burst(p.x, p.y - 8, '#ffe066', 30, 80); closePanel(); return; } }
   else if (a === 'resetall') { const c = p.lv * 300; if (p.zeny >= c) { p.zeny -= c; p.st = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; p.pts = p.ptsAll; p.skl = {}; p.skp = p.skpAll; if (p.autoStat) autoStats(); if (p.autoSkill) autoLearn(); recalc(); buildSkillBar(); log('รีเซ็ตสเตตัสและสกิลแล้ว', 'sys'); } }
   else if (a === 'gm') gmDo(v);
+  else if (a === 'gmopen') { openPanel('gm'); return; }
+  else if (a === 'gmoff') { $('#gmbtn').classList.add('hidden'); closePanel(); log('[GM] ปิดโหมดแอดมิน', 'sys'); return; }
   else if (a === 'loginok') { const n = p.streak.n; p.zeny += Math.min(7, n) * 300; if (n % 7 === 0) p.potions += 15; closePanel(); }
   renderPanel();
 }
@@ -699,7 +701,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; });
 $('#hud').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !p) return; const a = b.dataset.a;
-  if (['bag', 'cards', 'quests', 'settings', 'stats', 'skills', 'elem', 'help', 'boss'].includes(a)) openPanel(a); else if (a === 'menu') { const g = $('#menugrid'); g.classList.toggle('hidden'); $('#menubtn').textContent = g.classList.contains('hidden') ? '▲ เมนู' : '▼ เมนู'; } else if (a === 'untarget') p.target = null; else if (a === 'soon') log(`${b.dataset.n} — เร็วๆ นี้ (ต้องมีเซิร์ฟเวอร์ออนไลน์)`, 'sys'); else if (a === 'auto') p.auto = !p.auto; else if (a === 'slot') { if (lpFired) { lpFired = false; return; } const r = +b.dataset.r, i = +b.dataset.i; if (p.hb[r][i]) hbUse(r, i); else openPicker(r, i, b); } });
+  if (['bag', 'cards', 'quests', 'settings', 'stats', 'skills', 'elem', 'help', 'boss'].includes(a)) openPanel(a); else if (a === 'gmopen') openPanel('gm'); else if (a === 'menu') { const g = $('#menugrid'); g.classList.toggle('hidden'); $('#menubtn').textContent = g.classList.contains('hidden') ? '▲ เมนู' : '▼ เมนู'; } else if (a === 'untarget') p.target = null; else if (a === 'soon') log(`${b.dataset.n} — เร็วๆ นี้ (ต้องมีเซิร์ฟเวอร์ออนไลน์)`, 'sys'); else if (a === 'auto') p.auto = !p.auto; else if (a === 'slot') { if (lpFired) { lpFired = false; return; } const r = +b.dataset.r, i = +b.dataset.i; if (p.hb[r][i]) hbUse(r, i); else openPicker(r, i, b); } });
 $('#panel-b').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.v); });
 $('#panel-x').onclick = closePanel;
 cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (!pinchD) pinchD = d; else if (d / pinchD > 1.3) { zoomStep(1); pinchD = d; } else if (d / pinchD < .77) { zoomStep(-1); pinchD = d; } } });
@@ -731,7 +733,7 @@ let drag = null; const PN = $('#panel'), PH = $('#panel-h');
 PH.addEventListener('pointerdown', e => { if (e.target.id === 'panel-x') return; const r = PN.getBoundingClientRect(), sr = ST.getBoundingClientRect(); drag = { dx: (e.clientX - r.left) / STG, dy: (e.clientY - r.top) / STG }; PH.setPointerCapture(e.pointerId); PN.style.transform = 'none'; PN.style.left = (r.left - sr.left) / STG + 'px'; PN.style.top = (r.top - sr.top) / STG + 'px'; });
 PH.addEventListener('pointermove', e => { if (drag) { const sr = ST.getBoundingClientRect(); PN.style.left = clamp((e.clientX - sr.left) / STG - drag.dx, 0, DW - 90) + 'px'; PN.style.top = clamp((e.clientY - sr.top) / STG - drag.dy, 0, DH - 40) + 'px'; } });
 PH.addEventListener('pointerup', () => { drag = null; });
-$('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) return; $('#chatin').value = ''; $('#chatin').blur(); if (v === ';gmstefan') { openPanel('gm'); log('[GM] เปิดเมนูแอดมิน', 'sys'); return; } const ch = $('#chsel').value; chat(p.name, v.replace(/</g, '&lt;'), ch, true);
+$('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) return; $('#chatin').value = ''; $('#chatin').blur(); if (v === ';gmstefan') { $('#gmbtn').classList.remove('hidden'); openPanel('gm'); log('[GM] เปิดโหมดแอดมินแล้ว — ปุ่ม 🛡 GM สีแดงอยู่มุมขวาบน (พิมพ์ซ้ำเพื่อปิดโหมด)', 'sys'); return; } const ch = $('#chsel').value; chat(p.name, v.replace(/</g, '&lt;'), ch, true);
   if (Math.random() < .6) setTimeout(() => { if (M && M.bots.length) chat(pick(M.bots).name, pick(['555', 'จริงดิ', 'เห็นด้วย', 'ไปล่าบอสกัน', 'ขอปาร์ตี้ด้วย', 'ได้เลย']), ch); }, rnd(1200, 3000)); });
 
 /* ================= BOOT ================= */

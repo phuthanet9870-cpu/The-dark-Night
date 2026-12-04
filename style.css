@@ -1,7 +1,7 @@
 :root{--navy:#111a33;--navy2:#1a2547;--gold:#c9a14a;--gold2:#f0d07a;--txt:#e9eefc;--dim:#93a0c4;--line:#2d3b66;--hp:#e8546a;--sp:#4a8fe8;--panel:linear-gradient(#141d3aee,#0b1124ee)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--txt);font-family:system-ui,"Noto Sans Thai",sans-serif;user-select:none;-webkit-user-select:none}
-#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;background:#07070d;box-shadow:0 0 40px #000}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;background:#07070d}
 #cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
 #rot{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:20;background:#0b1124ee;border:1px solid var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;color:var(--gold2)}
 #camz{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--dim)}
@@ -97,7 +97,7 @@ button{font:inherit;cursor:pointer}
 body.touch #joy{display:block}
 
 /* hotbar */
-#hotbar{position:absolute;left:430px;bottom:8px;display:flex;align-items:flex-end;gap:8px}
+#hotbar{position:absolute;left:50%;transform:translateX(-50%);margin-left:20px;bottom:8px;display:flex;align-items:flex-end;gap:8px}
 #skills{display:flex;flex-direction:column;gap:5px}
 .hrow{display:flex;gap:4px;padding:4px 5px;background:var(--panel);border:2px solid var(--gold);border-radius:8px;box-shadow:0 2px 8px #000a}
 .hrow.f{border-width:1px;padding:3px 5px}
@@ -169,3 +169,7 @@ button.big{font-size:18px;padding:12px 28px;background:linear-gradient(#f3d98a,#
 #stage.sm #menugrid{bottom:118px}
 body.touch #chat{left:auto;right:8px;bottom:170px;width:260px}body.touch #chatlog{height:70px}
 body.touch #stage.sm #chat{bottom:170px}
+
+#gmbtn{position:absolute;right:104px;bottom:8px;z-index:30;background:linear-gradient(#e0483a,#8d1d14);border:2px solid #ffd2c9;border-radius:8px;color:#fff;font-weight:800;font-size:13px;padding:6px 12px;box-shadow:0 0 10px #e0483a99}
+#gmbtn.hidden{display:none}
+.gmbar{display:flex;justify-content:space-between;align-items:center;background:#5a1812;border:1px solid #e0483a;border-radius:6px;padding:5px 8px;margin-bottom:6px;color:#ffd2c9;font-weight:700}
