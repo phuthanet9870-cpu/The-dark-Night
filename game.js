@@ -463,8 +463,9 @@ function applyZoom(snap) { Z = ZS[zi]; Kt = kFor(zi); if (snap) setScale(Kt); $(
 function zoomStep(d) { let n = zi; do { n += d; } while (n >= 0 && n < ZS.length && kFor(n) === Kt); if (n < 0 || n >= ZS.length) return; zi = n; applyZoom(); try { localStorage.setItem('ef_zoom2', ZS[zi]); } catch (e) {} }
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2); const w = innerWidth, h = innerHeight;
-  const bw = (w >= 1100 && h >= 620) ? 1280 : 960, bh = bw * 9 / 16; STG = Math.min(w / bw, h / bh); DW = Math.round(w / STG); DH = Math.round(h / STG);
-  ST.style.width = DW + 'px'; ST.style.height = DH + 'px'; ST.style.transform = `translate(-50%,-50%) scale(${STG})`; ST.classList.toggle('sm', bw === 960);
+  const big = w >= 1100 && h >= 620, touch = matchMedia('(pointer:coarse)').matches, bw = big ? 1280 : 960, bh = bw * 9 / 16;
+  STG = touch ? Math.min(w / bw, h / bh) : Math.max(.62, Math.min(1, w / 1500, h / 840)); DW = Math.round(w / STG); DH = Math.round(h / STG);
+  ST.style.width = DW + 'px'; ST.style.height = DH + 'px'; ST.style.transform = `translate(-50%,-50%) scale(${STG})`; ST.classList.toggle('sm', touch ? bw === 960 : DW < 1100);
   cv.width = Math.round(DW * STG * DPR); cv.height = Math.round(DH * STG * DPR);
   if (zoomSaved !== null && ZS.indexOf(+zoomSaved) >= 0) { zi = ZS.indexOf(+zoomSaved); zoomSaved = null; } else if (!resize.done) zi = bw === 1280 ? 5 : 3; resize.done = true;
   applyZoom(true); $('#rot').classList.toggle('hidden', !(h > w * 1.05));
@@ -630,6 +631,14 @@ function itDesc(i) { const d = DB[i.id], e = EQ.includes(d.slot) ? ITM.eff(i) : 
 const sellPrice = i => Math.max(1, Math.round((DB[i.id].price || 10) * .3 * (1 + (i.enh || 0) * .4))) * (i.qty || 1);
 const BAGT = [['eq', 'อุปกรณ์'], ['use', 'ยา/ไอเทมใช้'], ['mat', 'วัตถุดิบ'], ['rune', 'รูน/หิน'], ['all', 'ทั้งหมด']];
 const bagFilter = t => i => { const c = DB[i.id].cat; return t === 'all' || (t === 'eq' ? EQ.includes(DB[i.id].slot) : t === 'use' ? ['potion', 'food', 'scroll', 'box'].includes(c) : t === 'mat' ? c === 'mat' : c === 'rune' || c === 'stone'); };
+function loginRewards() {
+  const Z = v => ({ ic: ICO.h('coin', null, ''), n: v >= 1000 ? v / 1000 + 'k' : v, t: v + ' Zeny', r: 4, go: () => { p.zeny += v; } });
+  const I = (id, n, r) => id ? ({ ic: ICO.h2(ICO.item(DB[id])), n: n, t: DB[id].n + ' ×' + n, r: r || DB[id].r, go: () => giveId(id, n) }) : Z(500);
+  const G = r => ({ ic: ICO.h('gift', null, ''), n: '1', t: 'กล่องอุปกรณ์ ' + RAR[r].n, r, go: () => { const g_ = ITM.rollGear(Math.max(1, p.lv), p.job, r); if (g_) addItem(g_); } });
+  const P = (k, n) => I(POTS[Math.min(k, POTS.length - 1)], n);
+  return [P(0, 10), I(STONE[1], 3), Z(3000), P(1, 10), I(STONE[1], 5), Z(5000), P(1, 20), I(STONE[2], 3), Z(8000), P(2, 10), I(STONE[2], 5), G(2),
+    P(2, 20), I(STONE[3], 3), Z(12000), P(3, 10), I(STONE[3], 5), Z(20000), P(3, 20), I(STONE[4], 2), Z(30000), P(4, 10), I(STONE[4], 4), G(3)];
+}
 let invSel = 0, smSel = 0, invPage = 0, invSort = true, shPage = 0;
 function renderPanel() {
   const T_ = $('#panel-t'), B = $('#panel-b'); let h = '';
@@ -730,7 +739,9 @@ function renderPanel() {
     WORLD.ORDER.filter(k => MAPS[k].boss).forEach(k => { const mp = MAPS[k], m = MON[mp.boss]; h += `<div class="row"><div><b>${m.n}</b> Lv${m.lv}<small>${EL[m.el]} · HP ${m.hp.toLocaleString()} · ATK ${m.atk} · อยู่ที่ ${mp.n} (${REGIONS[mp.region].n})</small></div></div>`; }); }
   else if (cur === 'help') { T_.innerHTML = '{{book}} คู่มือ'; h += `<div class="row"><div>เดิน<small>คลิก/แตะพื้น · WASD/ลูกศร · จอยสติ๊ก (มือถือ)</small></div></div><div class="row"><div>ต่อสู้<small>คลิกมอนสเตอร์เพื่อล็อกเป้า · เปิด AUTO (Space) ให้ตีเอง</small></div></div>
     <div class="row"><div>Hotbar<small>แถวล่างปุ่ม 1-9 · แถวบนปุ่ม F1-F9 · ลากสกิลจากหน้าสกิลลงช่อง · คลิกขวา/กดค้างเพื่อล้างหรือเลือก</small></div></div><div class="row"><div>ปุ่มลัด<small>V สเตตัส · K สกิล · B กระเป๋า · C การ์ด · Q ภารกิจ</small></div></div>`; }
-  else if (cur === 'login') { T_.innerHTML = '{{gift}} ล็อกอินรายวัน'; h += `<p>ล็อกอินติดต่อกัน <b>${p.streak.n}</b> วัน!</p><p>รางวัล: {{coin}}${Math.min(7, p.streak.n) * 300}${p.streak.n % 7 === 0 ? ' + {{potion}}15 (โบนัสวันที่ 7)' : ''}</p><button data-a="loginok">รับรางวัล</button>`; }
+  else if (cur === 'login') { T_.innerHTML = 'LOGIN REWARDS'; const day = (p.streak.n - 1) % 24 + 1, got = p.streak.claim === new Date().toDateString(), R = loginRewards();
+    h += `<div class="lgwin"><div class="lgrib">Login Rewards</div><div class="lgnote">ล็อกอินติดต่อกัน <b>${p.streak.n}</b> วัน · รอบที่ ${Math.floor((p.streak.n - 1) / 24) + 1}</div><div class="lggrid">` + R.map((r, i) => { const d = i + 1, st = d < day || (d === day && got) ? 'done' : d === day ? 'now' : 'lock';
+      return `<div class="lgday ${st}"><div class="lgd">Day ${d}</div><div class="lgc r${r.r || 0}">${r.ic}${st === 'done' ? '<em class="ck">✔</em>' : ''}<b>${r.n}</b></div></div>`; }).join('') + `</div><div class="lgfoot"><button class="lgclaim" data-a="loginok" ${got ? 'disabled' : ''}>${got ? 'รับแล้ว' : 'Claim'}</button></div></div>`; }
   else if (cur === 'offline') { T_.innerHTML = '{{moon}} รางวัลตอนออฟไลน์'; h += off; h += '<p><button data-a="close">ตกลง</button></p>'; }
   B.innerHTML = IC(h); T_.innerHTML = IC(T_.innerHTML); $('#panel').classList.toggle('wide', cur === 'skills' || cur === 'bag' || cur === 'shop'); $('#panel').classList.toggle('skp', cur === 'skills');
   if (cur === 'skills') { buildSkillBar(); skArrows(); }
@@ -791,7 +802,7 @@ function act(a, v) {
   else if (a === 'gm') gmDo(v);
   else if (a === 'gmopen') { openPanel('gm'); return; }
   else if (a === 'gmoff') { $('#gmbtn').classList.add('hidden'); closePanel(); log('[GM] ปิดโหมดแอดมิน', 'sys'); return; }
-  else if (a === 'loginok') { const n = p.streak.n; p.zeny += Math.min(7, n) * 300; if (n % 7 === 0) giveId(POTS[1], 15); closePanel(); }
+  else if (a === 'loginok') { if (p.streak.claim === new Date().toDateString()) return; p.streak.claim = new Date().toDateString(); const r = loginRewards()[(p.streak.n - 1) % 24]; r.go(); log(`รางวัลล็อกอินวันที่ ${(p.streak.n - 1) % 24 + 1}: <b>${r.t}</b>`, 'sys'); beep(700, .1, 'triangle'); hud(); closePanel(); }
   renderPanel();
 }
 
