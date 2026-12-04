@@ -237,7 +237,11 @@ function learn(id) { p.skl[id] = (p.skl[id] || 0) + 1; p.skp--; }
 function autoLearn() { while (p.skp > 0) { const c = jobSk().filter(skReady); if (!c.length) break; c.sort((a, b) => (p.skl[a] || 0) / SK[a].max - (p.skl[b] || 0) / SK[b].max); learn(c[0]); } recalc(); buildSkillBar(); }
 
 /* ================= UI helpers ================= */
-function log(msg, cls = '') { const d = document.createElement('div'); d.className = cls + (cls === 'bot' || cls === 'me' ? ' ch-w' : ' ch-s'); d.innerHTML = msg; const l = $('#chatlog'); l.appendChild(d); while (l.children.length > 40) l.removeChild(l.firstChild); }
+let chTab = 'all'; const chBadge = { w: 0, n: 0 };
+function updBadges() { document.querySelectorAll('#chtabs [data-ch]').forEach(b => { const n = chBadge[b.dataset.ch]; const nb = b.querySelector('.nb'); if (nb) nb.textContent = n ? (n > 99 ? '99+' : n) : ''; }); }
+function pushLine(d) { const l = $('#chatlog'); l.appendChild(d); while (l.children.length > 60) l.removeChild(l.firstChild); }
+function log(msg, cls = '') { const d = document.createElement('div'); d.className = cls + ' ch-s'; d.innerHTML = `<span class="tag ts">[ระบบ]</span> ${msg}`; pushLine(d); }
+function chat(name, text, ch, me) { const d = document.createElement('div'); d.className = `ch-${ch}` + (me ? ' me' : ' bot'); d.innerHTML = `<span class="tag t${ch}">[${ch === 'w' ? 'โลก' : 'ใกล้'}]</span> <b>${name}</b>: ${text}`; pushLine(d); if (chTab !== ch && !me) { chBadge[ch]++; updBadges(); } }
 function beep(f, d = .06, type = 'square', v = .04) {
   if (muted) return; try {
     const A = beep.a || (beep.a = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), gn = A.createGain();
@@ -331,8 +335,8 @@ function kill(m) {
   giveExp(e, e); const z = Math.round(rnd(.7, 1.3) * m.d.zeny); p.zeny += z; burst(m.x, m.y - 6, m.t === 'jelly' ? '#6fdc6f' : '#ddd', 12, 55);
   floater(m.x, m.y - 20, `+${e}xp`, '#f6e05e'); log(`ปราบ ${m.d.n} +${e}exp +${z}z`, 'loot');
   if (Math.random() < .08) { const n = ri(1, 2); p.potions += n; log(`ได้ยา x${n}`, 'loot'); }
-  if (CARDS[m.t] && Math.random() < m.d.card * (1 + p.dropB)) { p.cards[m.t] = (p.cards[m.t] || 0) + 1; log(`🃏 ได้ <b>${CARDS[m.t].n}</b>!!`, 'sys'); beep(1000, .3, 'triangle', .08); floater(m.x, m.y - 30, '🃏 CARD!', '#ff9fff', true); recalc(); }
-  if (m.t === 'lord' && Math.random() < .25) { p.items.push({ uid: p.uid++, id: 'lordb', enh: 0, pity: 0 }); log('⚔ ได้ <b>ดาบราชา</b>!!!', 'sys'); }
+  if (CARDS[m.t] && Math.random() < m.d.card * (1 + p.dropB)) { p.cards[m.t] = (p.cards[m.t] || 0) + 1; log(`${p.name} ได้รับ <span class="item">[${CARDS[m.t].n}]</span> !!`, 'sys'); beep(1000, .3, 'triangle', .08); floater(m.x, m.y - 30, '🃏 CARD!', '#ff9fff', true); recalc(); }
+  if (m.t === 'lord' && Math.random() < .25) { p.items.push({ uid: p.uid++, id: 'lordb', enh: 0, pity: 0 }); log(`${p.name} ได้รับ <span class="item">[ดาบราชา]</span> !!!`, 'sys'); }
   questEv('kill'); questEv('kill:' + m.t); if (p.target === m) p.target = null;
   if (m.temp) M.mons.splice(M.mons.indexOf(m), 1);
 }
@@ -421,7 +425,7 @@ function update(dt) {
     else { const L = Math.hypot(tl.x2 - tl.x, tl.y2 - tl.y), t = clamp(((p.x - tl.x) * (tl.x2 - tl.x) + (p.y - tl.y) * (tl.y2 - tl.y)) / (L * L), 0, 1); if (Math.hypot(p.x - (tl.x + (tl.x2 - tl.x) * t), p.y - (tl.y + (tl.y2 - tl.y) * t)) < tl.w) hurt(tl.dmg); if (tl.boss && !tl.boss.dead) { tl.boss.x = clamp(tl.x2, 20, MW - 20); tl.boss.y = clamp(tl.y2, 20, MH - 10); burst(tl.boss.x, tl.boss.y, '#ff7043', 10, 50); } } } }
   // bots
   for (const b of M.bots) { b.w += dt; b.fr += dt; if (b.w > 0) { if (!b.mv) { b.tx = clamp(b.x + rnd(-80, 80), 120, 900); b.ty = clamp(b.y + rnd(-60, 60), 100, 540); b.mv = true; } if (stepTo(b, b.tx, b.ty, 22, dt)) { b.mv = false; b.w = -rnd(1, 4); } } }
-  M.botT -= dt; if (M.botT < 0) { M.botT = rnd(10, 22); const b = pick(M.bots); if (b) log(`<b>${b.name}</b>: ${pick(BOT_SAY)}`, 'bot'); }
+  M.botT -= dt; if (M.botT < 0) { M.botT = rnd(10, 22); const b = pick(M.bots); if (b) chat(b.name, pick(BOT_SAY), Math.random() < .7 ? 'w' : 'n'); }
   // floaters / parts
   for (const f of floaters) f.t += dt; floaters = floaters.filter(f => f.t < 1);
   for (const q of parts) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 60 * dt; } parts = parts.filter(q => q.t < q.life);
@@ -481,8 +485,10 @@ function render() {
   // hi-res text overlay
   const S = (x, y) => [(x - camX) * k, (y - camY) * k]; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
   const txt = (s, x, y, col, size, bold) => { ctx.font = `${bold ? 'bold ' : ''}${size * DPR}px system-ui,sans-serif`; ctx.lineWidth = 3 * DPR; ctx.strokeStyle = '#000'; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); };
-  txt(p.name, ...S(p.x, p.y + 9), '#fff', 11); for (const b of M.bots) txt(b.name, ...S(b.x, b.y + 9), '#90cdf4', 10);
-  for (const n of NPCS) if (M.id === 'town') txt(n.label, ...S(n.x, n.y + 21), '#ffe066', 11, true);
+  const lab = (s, x, y, bg, fg, size) => { ctx.font = `bold ${size * DPR}px system-ui,sans-serif`; const w = ctx.measureText(s).width + 10 * DPR, h = (size + 6) * DPR, r = 4 * DPR; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h * .76, w, h, r); else ctx.rect(x - w / 2, y - h * .76, w, h); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = DPR; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke(); ctx.fillStyle = fg; ctx.fillText(s, x, y); };
+  txt(`${p.name}  Lv.${p.lv}`, ...S(p.x, p.y + 10), '#fff', 11, true); { const [bx, by] = S(p.x, p.y + 13), w = 30 * k; ctx.fillStyle = '#000b'; ctx.fillRect(bx - w / 2 - 1, by - 1, w + 2, 5 * k + 1); ctx.fillStyle = '#e8546a'; ctx.fillRect(bx - w / 2, by, w * p.hp / p.maxHp, 2 * k); ctx.fillStyle = '#4a8fe8'; ctx.fillRect(bx - w / 2, by + 2.5 * k, w * p.mp / p.maxMp, 2 * k); }
+  for (const b of M.bots) lab(b.name, ...S(b.x, b.y + 10), '#22304ddd', '#cfe3ff', 10);
+  for (const n of NPCS) if (M.id === 'town') lab(n.label, ...S(n.x, n.y + 22), '#1f6b45ee', '#fff', 11);
   for (const pt of M.d.portals) txt('➤ ' + pt.label, ...S(pt.x, pt.y - 16), '#d6bcfa', 11, true);
   for (const m of M.mons) if (!m.dead && (p.target === m || m.d.boss)) txt(`${m.d.n} Lv${m.d.lv} ${EL[m.d.el]}/${SIZEN[m.d.size]}`, ...S(m.x, m.y - (m.d.boss ? 50 : 24)), m.d.boss ? '#ff8a80' : '#fff', m.d.boss ? 13 : 10, true);
   for (const f of floaters) txt(f.txt, ...S(f.x, f.y - f.t * 18), f.col, f.big ? 16 : 12, true);
@@ -491,44 +497,69 @@ function render() {
 /* ================= HUD ================= */
 const ELI = { neutral: '⚪', water: '💧', earth: '⛰', fire: '🔥', wind: '🌀', holy: '✨', undead: '💀' };
 const skIcon = id => { const k = SK[id]; if (k.type === 'heal') return '💚'; if (k.type === 'buff') return k.kind === 'haste' ? '⚡' : k.kind === 'bless' ? '✝' : '🛡'; if (k.el === 'fire') return '🔥'; if (k.el === 'water') return '❄'; if (k.el === 'wind') return '🌀'; if (k.el === 'holy') return '✨'; if (k.type === 'aoe') return '💥'; return JOBS[p.job].type === 'ranged' ? '🏹' : '🗡'; };
-const mg = $('#mmc').getContext('2d'), pgx = $('#portrait').getContext('2d'); let lastBuff = '', lastTr = '';
+const mg = $('#mmc').getContext('2d'), pgx = $('#portrait').getContext('2d'); let lastBuff = '', lastTr = '', mmZoom = 1;
 function drawMini() {
-  const W = 132, H = 86, sx = W / MW, sy = H / MH; mg.fillStyle = M.d.c[0]; mg.fillRect(0, 0, W, H); mg.fillStyle = 'rgba(0,0,0,.4)'; mg.fillRect(0, 0, W, H);
-  if (M.id !== 'crypt') { mg.fillStyle = 'rgba(210,180,120,.55)'; mg.fillRect(0, 304 * sy, W, 32 * sy); } if (M.id === 'town') { mg.fillStyle = 'rgba(190,190,210,.5)'; mg.fillRect(240 * sx, 120 * sy, 544 * sx, 420 * sy); }
-  mg.fillStyle = '#c79bff'; for (const pt of M.d.portals) mg.fillRect(pt.x * sx - 3, pt.y * sy - 3, 6, 6);
-  if (M.id === 'town') { mg.fillStyle = '#ffe066'; for (const n of NPCS) mg.fillRect(n.x * sx - 2, n.y * sy - 2, 4, 4); }
-  mg.fillStyle = '#6fb8ff'; for (const b of M.bots) mg.fillRect(b.x * sx - 1, b.y * sy - 1, 3, 3);
-  for (const m of M.mons) { if (m.dead) continue; mg.fillStyle = m.d.boss ? '#ff9f1c' : '#ff5a5a'; const z = m.d.boss ? 6 : 3; mg.fillRect(m.x * sx - z / 2, m.y * sy - z / 2, z, z); }
-  mg.strokeStyle = 'rgba(255,255,255,.5)'; mg.strokeRect(camX * sx, camY * sy, LW * sx, LH * sy);
-  if (Math.floor(T * 3) % 2) { mg.fillStyle = '#fff'; mg.fillRect(p.x * sx - 3, p.y * sy - 3, 6, 6); } mg.fillStyle = '#ff3b3b'; mg.fillRect(p.x * sx - 1, p.y * sy - 1, 3, 3);
+  const W = 184, H = 118; mg.imageSmoothingEnabled = false; mg.fillStyle = '#0a0f1c'; mg.fillRect(0, 0, W, H);
+  const sc = Math.min(W / MW, H / MH) * mmZoom, fw = MW * sc, fh = MH * sc;
+  const ox = fw <= W ? (W - fw) / 2 : clamp(W / 2 - p.x * sc, W - fw, 0), oy = fh <= H ? (H - fh) / 2 : clamp(H / 2 - p.y * sc, H - fh, 0), X = x => ox + x * sc, Y = y => oy + y * sc;
+  mg.drawImage(M.ground, ox, oy, fw, fh); mg.fillStyle = 'rgba(0,0,0,.25)'; mg.fillRect(0, 0, W, H);
+  mg.fillStyle = '#c79bff'; for (const pt of M.d.portals) { mg.fillRect(X(pt.x) - 3, Y(pt.y) - 3, 6, 6); }
+  if (M.id === 'town') { mg.fillStyle = '#ffe066'; for (const n of NPCS) mg.fillRect(X(n.x) - 2, Y(n.y) - 2, 4, 4); }
+  mg.fillStyle = '#6fb8ff'; for (const b of M.bots) mg.fillRect(X(b.x) - 1, Y(b.y) - 1, 3, 3);
+  for (const m of M.mons) { if (m.dead) continue; mg.fillStyle = m.d.boss ? '#ff9f1c' : '#ff5a5a'; const z = m.d.boss ? 6 : 3; mg.fillRect(X(m.x) - z / 2, Y(m.y) - z / 2, z, z); }
+  mg.strokeStyle = 'rgba(255,255,255,.45)'; mg.strokeRect(X(camX), Y(camY), LW * sc, LH * sc);
+  mg.fillStyle = Math.floor(T * 3) % 2 ? '#fff' : '#ff3b3b'; mg.fillRect(X(p.x) - 2, Y(p.y) - 2, 5, 5);
 }
 function hud() {
-  const j = JOBS[p.job]; $('#who').textContent = `${p.name} · ${j.n} Lv${p.lv}`;
-  $('#b-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#t-hp').textContent = `HP ${Math.ceil(p.hp)}/${p.maxHp}`;
-  $('#b-mp').style.width = p.mp / p.maxMp * 100 + '%'; $('#t-mp').textContent = `SP ${Math.floor(p.mp)}/${p.maxMp}`;
-  const bx = p.lv >= MAXLV ? 100 : p.exp / need(p.lv) * 100, cap = CAPS[j.tier], jx = p.jlv >= cap ? 100 : p.jexp / jneed(p.jlv) * 100;
-  $('#b-xp').style.width = bx + '%'; $('#t-xp').textContent = `Base Lv${p.lv} ${p.lv >= MAXLV ? 'MAX' : bx.toFixed(1) + '%'}`; $('#b-jx').style.width = jx + '%'; $('#t-jx').textContent = `Job Lv${p.jlv} ${p.jlv >= cap ? 'MAX' : jx.toFixed(1) + '%'}`;
-  $('#money').innerHTML = `🪙 ${p.zeny.toLocaleString()} &nbsp; 🧪 ${p.potions}`;
-  $('#autobtn').classList.toggle('on', p.auto);
-  $('[data-a=stats]').classList.toggle('badge', p.pts > 0); $('[data-a=skills]').classList.toggle('badge', p.skp > 0 && jobSk().some(skReady));
-  $('[data-a=quests]').classList.toggle('badge', QUESTS.some(q => (p.q.prog[q.id] || 0) >= q.need && !p.q.claimed[q.id]));
-  // portrait
+  const j = JOBS[p.job], cap = CAPS[j.tier];
+  $('#who').textContent = p.name; $('#job').textContent = j.n; $('#blv').textContent = `Base Lv. ${p.lv}`; $('#jlv').textContent = `Job Lv. ${p.jlv}`;
+  $('#b-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#t-hp').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+  $('#b-mp').style.width = p.mp / p.maxMp * 100 + '%'; $('#t-mp').textContent = `${Math.floor(p.mp)}/${p.maxMp}`;
+  const bx = p.lv >= MAXLV ? 100 : p.exp / need(p.lv) * 100, jx = p.jlv >= cap ? 100 : p.jexp / jneed(p.jlv) * 100;
+  $('#b-xp').style.width = bx + '%'; $('#t-xp').textContent = p.lv >= MAXLV ? 'MAX' : bx.toFixed(1) + '%'; $('#b-jx').style.width = jx + '%'; $('#t-jx').textContent = p.jlv >= cap ? 'MAX' : jx.toFixed(1) + '%';
+  $('#money').innerHTML = `🪙 ${p.zeny.toLocaleString()} &nbsp;🧪 ${p.potions}`;
+  const sb = $('#statbtn'); sb.textContent = p.pts > 0 ? `แต้มสถานะ ${p.pts}` : 'สเตตัส'; sb.classList.toggle('has', p.pts > 0);
+  const ab = $('#autobtn'); ab.classList.toggle('on', p.auto); ab.innerHTML = `AUTO<br>${p.auto ? 'เปิด' : 'ปิด'}`;
+  $('#menugrid [data-a=stats]').classList.toggle('badge', p.pts > 0); $('#menugrid [data-a=skills]').classList.toggle('badge', p.skp > 0 && jobSk().some(skReady));
+  $('#menugrid [data-a=quests]').classList.toggle('badge', QUESTS.some(q => (p.q.prog[q.id] || 0) >= q.need && !p.q.claimed[q.id]));
   pgx.imageSmoothingEnabled = false; pgx.clearRect(0, 0, 52, 52); pgx.drawImage(SPR[p.job], 3, 0, 12, 12, 0, 0, 52, 52);
-  // target
+  $('#pty-n').textContent = `👑 ${p.name} Lv.${p.lv}`; $('#p-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#p-mp').style.width = p.mp / p.maxMp * 100 + '%';
+  $('#online').textContent = `● ${M.bots.length + 1} ผู้เล่นในแมพ (จำลอง)`;
   const tg = p.target && !p.target.dead ? p.target : null; $('#target').classList.toggle('hidden', !tg);
-  if (tg) { $('#tg-n').textContent = `${ELI[tg.d.el]} ${tg.d.n} Lv${tg.d.lv} · ${SIZEN[tg.d.size]}`; $('#tg-b').style.width = tg.hp / tg.max * 100 + '%'; $('#tg-t').textContent = `${Math.max(0, Math.ceil(tg.hp))}/${tg.max}`; }
-  // buffs
+  if (tg) { $('#tg-n').innerHTML = `${ELI[tg.d.el]} ${tg.d.n} <small>Lv.${tg.d.lv} · ${SIZEN[tg.d.size]}</small>`; $('#tg-b').style.width = tg.hp / tg.max * 100 + '%'; $('#tg-t').textContent = `${Math.max(0, Math.ceil(tg.hp))}/${tg.max}`; }
   const bf = [[p.guard, '🛡'], [p.bless, '✝'], [p.haste, '⚡']].filter(b => b[0] > 0).map(b => `<div class="buff">${b[1]}<b>${Math.ceil(b[0])}</b></div>`).join(''); if (bf !== lastBuff) { $('#buffs').innerHTML = bf; lastBuff = bf; }
-  // quest tracker
-  const tr = QUESTS.map(q => { const pr = p.q.prog[q.id] || 0, d = pr >= q.need; return `<div data-a="quests" class="${d ? 'done' : ''}"><span>${p.q.claimed[q.id] ? '✔ ' : d ? '❗ ' : '• '}${q.t}</span><span>${pr}/${q.need}</span></div>`; }).join(''); if (tr !== lastTr) { $('#tr-b').innerHTML = tr; lastTr = tr; }
-  $('#mmn').textContent = `${M.d.n} (${p.x / 16 | 0},${p.y / 16 | 0})`; drawMini();
-  document.querySelectorAll('.sk').forEach(e => { const id = e.dataset.id; if (id === 'pot') { e.querySelector('.cd').style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('small').textContent = 'ยา ×' + p.potions; return; }
-    const sk = SK[id]; e.classList.toggle('lock', p.mp < skMp(id, sLv(id))); e.querySelector('.cd').style.height = ((p.cd[id] || 0) > 0 ? p.cd[id] / sk.cd * 100 : 0) + '%'; });
+  const dn = QUESTS.filter(q => p.q.claimed[q.id]).length, open = QUESTS.filter(q => !p.q.claimed[q.id]).slice(0, 2);
+  const tr = `${dn}/${QUESTS.length} ▸|` + open.map(q => { const pr = p.q.prog[q.id] || 0; return `<div class="${pr >= q.need ? 'done' : ''}"><span>${pr >= q.need ? '❗ ' : ''}${q.t}</span><span>${pr}/${q.need}</span></div>`; }).join(''); if (tr !== lastTr) { $('#tr-t').textContent = tr.split('|')[0]; $('#tr-b').innerHTML = tr.split('|')[1]; lastTr = tr; }
+  $('#mmn').textContent = M.d.n; $('#mmco').textContent = `${p.x / 16 | 0}, ${p.y / 16 | 0}`; drawMini();
+  document.querySelectorAll('.sk').forEach(e => { const id = p.hb[+e.dataset.r][+e.dataset.i]; if (!id) return; const cd = e.querySelector('.cd');
+    if (id === 'pot') { cd.style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('small').textContent = 'ยา×' + p.potions; return; } if (id === 'atk') return;
+    const sk = SK[id]; e.classList.toggle('lock', p.mp < skMp(id, sLv(id))); cd.style.height = ((p.cd[id] || 0) > 0 ? p.cd[id] / sk.cd * 100 : 0) + '%'; });
+}
+const HBN = 9, HBR = 2;
+const slotIcon = id => id === 'pot' ? '🧪' : id === 'atk' ? '⚔' : skIcon(id);
+const slotName = id => id === 'pot' ? 'ยา' : id === 'atk' ? 'โจมตี' : SK[id].n;
+function hbSync() {
+  if (!p.hb) p.hb = [];
+  while (p.hb.length < HBR) p.hb.push(Array(HBN).fill(null)); p.hb.length = HBR; p.hbSeen = p.hbSeen || {};
+  p.hb.forEach(r => r.forEach((id, i) => { if (id && id !== 'pot' && id !== 'atk' && !barSkills().includes(id)) r[i] = null; }));
+  const place = id => { for (const r of p.hb) { const k = r.indexOf(null); if (k >= 0) { r[k] = id; return; } } };
+  for (const id of barSkills()) if (!p.hbSeen[id]) { p.hbSeen[id] = 1; place(id); }
+  for (const id of ['pot', 'atk']) if (!p.hbSeen[id]) { p.hbSeen[id] = 1; let k = -1; for (let i = HBN - 1; i >= 0; i--) if (!p.hb[0][i]) { k = i; break; } if (k >= 0) p.hb[0][k] = id; else place(id); }
 }
 function buildSkillBar() {
-  const ids = barSkills(), n = ids.length, C = 258, R = 122; let h = '';
-  ids.forEach((id, i) => { const a = (n === 1 ? 222 : 175 + i * (95 / (n - 1))) * Math.PI / 180; h += `<div class="sk" data-id="${id}" data-a="skill" style="left:${Math.round(C + R * Math.cos(a))}px;top:${Math.round(C + R * Math.sin(a))}px"><span class="k">${i + 1}</span>${skIcon(id)}<small>${SK[id].n}</small><div class="cd"></div></div>`; });
-  h += `<div class="sk pot" data-id="pot" data-a="pot" style="left:186px;top:316px"><span class="k">6</span>🧪<small>ยา</small><div class="cd"></div></div>`; $('#skills').innerHTML = h;
+  hbSync(); let h = '';
+  for (const r of [1, 0]) { h += `<div class="hrow${r ? ' f' : ''}">`; p.hb[r].forEach((id, i) => { const mp = id && id !== 'pot' && id !== 'atk' ? skMp(id, sLv(id)) : 0;
+    h += `<div class="sk${id ? '' : ' empty'}" data-r="${r}" data-i="${i}" data-a="slot" draggable="true"><span class="k">${r ? 'F' : ''}${i + 1}</span>${id ? `${slotIcon(id)}<small>${slotName(id)}</small>${mp ? `<span class="sp">SP${mp}</span>` : ''}` : ''}<div class="cd"></div></div>`; }); h += '</div>'; }
+  $('#skills').innerHTML = h;
+}
+function atkNearest() { const t = p.target && !p.target.dead ? p.target : nearest(300); if (t) { p.target = t; p.moveTo = null; p.autoPause = 0; } }
+function hbUse(r, i) { const id = p.hb[r][i]; if (id === 'pot') usePotion(); else if (id === 'atk') atkNearest(); else if (id) useSkill(id); }
+function closePicker() { const d = $('#picker'); if (d) d.remove(); }
+function openPicker(r, i, el) {
+  closePicker(); const d = document.createElement('div'); d.id = 'picker'; let h = `<b>ช่อง ${r ? 'F' : ''}${i + 1}</b>`;
+  [...barSkills(), 'pot', 'atk'].forEach(id => { h += `<div data-pick="${id}">${slotIcon(id)} ${slotName(id)}</div>`; }); h += '<div data-pick="">✖ ล้างช่อง</div>'; d.innerHTML = h; document.body.appendChild(d);
+  const q = el.getBoundingClientRect(); d.style.left = clamp(q.left, 4, innerWidth - 170) + 'px'; d.style.bottom = (innerHeight - q.top + 6) + 'px';
+  d.onclick = e => { const o = e.target.closest('[data-pick]'); if (!o) return; p.hb[r][i] = o.dataset.pick || null; closePicker(); buildSkillBar(); };
 }
 
 /* ================= PANELS ================= */
@@ -551,9 +582,9 @@ function renderPanel() {
     STN.forEach(s => { const v = p.st[s], c = statCost(v), bonus = S[s] - v; h += `<div class="row"><div><b>${s.toUpperCase()}</b> ${v}${bonus ? `<span class="good"> +${bonus}</span>` : ''}<small>${STD[s]}</small></div><button data-a="stat" data-v="${s}" ${p.pts < c || v >= 99 ? 'disabled' : ''}>+1 (${c})</button></div>`; });
     h += `<h4>ค่าที่คำนวณได้</h4><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div>ATK ${p.atk.toFixed(0)} (stat ${p.statAtk} + อาวุธ ${p.wAtk.toFixed(0)})</div><div>MATK ${p.matkMin.toFixed(0)}–${p.matkMax.toFixed(0)}</div><div>HIT ${p.hit}</div><div>FLEE ${p.flee}</div><div>CRIT ${p.crit.toFixed(1)}%</div><div>ความเร็ว ${(1 / p.aspd).toFixed(2)}/วิ</div><div>DEF ${p.hard.toFixed(0)}% + ${p.soft.toFixed(0)}</div><div>MDEF ${p.mdefv}</div></div>
     <p class="note">โอกาสโดน = 80 + HIT − FLEE ศัตรู (5–95%) · คริติคอลไม่สนใจ FLEE/DEF และแรง ×1.4 (ฐานสูตรจากข้อมูล RO ที่ตรวจสอบได้ บางค่าปรับสมดุลเอง)</p>`; }
-  else if (cur === 'skills') { T_.textContent = '✨ สกิล'; h += `<div class="row"><div>Skill Point: <b class="gold">${p.skp}</b> · Job Lv ${p.jlv}/${CAPS[JOBS[p.job].tier]}<small>สกิลที่ไม่ใช่ passive จะขึ้นแถบสกิล (ปุ่ม 1-5)</small></div><button data-a="autolearn">แจกอัตโนมัติ</button></div>`;
+  else if (cur === 'skills') { T_.textContent = '✨ สกิล'; h += `<div class="row"><div>Skill Point: <b class="gold">${p.skp}</b> · Job Lv ${p.jlv}/${CAPS[JOBS[p.job].tier]}<small>ลากสกิล (ที่ไม่ใช่ passive) ไปวางที่ Hotbar ด้านล่างได้</small></div><button data-a="autolearn">แจกอัตโนมัติ</button></div>`;
     jobSk().forEach(id => { const s = SK[id], l = p.skl[id] || 0, req = s.need ? Object.entries(s.need).map(([k, v]) => `${SK[k].n} Lv${v}`).join(', ') : '', ok = skReady(id);
-      h += `<div class="row"><div><b>${s.n}</b> <span class="gold">${l}/${s.max}</span>${s.type === 'passive' ? ' <span class="dim">(passive)</span>' : ''}<small>${skDesc(id, l)}${req ? ' · ต้องมี ' + req : ''}</small></div><button data-a="skup" data-v="${id}" ${p.skp > 0 && ok ? '' : 'disabled'}>+1</button></div>`; }); }
+      h += `<div class="row" ${s.type !== 'passive' && l ? `draggable="true" data-drag="${id}" title="ลากไปวางที่ Hotbar"` : ''}><div><b>${s.n}</b> <span class="gold">${l}/${s.max}</span>${s.type === 'passive' ? ' <span class="dim">(passive)</span>' : ''}<small>${skDesc(id, l)}${req ? ' · ต้องมี ' + req : ''}</small></div><button data-a="skup" data-v="${id}" ${p.skp > 0 && ok ? '' : 'disabled'}>+1</button></div>`; }); }
   else if (cur === 'bag') { T_.textContent = '🎒 ตัวละคร & กระเป๋า'; const wa = itemOf(p.eq.weapon), ar = itemOf(p.eq.armor);
     h += `<div class="row"><div><b>${p.name}</b> · ${JOBS[p.job].n} Base Lv${p.lv} / Job Lv${p.jlv}<small>ATK ${p.atk.toFixed(0)} · DEF ${p.hard.toFixed(0)}%+${p.soft.toFixed(0)} · CRIT ${p.crit.toFixed(0)}% · EXP +${(p.expB * 100).toFixed(0)}% · DROP +${(p.dropB * 100).toFixed(0)}%</small></div></div>
     <div class="row"><div>⚔ ${wa ? itName(wa) : '-'}<small>${wa ? itStat(wa) : ''}</small></div><div>🛡 ${ar ? itName(ar) : '-'}<small>${ar ? itStat(ar) : ''}</small></div></div><h4>ไอเทมที่มี</h4>`;
@@ -585,6 +616,12 @@ function renderPanel() {
     else if (j.tier === 1) { const nx = Object.entries(JOBS).filter(([k, v]) => v.from === p.job); if (p.jlv < 25 || p.lv < 25) h += `<p>อาชีพขั้นสูงต้อง <b>Job Lv25 และ Base Lv25</b> (ตอนนี้ Base ${p.lv} / Job ${p.jlv})</p>`; else nx.forEach(([k, v]) => h += `<div class="row"><div><b>${v.n}</b><small>${v.d}</small></div><button data-a="job" data-v="${k}">เปลี่ยน</button></div>`); }
     else h += `<p>คุณเป็น <b>${j.n}</b> อาชีพขั้นสูงสุดในเดโมนี้</p>`;
     h += `<div class="row"><div>รีเซ็ตสเตตัส & สกิล<small>คืนแต้มทั้งหมด · ค่าบริการ 🪙${p.lv * 300}</small></div><button data-a="resetall" ${p.zeny < p.lv * 300 ? 'disabled' : ''}>รีเซ็ต</button></div>`; }
+  else if (cur === 'elem') { T_.textContent = '🔮 ตารางธาตุ'; const E = Object.keys(EL); h += '<p class="dim">แถว = ธาตุโจมตี · คอลัมน์ = ธาตุเป้าหมาย (% ดาเมจ) ตัวเลขเป็นค่าประมาณของเกมนี้ ไม่ใช่ตารางเต็มของ RO</p><table class="et"><tr><th></th>' + E.map(e => `<th>${EL[e]}</th>`).join('') + '</tr>';
+    E.forEach(a => { h += `<tr><th>${EL[a]}</th>` + E.map(d => { const v = Math.round(elMul(a, d) * 100); return `<td class="${v > 100 ? 'up' : v < 100 ? 'dn' : ''}">${v}</td>`; }).join('') + '</tr>'; }); h += '</table>';
+    h += '<h4>มอนสเตอร์</h4>' + Object.values(MON).map(m => `<div class="row"><div>${m.n} Lv${m.lv}<small>${EL[m.el]} · ขนาด${SIZEN[m.size]} · FLEE ${m.flee}</small></div></div>`).join(''); }
+  else if (cur === 'boss') { const m = MON.lord; T_.textContent = '👹 บอส'; h += `<div class="row"><div><b>${m.n}</b> Lv${m.lv}<small>${EL[m.el]} · ขนาด${SIZEN[m.size]} · HP ${m.hp.toLocaleString()} · ATK ${m.atk}<br>อยู่ที่ สุสานราชา · เกิดใหม่ทุก 60 วินาที · มีวงแดงบอกจุดโจมตี หลบให้ทัน<br>ดรอป: การ์ด Crypt Lord (15%) · ดาบราชา (25%) · 🪙 ~${m.zeny}</small></div></div><p class="note">แนะนำ Lv20+ ใช้ธาตุศักดิ์สิทธิ์ (ได้เปรียบ vs อันเดด) และยาเตรียมไว้</p>`; }
+  else if (cur === 'help') { T_.textContent = '📖 คู่มือ'; h += `<div class="row"><div>เดิน<small>คลิก/แตะพื้น · WASD/ลูกศร · จอยสติ๊ก (มือถือ)</small></div></div><div class="row"><div>ต่อสู้<small>คลิกมอนสเตอร์เพื่อล็อกเป้า · เปิด AUTO (Space) ให้ตีเอง</small></div></div>
+    <div class="row"><div>Hotbar<small>แถวล่างปุ่ม 1-9 · แถวบนปุ่ม F1-F9 · ลากสกิลจากหน้าสกิลลงช่อง · คลิกขวา/กดค้างเพื่อล้างหรือเลือก</small></div></div><div class="row"><div>ปุ่มลัด<small>V สเตตัส · K สกิล · B กระเป๋า · C การ์ด · Q ภารกิจ</small></div></div>`; }
   else if (cur === 'login') { T_.textContent = '🎁 ล็อกอินรายวัน'; h += `<p>ล็อกอินติดต่อกัน <b>${p.streak.n}</b> วัน!</p><p>รางวัล: 🪙${Math.min(7, p.streak.n) * 300}${p.streak.n % 7 === 0 ? ' + 🧪15 (โบนัสวันที่ 7)' : ''}</p><button data-a="loginok">รับรางวัล</button>`; }
   else if (cur === 'offline') { T_.textContent = '🌙 รางวัลตอนออฟไลน์'; h += off; h += '<p><button data-a="close">ตกลง</button></p>'; }
   B.innerHTML = h;
@@ -625,13 +662,13 @@ cv.addEventListener('pointerdown', e => {
 });
 addEventListener('keydown', e => {
   if (!p || e.target.tagName === 'INPUT') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = true;
-  if (k.length === 1 && k >= '1' && k <= '5') useSkill(barSkills()[+k - 1]); else if (k === '6') usePotion(); else if (k === ' ') { p.auto = !p.auto; e.preventDefault(); }
+  if (k.length === 1 && k >= '1' && k <= '9') hbUse(0, +k - 1); else if (/^F[1-9]$/.test(k)) { e.preventDefault(); hbUse(1, +k.slice(1) - 1); } else if (k === ' ') { p.auto = !p.auto; e.preventDefault(); }
   else if (k === 'v') openPanel('stats'); else if (k === 'k') openPanel('skills'); else if (k === 'b') openPanel('bag'); else if (k === 'c') openPanel('cards'); else if (k === 'q') openPanel('quests'); else if (k === 'Escape') closePanel();
   if (k.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; });
 $('#hud').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !p) return; const a = b.dataset.a;
-  if (['bag', 'cards', 'quests', 'settings', 'stats', 'skills'].includes(a)) openPanel(a); else if (a === 'auto') p.auto = !p.auto; else if (a === 'atk') { const t = p.target && !p.target.dead ? p.target : nearest(300); if (t) { p.target = t; p.moveTo = null; p.autoPause = 0; } } else if (a === 'skill') useSkill(b.dataset.id); else if (a === 'pot') usePotion(); });
+  if (['bag', 'cards', 'quests', 'settings', 'stats', 'skills', 'elem', 'help', 'boss'].includes(a)) openPanel(a); else if (a === 'menu') { const g = $('#menugrid'); g.classList.toggle('hidden'); $('#menubtn').textContent = g.classList.contains('hidden') ? '▲ เมนู' : '▼ เมนู'; } else if (a === 'untarget') p.target = null; else if (a === 'soon') log(`${b.dataset.n} — เร็วๆ นี้ (ต้องมีเซิร์ฟเวอร์ออนไลน์)`, 'sys'); else if (a === 'auto') p.auto = !p.auto; else if (a === 'slot') { if (lpFired) { lpFired = false; return; } const r = +b.dataset.r, i = +b.dataset.i; if (p.hb[r][i]) hbUse(r, i); else openPicker(r, i, b); } });
 $('#panel-b').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.v); });
 $('#panel-x').onclick = closePanel;
 const JOY = { x: 0, y: 0 }; const joyEl = $('#joy'), knob = $('#knob'); let jid = null;
@@ -639,14 +676,28 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 function jm(e) { const r = joyEl.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const m = Math.hypot(dx, dy), mx = r.width / 2 - 10; if (m > mx) { dx *= mx / m; dy *= mx / m; } knob.style.transform = `translate(${dx}px,${dy}px)`; JOY.x = dx / mx; JOY.y = dy / mx; if (Math.hypot(JOY.x, JOY.y) < .2) JOY.x = JOY.y = 0; }
 joyEl.addEventListener('pointerdown', e => { jid = e.pointerId; joyEl.setPointerCapture(jid); jm(e); }); joyEl.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
 const ju = e => { if (e.pointerId === jid) { jid = null; JOY.x = JOY.y = 0; knob.style.transform = ''; } }; joyEl.addEventListener('pointerup', ju); joyEl.addEventListener('pointercancel', ju);
-$('#tr-h').addEventListener('click', () => { $('#tracker').classList.toggle('min'); $('#tr-t').textContent = $('#tracker').classList.contains('min') ? '▸' : '▾'; });
-$('#chtabs').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; document.querySelectorAll('#chtabs button').forEach(x => x.classList.toggle('on', x === b)); $('#chatlog').dataset.f = b.dataset.ch; });
+$('#chtabs').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; document.querySelectorAll('#chtabs button').forEach(x => x.classList.toggle('on', x === b)); chTab = b.dataset.ch; $('#chatlog').dataset.f = chTab; chBadge[chTab] = 0; updBadges(); });
+let lpFired = false, lpT = 0; const SKB = $('#skills'), slotOf = e => e.target.closest('.sk');
+SKB.addEventListener('pointerdown', e => { const b = slotOf(e); if (!b) return; lpFired = false; clearTimeout(lpT); lpT = setTimeout(() => { lpFired = true; openPicker(+b.dataset.r, +b.dataset.i, b); }, 600); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(t => SKB.addEventListener(t, () => clearTimeout(lpT)));
+SKB.addEventListener('contextmenu', e => { const b = slotOf(e); if (!b) return; e.preventDefault(); p.hb[+b.dataset.r][+b.dataset.i] = null; buildSkillBar(); });
+SKB.addEventListener('dragstart', e => { const b = slotOf(e); if (b) { clearTimeout(lpT); e.dataTransfer.setData('text', `slot:${b.dataset.r}:${b.dataset.i}`); } });
+SKB.addEventListener('dragover', e => { const b = slotOf(e); if (b) { e.preventDefault(); document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')); b.classList.add('drop'); } });
+SKB.addEventListener('dragleave', () => document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')));
+SKB.addEventListener('drop', e => { e.preventDefault(); document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')); const b = slotOf(e); if (!b) return; const r = +b.dataset.r, i = +b.dataset.i, t = e.dataTransfer.getData('text');
+  if (t.startsWith('slot:')) { const [, fr, fi] = t.split(':'); const a = p.hb[+fr], c = p.hb[r]; [a[+fi], c[i]] = [c[i], a[+fi]]; } else if (t && (SK[t] || t === 'pot' || t === 'atk')) p.hb[r][i] = t; buildSkillBar(); });
+$('#panel-b').addEventListener('dragstart', e => { const r = e.target.closest('[data-drag]'); if (r) e.dataTransfer.setData('text', r.dataset.drag); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#picker') && !e.target.closest('.sk')) closePicker(); });
+$('#pty-h').addEventListener('click', () => { const q = $('#party'); q.classList.toggle('min'); $('#pty-h').textContent = q.classList.contains('min') ? 'ปาร์ตี้ 1 ▼' : 'ปาร์ตี้ 1 ▲'; });
+$('#tracker').addEventListener('click', () => openPanel('quests'));
+const setZoom = v => { mmZoom = clamp(v, 50, 200) / 100; $('#zr').value = mmZoom * 100; $('#zp').textContent = Math.round(mmZoom * 100) + '%'; };
+$('#zr').addEventListener('input', e => setZoom(+e.target.value)); $('#zm-').onclick = () => setZoom(mmZoom * 100 - 10); $('#zm\\+').onclick = () => setZoom(mmZoom * 100 + 10);
 let drag = null; const PN = $('#panel'), PH = $('#panel-h');
 PH.addEventListener('pointerdown', e => { if (e.target.id === 'panel-x') return; const r = PN.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; PH.setPointerCapture(e.pointerId); PN.style.transform = 'none'; PN.style.left = r.left + 'px'; PN.style.top = r.top + 'px'; });
 PH.addEventListener('pointermove', e => { if (drag) { PN.style.left = clamp(e.clientX - drag.dx, 0, innerWidth - 90) + 'px'; PN.style.top = clamp(e.clientY - drag.dy, 0, innerHeight - 40) + 'px'; } });
 PH.addEventListener('pointerup', () => { drag = null; });
-$('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) return; $('#chatin').value = ''; $('#chatin').blur(); log(`<b>${p.name}</b>: ${v.replace(/</g, '&lt;')}`, 'me');
-  if (Math.random() < .6) setTimeout(() => { if (M && M.bots.length) log(`<b>${pick(M.bots).name}</b>: ${pick(['555', 'จริงดิ', 'เห็นด้วย', 'ไปล่าบอสกัน', 'ขอปาร์ตี้ด้วย', 'ได้เลย'])}`, 'bot'); }, rnd(1200, 3000)); });
+$('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatin').value.trim(); if (!v) return; $('#chatin').value = ''; $('#chatin').blur(); const ch = $('#chsel').value; chat(p.name, v.replace(/</g, '&lt;'), ch, true);
+  if (Math.random() < .6) setTimeout(() => { if (M && M.bots.length) chat(pick(M.bots).name, pick(['555', 'จริงดิ', 'เห็นด้วย', 'ไปล่าบอสกัน', 'ขอปาร์ตี้ด้วย', 'ได้เลย']), ch); }, rnd(1200, 3000)); });
 
 /* ================= BOOT ================= */
 function offlineReward() {
