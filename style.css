@@ -73,7 +73,7 @@ button{font:inherit;cursor:pointer}
 #tr-b .done{color:var(--gold2)}
 
 /* chat */
-#chat{position:absolute;left:8px;bottom:8px;width:min(404px,58vw)}
+#chat{position:absolute;left:8px;bottom:8px;width:404px}
 #chtabs{display:flex;gap:2px;flex-wrap:nowrap;overflow:hidden}
 #chtabs button{position:relative;background:#0b1124dd;border:1px solid #3c4b7c;border-bottom:none;border-radius:6px 6px 0 0;color:var(--dim);font-size:11px;padding:3px 8px;white-space:nowrap}
 #chtabs button.on{background:var(--navy2);color:var(--gold2);border-color:var(--gold)}
@@ -97,7 +97,7 @@ button{font:inherit;cursor:pointer}
 body.touch #joy{display:block}
 
 /* hotbar */
-#hotbar{position:absolute;left:50%;transform:translateX(-50%);margin-left:20px;bottom:8px;display:flex;align-items:flex-end;gap:8px}
+#hotbar{position:absolute;left:max(424px,calc(50% - 250px));bottom:8px;display:flex;align-items:flex-end;gap:8px}
 #skills{display:flex;flex-direction:column;gap:5px}
 .hrow{display:flex;gap:4px;padding:4px 5px;background:var(--panel);border:2px solid var(--gold);border-radius:8px;box-shadow:0 2px 8px #000a}
 .hrow.f{border-width:1px;padding:3px 5px}
@@ -164,13 +164,21 @@ button.big{font-size:18px;padding:12px 28px;background:linear-gradient(#f3d98a,#
 
 /* compact 16:9 stage (960x540) for small screens */
 #stage.sm #hotbar{left:50%;transform:translateX(-50%)}
-#stage.sm #chat{bottom:112px;width:340px}#stage.sm #chatlog{height:96px}
+body.touch #hotbar{left:50%!important;transform:translateX(-50%)}
+#stage.sm #chat{bottom:126px;width:340px}#stage.sm #chatlog{height:96px}
 #stage.sm #online,#stage.sm #party{display:none}
 #stage.sm #menugrid{bottom:118px}
-body.touch #chat{left:auto;right:8px;bottom:170px;width:260px}body.touch #chatlog{height:70px}
-body.touch #stage.sm #chat{bottom:170px}
+body.touch #chat{left:8px;right:auto;bottom:152px;width:250px}body.touch #chatlog{height:56px}
+body.touch #stage.sm #chat{bottom:152px}
 
 #gmbtn{position:absolute;right:104px;bottom:8px;z-index:30;background:linear-gradient(#e0483a,#8d1d14);border:2px solid #ffd2c9;border-radius:8px;color:#fff;font-weight:800;font-size:13px;padding:6px 12px;box-shadow:0 0 10px #e0483a99}
 #gmbtn.hidden{display:none}
 .gmbar{display:flex;justify-content:space-between;align-items:center;background:#5a1812;border:1px solid #e0483a;border-radius:6px;padding:5px 8px;margin-bottom:6px;color:#ffd2c9;font-weight:700}
 #panel button.off{background:#2a3250;border-color:#3c4b7c;color:#9aa6c8}
+#chmin{background:#0b1124dd;border:1px solid var(--gold)!important;border-bottom:none;color:var(--gold2)!important;font-weight:800;min-width:26px}
+#chat.min #chatlog,#chat.min #chatform{display:none}
+#chat.min #chtabs button:not(#chmin){display:none}
+#chat.min #chtabs{gap:0}
+body.touch #menugrid{bottom:60px;grid-template-columns:repeat(5,54px);gap:4px;padding:6px}
+body.touch #menugrid button{height:44px;font-size:10px}
+body.touch #menugrid button span{font-size:17px}

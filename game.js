@@ -39,13 +39,8 @@ const LOOKS = {
   b1: { h: '#2b6cb0', o: '#c05621' }, b2: { h: '#d69e2e', o: '#2c7a7b' }, b3: { h: '#702459', o: '#4a5568' },
 };
 const SPR = {};
-for (const k in LOOKS) SPR[k] = mk(HUM, { h: LOOKS[k].h, S: '#f2c9a0', e: '#222', o: LOOKS[k].o, b: '#4a2f18' });
-SPR.sword = mk(['.......w', '......ww', '.....ww.', 'w...ww..', '.wwww...', '..kk....', '.kk.....', 'kk......'], { w: '#e8eef5', k: '#8b5a2b' }, 8);
-SPR.staff = mk(['..oo....', '..oo....', '...b....', '...b....', '...b....', '...b....', '...b....', '...b....'], { o: '#f687b3', b: '#8b5a2b' }, 8);
-SPR.mace = mk(['......oo', '.....oo.', '....bb..', '...bb...', '..bb....', '.bb.....', 'bb......', '........'], { o: '#e6c84a', b: '#8b5a2b' }, 8);
-SPR.dagger = mk(['......w.', '.....w..', '....w...', '...kk...', '..k.....', '.k......', '........', '........'], { w: '#e8eef5', k: '#8b5a2b' }, 8);
-SPR.bow = mk(['..bb....', '.b.s....', 'b..s....', 'b..s....', 'b..s....', '.b.s....', '..bb....', '........'], { b: '#c68642', s: '#eee' }, 8);
-SPR.novw = mk(['......w.', '.....w..', '....w...', '...w....', '..k.....', '.k......', 'k.......', '........'], { w: '#c0c0c0', k: '#8b5a2b' }, 8);
+for (const k in LOOKS) { EFS.build(k, LOOKS[k]); SPR[k] = EFS.frames[k][0]; }
+Object.assign(SPR, EFS.WEAPONS);
 SPR.jelly = mk(['................', '................', '................', '................', '......gggg......', '....gggggggg....', '...ggwwgggggg...', '..ggwgggggggGg..', '..ggggkgggkgGg..', '..ggggkgggkgGg..', '..gggggggggGGg..', '...ggggggggGG...', '....GGGGGGGG....'],
   { g: '#6fdc6f', G: '#3da63d', w: '#d9ffd9', k: '#173' });
 SPR.mushroom = mk(['................', '......rrrr......', '....rrrWWrrr....', '...rrWWrrrrrr...', '..rrrrrrrWWrrr..', '..rWWrrrrrWWrr..', '..rrrrrrrrrrrr..', '...DDDDDDDDDD...', '.....ssssss.....', '.....skssks.....', '.....ssssss.....', '.....ssssss.....', '....ssssssss....'],
@@ -111,6 +106,7 @@ const SK = {
   shadow: { n: 'Shadow Strike', max: 10, type: 'single', mp: [16, 2], cd: 5, mult: [2.5, .3], need: { envenom: 3 } },
   poisonedge: { n: 'Poison Edge', max: 10, type: 'aoe', self: true, r: 44, mp: [18, 2], cd: 7, mult: [1.5, .2], need: { envenom: 3 } },
 };
+for (const k in SK) SK[k].id = k;
 const JOBS = {
   novice: { n: 'ผู้ฝึกหัด', tier: 0, hp: 45, hpL: 7, mp: 15, mpL: 2, range: 18, aspd: 1.0, w: 'novw', wt: 'fist', type: 'melee', sk: ['pstrike'], d: '' },
   swordsman: { n: 'นักดาบ', tier: 1, from: 'novice', hp: 70, hpL: 14, mp: 12, mpL: 2, range: 20, aspd: .9, w: 'sword', wt: 'sword', type: 'melee', sk: ['bash', 'guard', 'magnum', 'swordm'], d: 'ถึก ตีใกล้ วงกว้าง' },
@@ -238,7 +234,7 @@ function autoLearn() { while (p.skp > 0) { const c = jobSk().filter(skReady); if
 
 /* ================= UI helpers ================= */
 let chTab = 'all'; const chBadge = { w: 0, n: 0 };
-function updBadges() { document.querySelectorAll('#chtabs [data-ch]').forEach(b => { const n = chBadge[b.dataset.ch]; const nb = b.querySelector('.nb'); if (nb) nb.textContent = n ? (n > 99 ? '99+' : n) : ''; }); }
+function updBadges() { const tot = Object.values(chBadge).reduce((a, b) => a + (b || 0), 0), mb = $('#chmin'); if (mb && $('#chat').classList.contains('min')) mb.textContent = '▴ แชท' + (tot ? ` (${tot > 99 ? '99+' : tot})` : ''); document.querySelectorAll('#chtabs [data-ch]').forEach(b => { const n = chBadge[b.dataset.ch]; const nb = b.querySelector('.nb'); if (nb) nb.textContent = n ? (n > 99 ? '99+' : n) : ''; }); }
 function pushLine(d) { const l = $('#chatlog'); l.appendChild(d); while (l.children.length > 60) l.removeChild(l.firstChild); }
 function log(msg, cls = '') { const d = document.createElement('div'); d.className = cls + ' ch-s'; d.innerHTML = `<span class="tag ts">[ระบบ]</span> ${msg}`; pushLine(d); }
 function chat(name, text, ch, me) { const d = document.createElement('div'); d.className = `ch-${ch}` + (me ? ' me' : ' bot'); d.innerHTML = `<span class="tag t${ch}">[${ch === 'w' ? 'โลก' : 'ใกล้'}]</span> <b>${name}</b>: ${text}`; pushLine(d); if (chTab !== ch && !me) { chBadge[ch]++; updBadges(); } }
@@ -269,7 +265,7 @@ function buildGround(id) {
   return c;
 }
 function enterMap(id, x, y) {
-  p.map = id; p.x = x; p.y = y; p.target = null; p.moveTo = null; p.goNpc = null; projs = []; floaters = []; parts = [];
+  p.map = id; p.x = x; p.y = y; p.target = null; p.moveTo = null; p.goNpc = null; projs = []; floaters = []; parts = []; FX.reset();
   const d = MAPS[id], r = rng(id.length * 31 + 5);
   M = { id, d, ground: buildGround(id), mons: [], tele: [], decor: [], bots: [], botT: 0 };
   // decor
@@ -313,13 +309,13 @@ function dealDmg(t, sk, sl, basic) {
   if (r.miss) { floater(t.x, t.y - 14, 'MISS', '#aaa'); return; }
   const d = Math.max(1, Math.round(r.dmg)); t.hp -= d; t.flash = .12;
   floater(t.x, t.y - 14, d + (r.crit ? '!' : '') + (r.em > 1.2 ? '▲' : r.em < .8 ? '▼' : ''), r.crit ? '#ffd24a' : r.em > 1.2 ? '#ff9f5a' : r.em < .8 ? '#9ab' : '#fff', r.crit || r.em > 1.2);
-  burst(t.x, t.y - 6, r.crit ? '#ffd24a' : '#fff', r.crit ? 6 : 3); beep(r.crit ? 520 : 300, .05); if (t.hp <= 0) kill(t);
+  burst(t.x, t.y - 6, r.crit ? '#ffd24a' : '#fff', r.crit ? 6 : 3); beep(r.crit ? 520 : 300, .05); { const jj = JOBS[p.job]; FX.hit(sk, t, basic, r.crit, { x: p.x, y: p.y, ranged: jj.range > 30, magic: jj.type === 'magic' }); } if (t.hp <= 0) { FX.poof(t.x, t.y, t.t === 'jelly' ? '#6fdc6f' : '#ddd'); kill(t); }
 }
 function giveExp(b, jx) {
   if (jx === undefined) jx = b;
   if (p.lv < MAXLV) { p.exp += b;
     while (p.lv < MAXLV && p.exp >= need(p.lv)) { p.exp -= need(p.lv); p.lv++; const g = ptsGain(p.lv); p.pts += g; p.ptsAll += g; if (p.autoStat) autoStats(); recalc(); p.hp = p.maxHp; p.mp = p.maxMp;
-      log(`⭐ Base Lv ${p.lv}! ได้ Stat Point +${g}`, 'sys'); floater(p.x, p.y - 26, 'LEVEL UP!', '#ffe066', true); burst(p.x, p.y - 8, '#ffe066', 24, 70); beep(880, .25, 'triangle', .08); buildSkillBar();
+      log(`⭐ Base Lv ${p.lv}! ได้ Stat Point +${g}`, 'sys'); floater(p.x, p.y - 26, 'LEVEL UP!', '#ffe066', true); FX.levelUp(p.x, p.y); beep(880, .25, 'triangle', .08); buildSkillBar();
       if (p.lv === 8 || p.lv === 15 || p.lv === 25) log('ช่องการ์ดเพิ่มขึ้น 1 ช่อง!', 'sys'); }
     if (p.lv >= MAXLV) p.exp = 0; }
   const cap = CAPS[JOBS[p.job].tier];
@@ -351,7 +347,8 @@ function monHit(m) {
 }
 const nearest = (rg, from = p) => { let b = null, bd = rg; for (const m of M.mons) { if (m.dead) continue; const d = dist(m, from); if (d < bd) { bd = d; b = m; } } return b; };
 const ELC = { fire: '#ff7043', water: '#63b3ff', wind: '#9ae6b4', holy: '#fff3a0', earth: '#c9a66b' };
-function shoot(t, sk, sl, basic, col, delay = 0) { projs.push({ x: p.x, y: p.y - 8, t, sk, sl, basic, delay, col: sk && sk.el && ELC[sk.el] || col, a: 0 }); }
+function shoot(t, sk, sl, basic, col, delay = 0) { const mg = JOBS[p.job].type === 'magic', kind = sk ? (sk.id === 'falcon' ? 'falcon' : sk.id === 'thunder' ? 'bolt' : sk.id === 'holylight' ? 'holy' : sk.el === 'fire' ? 'fire' : sk.magic ? 'mag' : 'arrow') : (mg ? 'mag' : 'arrow');
+  projs.push({ x: p.x + p.face * 6, y: p.y - 14, t, sk, sl, basic, delay, kind, col: sk && sk.el && ELC[sk.el] || col, a: 0 }); }
 function basicAttack(t) {
   const j = JOBS[p.job]; p.atkCd = p.aspd; p.swing = .2; p.face = t.x >= p.x ? 1 : -1;
   const n = (sLv('dblatk') && Math.random() < .05 * sLv('dblatk')) ? 2 : 1;
@@ -360,15 +357,15 @@ function basicAttack(t) {
 function useSkill(id, auto) {
   const sk = SK[id]; if (!sk) return false; const sl = sLv(id); if (!sl || sk.type === 'passive') return false;
   if ((p.cd[id] || 0) > 0) return false; const mp = skMp(id, sl); if (p.mp < mp) return false; const j = JOBS[p.job], fin = () => { p.mp -= mp; p.cd[id] = sk.cd; };
-  if (sk.type === 'heal') { if (auto && p.hp >= p.maxHp) return false; fin(); const amt = Math.floor((p.lv + p.S.int) / 8 * (sk.mult[0] + sk.mult[1] * sl)); p.hp = Math.min(p.maxHp, p.hp + amt); floater(p.x, p.y - 22, '+' + amt, '#68d391', true); burst(p.x, p.y - 8, '#68d391', 14); beep(700, .15, 'triangle'); return true; }
+  if (sk.type === 'heal') { if (auto && p.hp >= p.maxHp) return false; fin(); const amt = Math.floor((p.lv + p.S.int) / 8 * (sk.mult[0] + sk.mult[1] * sl)); p.hp = Math.min(p.maxHp, p.hp + amt); floater(p.x, p.y - 22, '+' + amt, '#68d391', true); burst(p.x, p.y - 8, '#68d391', 6); FX.cast(id, sk, p); beep(700, .15, 'triangle'); return true; }
   if (sk.type === 'buff') { fin(); const dur = sk.dur[0] + sk.dur[1] * sl; if (sk.kind === 'bless') { p.bless = dur; p.blessLv = sl; recalc(); } else if (sk.kind === 'haste') { p.haste = dur; recalc(); } else { p.guard = dur; p.guardPct = Math.min(80, 30 + 8 * sl); }
-    floater(p.x, p.y - 26, sk.n.toUpperCase(), '#63b3ff'); burst(p.x, p.y - 8, '#63b3ff', 12); beep(400, .15, 'triangle'); return true; }
+    floater(p.x, p.y - 26, sk.n.toUpperCase(), '#63b3ff'); FX.cast(sk.kind === 'bless' ? 'bless' : sk.kind === 'haste' ? 'quicken' : 'guard', sk, p); beep(400, .15, 'triangle'); return true; }
   const rg = sk.magic ? Math.max(j.range, 90) : j.range, t = p.target && !p.target.dead ? p.target : nearest(rg + 30);
   if (!t) return false; if (dist(p, t) > rg + t.d.r) { if (!auto) p.target = t; return false; }
   fin(); p.swing = .3; p.face = t.x >= p.x ? 1 : -1; p.atkCd = Math.max(p.atkCd, .4); p.target = t; const proj = j.range > 30 || sk.magic;
   if (sk.type === 'single') { for (let h = 0; h < (sk.hits || 1); h++) { if (proj) shoot(t, sk, sl, false, undefined, h * .12); else dealDmg(t, sk, sl, false); } }
   else { const c = sk.self ? p : t; for (const m of M.mons.slice()) if (!m.dead && dist(m, c) <= sk.r + m.d.r) { dealDmg(m, sk, sl, false); if (sk.slow) m.slow = sk.slow; }
-    for (let a = 0; a < 6.28; a += .35) parts.push({ x: c.x + Math.cos(a) * sk.r * .8, y: c.y + Math.sin(a) * sk.r * .8, vx: Math.cos(a) * 20, vy: Math.sin(a) * 20, t: 0, life: .5, col: ELC[sk.el] || '#ffb347' }); }
+    FX.cast(id, sk, p, t); }
   beep(600, .12, 'sawtooth', .05); return true;
 }
 function autoCast(t) {
@@ -385,7 +382,7 @@ function stepTo(e, tx, ty, sp, dt) { const dx = tx - e.x, dy = ty - e.y, d = Mat
 function update(dt) {
   T += dt; const j = JOBS[p.job];
   p.atkCd = Math.max(0, p.atkCd - dt); p.swing = Math.max(0, (p.swing || 0) - dt); p.guard = Math.max(0, (p.guard || 0) - dt); p.potCd = Math.max(0, (p.potCd || 0) - dt);
-  p.autoPause = Math.max(0, (p.autoPause || 0) - dt); p.hurtT = Math.max(0, (p.hurtT || 0) - dt);
+  FX.update(dt); FX.persist(p, dt, p.moving); p.autoPause = Math.max(0, (p.autoPause || 0) - dt); p.hurtT = Math.max(0, (p.hurtT || 0) - dt);
   for (const k in p.cd) p.cd[k] = Math.max(0, p.cd[k] - dt);
   if (p.bless > 0) { p.bless -= dt; if (p.bless <= 0) { p.bless = 0; recalc(); } } if (p.haste > 0) { p.haste -= dt; if (p.haste <= 0) { p.haste = 0; recalc(); } }
   p.mp = Math.min(p.maxMp, p.mp + p.maxMp * p.mpReg * dt); if (!p.hurtT) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.hpReg * dt);
@@ -410,7 +407,7 @@ function update(dt) {
   p.portalCd = Math.max(0, (p.portalCd || 0) - dt);
   // projectiles
   for (const q of projs.slice()) { const t = q.t; if (t.dead) { projs.splice(projs.indexOf(q), 1); continue; } if (q.delay > 0) { q.delay -= dt; continue; } const dx = t.x - q.x, dy = t.y - 6 - q.y, d = Math.hypot(dx, dy); q.a = Math.atan2(dy, dx);
-    if (d < 6) { dealDmg(t, q.sk, q.sl, q.basic); projs.splice(projs.indexOf(q), 1); } else { q.x += dx / d * 220 * dt; q.y += dy / d * 220 * dt; } }
+    const spd = q.kind === 'bolt' || q.kind === 'holy' ? 1500 : q.kind === 'arrow' ? 300 : q.kind === 'falcon' ? 280 : 220; if (d < 6) { dealDmg(t, q.sk, q.sl, q.basic); projs.splice(projs.indexOf(q), 1); } else { const s = Math.min(d, spd * dt); q.x += dx / d * s; q.y += dy / d * s; FX.projTick(q, dt); } }
   // monsters
   for (const m of M.mons.slice()) {
     if (m.dead) { if (!m.temp) { m.rt -= dt; if (m.rt <= 0) { m.dead = false; m.hp = m.max; m.x = m.hx; m.y = m.hy; m.agg = 0; m.phase2 = false; } } continue; }
@@ -458,13 +455,16 @@ function drawSpr(s, x, y, flip, white) {
   const w = s.width, h = s.height; g.save(); g.translate(Math.round(x), Math.round(y)); if (flip) g.scale(-1, 1); g.drawImage(white || s, -(w / 2 | 0), -h + 2); g.restore();
 }
 function drawHuman(x, y, face, look, moving, swing, weapon, name) {
-  const bob = moving && Math.floor(T * 5) % 2 ? 1 : 0; g.drawImage(SPR.shadow, Math.round(x) - 7, Math.round(y) - 3);
-  g.save(); g.translate(Math.round(x), Math.round(y) - bob); if (face < 0) g.scale(-1, 1); g.drawImage(SPR[look], -9, -16);
-  if (weapon) { const off = swing > 0 ? 3 : 0; g.drawImage(SPR[weapon], 4 + off, -14 + (swing > 0 ? 2 : 0)); } g.restore();
+  const fr = moving ? [1, 0, 3, 0][Math.floor(T * 8) % 4] : 0, FH = EFS.FH, FW = EFS.FW; g.drawImage(SPR.shadow, Math.round(x) - 7, Math.round(y) - 3);
+  g.save(); g.translate(Math.round(x), Math.round(y) - (fr & 1)); if (face < 0) g.scale(-1, 1); const F = EFS.frames[look] || EFS.frames.novice;
+  if (weapon && swing <= 0) g.drawImage(SPR[weapon], 4, -20 + (fr & 1 ? 0 : 0));
+  g.drawImage(F[fr], -(FW >> 1), -FH + 2);
+  if (weapon && swing > 0) { g.save(); g.translate(8, -6); g.rotate(-1.1 + (1 - swing / .3) * 2.3); g.drawImage(SPR[weapon], -3, -14); g.restore(); }
+  g.restore();
 }
 function render() {
   const px = Math.round(p.x), py = Math.round(p.y);
-  camX = clamp(px - (LW >> 1), 0, Math.max(0, MW - LW)); camY = clamp(py - (LH >> 1), 0, Math.max(0, MH - LH)); if (MW < LW) camX = Math.round((MW - LW) / 2); if (MH < LH) camY = Math.round((MH - LH) / 2);
+  camX = clamp(px - (LW >> 1), 0, Math.max(0, MW - LW)); camY = clamp(py - (LH >> 1), 0, Math.max(0, MH - LH)); if (MW < LW) camX = Math.round((MW - LW) / 2); if (MH < LH) camY = Math.round((MH - LH) / 2); camX += FX.sx; camY += FX.sy;
   g.fillStyle = '#07070d'; g.fillRect(0, 0, LW, LH); g.save(); g.translate(-camX, -camY); g.drawImage(M.ground, 0, 0);
   // telegraphs
   for (const tl of M.tele) { const a = .25 + .35 * (tl.t / tl.dur); g.fillStyle = `rgba(255,60,40,${a})`;
@@ -475,18 +475,19 @@ function render() {
   // town buildings
   if (M.id === 'town') for (const n of NPCS) { const hx = n.x - 18, hy = n.y - 40; g.fillStyle = '#c9a66b'; g.fillRect(hx, hy + 14, 36, 22); g.fillStyle = '#8b3a3a'; for (let i = 0; i < 12; i++) g.fillRect(hx - 3 + i, hy + 14 - i, 42 - i * 2, 1 + 0); g.fillStyle = '#a54a4a'; g.fillRect(hx - 2, hy + 2, 40, 12); g.fillStyle = '#6b3a1f'; g.fillRect(hx + 14, hy + 24, 8, 12); g.fillStyle = '#ffe9a8'; g.fillRect(hx + 4, hy + 20, 6, 6); g.fillRect(hx + 26, hy + 20, 6, 6); g.fillStyle = OUT; g.fillRect(hx - 3, hy + 36, 42, 1); }
   // y-sorted drawables
-  const dr = [];
+  FX.drawGround(g); const dr = [];
   for (const d of M.decor) if (d.x > camX - 20 && d.x < camX + LW + 20 && d.y > camY - 10 && d.y < camY + LH + 30) dr.push({ y: d.y, f: () => drawSpr(SPR[d.k], d.x, d.y) });
   if (M.id === 'town') for (const n of NPCS) dr.push({ y: n.y + 12, f: () => drawHuman(n.x, n.y + 12, 1, n.look, false, 0, null) });
   for (const b of M.bots) dr.push({ y: b.y, f: () => drawHuman(b.x, b.y, b.face, b.look, b.mv, 0, null) });
   for (const m of M.mons) if (!m.dead) dr.push({ y: m.y, f: () => { const bob = Math.sin(m.w * (m.t === 'jelly' ? 6 : 4)) * (m.t === 'jelly' ? 1.5 : .6); const s = SPR[m.t]; const sc = m.d.boss ? 2 : 1; g.save(); g.translate(Math.round(m.x), Math.round(m.y)); g.drawImage(SPR.shadow, -7 * sc, -3 * sc, 14 * sc, 6 * sc); if (m.face < 0 || (m.agg > 0 && p.x < m.x)) g.scale(-1, 1); g.drawImage(s, -s.width * sc / 2, -s.height * sc + 2 - Math.round(bob), s.width * sc, s.height * sc); if (m.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6; g.drawImage(tinted(m.t), -s.width * sc / 2, -s.height * sc + 2 - Math.round(bob), s.width * sc, s.height * sc); } g.restore();
     const bw = m.d.boss ? 32 : 14, by = Math.round(m.y - s.height * sc - 2); g.fillStyle = '#000'; g.fillRect(Math.round(m.x - bw / 2) - 1, by - 1, bw + 2, 4); g.fillStyle = '#e53e3e'; g.fillRect(Math.round(m.x - bw / 2), by, Math.round(bw * m.hp / m.max), 2);
     if (p.target === m) { g.fillStyle = '#ffe066'; const rr = m.d.r + 3; for (let a = 0; a < 6.28; a += .5) g.fillRect(Math.round(m.x + Math.cos(a + T * 2) * rr), Math.round(m.y + Math.sin(a + T * 2) * rr * .5 - 1), 1, 1); } } });
-  dr.push({ y: p.y, f: () => { drawHuman(p.x, p.y, p.face, p.job, p.moving, p.swing, JOBS[p.job].w, p.name); if (p.guard > 0) { g.fillStyle = 'rgba(99,179,255,.35)'; g.fillRect(Math.round(p.x) - 8, Math.round(p.y) - 18, 16, 20); } } });
+  dr.push({ y: p.y, f: () => { drawHuman(p.x, p.y, p.face, p.job, p.moving, p.swing, JOBS[p.job].w, p.name); FX.drawDome(g, p, T); } });
   dr.sort((a, b) => a.y - b.y).forEach(d => d.f());
-  for (const q of projs) { g.fillStyle = q.col; g.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 3, 3); g.fillStyle = '#fff'; g.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); }
+  for (const q of projs) if (!(q.delay > 0)) FX.drawProj(g, q);
   for (const q of parts) { g.globalAlpha = 1 - q.t / q.life; g.fillStyle = q.col; g.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); } g.globalAlpha = 1;
-  g.restore();
+  FX.drawAir(g, T);
+  g.restore(); FX.drawScreen(g, LW, LH);
   // composite: pixel-perfect upscale
   ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cv.width, cv.height); const k = K; ctx.drawImage(lo, 0, 0, LW * k, LH * k);
   // hi-res text overlay
@@ -529,7 +530,7 @@ function hud() {
   const ab = $('#autobtn'); ab.classList.toggle('on', p.auto); ab.innerHTML = `AUTO<br>${p.auto ? 'เปิด' : 'ปิด'}`;
   $('#menugrid [data-a=stats]').classList.toggle('badge', p.pts > 0); $('#menugrid [data-a=skills]').classList.toggle('badge', p.skp > 0 && jobSk().some(skReady));
   $('#menugrid [data-a=quests]').classList.toggle('badge', QUESTS.some(q => (p.q.prog[q.id] || 0) >= q.need && !p.q.claimed[q.id]));
-  pgx.imageSmoothingEnabled = false; pgx.clearRect(0, 0, 52, 52); pgx.drawImage(SPR[p.job], 3, 0, 12, 12, 0, 0, 52, 52);
+  pgx.imageSmoothingEnabled = false; pgx.clearRect(0, 0, 52, 52); pgx.drawImage(SPR[p.job], 3, 6, 20, 20, 0, 0, 52, 52);
   $('#pty-n').textContent = `👑 ${p.name} Lv.${p.lv}`; $('#p-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#p-mp').style.width = p.mp / p.maxMp * 100 + '%';
   $('#online').textContent = `● ${M.bots.length + 1} ผู้เล่นในแมพ (จำลอง)`;
   const tg = p.target && !p.target.dead ? p.target : null; $('#target').classList.toggle('hidden', !tg);
@@ -701,6 +702,8 @@ addEventListener('keydown', e => {
   if (k.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; });
+{ const setMin = m => { $('#chat').classList.toggle('min', m); $('#chmin').textContent = m ? '▴ แชท' : '▾'; try { localStorage.setItem('ef_chmin', m ? '1' : '0'); } catch (e) {} };
+  { const sv = localStorage.getItem('ef_chmin'); setMin(sv === null ? matchMedia('(pointer:coarse)').matches : sv === '1'); } $('#chmin').onclick = e => { e.stopPropagation(); setMin(!$('#chat').classList.contains('min')); }; }
 $('#hud').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !p) return; const a = b.dataset.a;
   if (['bag', 'cards', 'quests', 'settings', 'stats', 'skills', 'elem', 'help', 'boss'].includes(a)) openPanel(a); else if (a === 'gmopen') openPanel('gm'); else if (a === 'menu') { const g = $('#menugrid'); g.classList.toggle('hidden'); $('#menubtn').textContent = g.classList.contains('hidden') ? '▲ เมนู' : '▼ เมนู'; } else if (a === 'untarget') p.target = null; else if (a === 'soon') log(`${b.dataset.n} — เร็วๆ นี้ (ต้องมีเซิร์ฟเวอร์ออนไลน์)`, 'sys'); else if (a === 'auto') p.auto = !p.auto; else if (a === 'slot') { if (lpFired) { lpFired = false; return; } const r = +b.dataset.r, i = +b.dataset.i; if (p.hb[r][i]) hbUse(r, i); else openPicker(r, i, b); } });
 $('#panel-b').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.v); });
@@ -760,7 +763,7 @@ function startGame(pl) {
   let last = performance.now(), acc = 0, hudT = 0;
   const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); render(); hudT -= dt; if (hudT <= 0) { hud(); hudT = .08; if (cur && !['smith', 'shop', 'job'].includes(cur)) {} } requestAnimationFrame(loop); };
   requestAnimationFrame(loop); setInterval(save, 5000); addEventListener('beforeunload', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-  window.__G = { get p() { return p; }, get M() { return M; }, update, render, enterMap, giveExp, recalc, act, openPanel, cam: () => ({ camX, camY, K, LW, LH }), useSkill, barSkills, calcPlayerDmg };
+  window.__G = { get p() { return p; }, get M() { return M; }, update, render, enterMap, giveExp, recalc, act, openPanel, cam: () => ({ camX, camY, K, LW, LH }), useSkill, SK, JOBS, barSkills, calcPlayerDmg };
 }
 addEventListener('resize', () => p && resize());
 const saved = load();
