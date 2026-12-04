@@ -29,3 +29,10 @@ HUD ปรับตามภาพอ้างอิงของ MMORPG แน�
 - **ตารางธาตุและตาราง size เป็นค่าประมาณ** (ยืนยันทิศทางได้ แต่ตัวเลขทุกช่องไม่ได้ตรวจกับต้นฉบับ) · ตีบวกพลาดแล้วลด −1 ไม่ใช่พังไอเทม
 - ไม่มี: ปาร์ตี้/กิลด์/WoE/PvP, คลัง Kafra, สัตว์เลี้ยง/พาหนะ, ระบบคราฟต์, การ์ดบนช่องอุปกรณ์ (ของเราใช้ช่องการ์ดรวม), มอนสเตอร์/ไอเทมระดับหลายพันรายการ
 - **ยังไม่ใช่ออนไลน์จริง** ผู้เล่นอื่นและแชทโลกเป็นบอตจำลอง ต้องเพิ่ม server (WebSocket)
+
+## v5 — classes, items, world
+- **Classes (classes.js):** 6 classes × 2 career paths, each ~45 skill-tree nodes (core skills, modifier nodes, passive stat nodes).
+- **Items (items.js):** 1,300+ item ids (W/A/R/C/E/M/K/S prefixes), 6 rarities, refine +0…+20 with breakage and protection scrolls, random extra options, rune sockets + rune merging, sets with 2/4/6-piece bonuses, consumables/materials/cards.
+- **World (world.js):** 40 maps in 4 regions (each map up to 3072×1920 px), ~115 monsters generated from level curves, 4 hub towns with a warp NPC.
+- `icons.js` (original procedural pixel icons) is drafted but not yet wired in — planned as phase 4 (replace all emoji in UI).
+- Saves use key `eclipse_frontier_v5` (older saves are not compatible).

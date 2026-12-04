@@ -59,37 +59,51 @@ SPR.deadtree = mk(['................', '..b.....b.......', '..bb...bb..b....', '
   { b: '#6b6478' });
 SPR.grave = mk(['................', '.....ssssss.....', '....ssSSSSss....', '....sSssssSs....', '....sSsSSsSs....', '....sSssssSs....', '....sSSSSSSs....', '....ssssssss....'], { s: '#8a8fa0', S: '#aab0c4' });
 SPR.rock = mk(['................', '................', '.....rrrr.......', '...rrRRrrrr.....', '..rrRrrrrrrr....', '..rrrrrrrrrrr...', '...rrrrrrrrr....'], { r: '#8a8a94', R: '#b4b4c0' });
+SPR.bat = mk(['................', '................', '.bb..........bb.', 'bbbb........bbbb', 'bbdbb..bb..bbdbb', 'bbddbbbbbbbbddbb', '.bbddbbbbbbddbb.', '..bbbbebbebbbb..', '...bbbbbbbbbb...', '....bwbbbbwb....', '.....bbbbbb.....', '......bddb......'], { b: '#6a5a8a', d: '#3a2f5a', e: '#ff4a4a', w: '#fff' });
+SPR.spider = mk(['................', '.d............d.', '.dd..dbbbbd..dd.', '..dd.dbeebd.dd..', 'd..ddbbbbbbdd..d', '.dd.dbbbbbbd.dd.', '...dddbbbbddd...', '..d..dbbbbd..d..', '.dd...dbbd...dd.', '.d............d.'], { b: '#5a4a3a', d: '#2f2418', e: '#ff3b3b' });
+SPR.golem = mk(['................', '.....rrrrrr.....', '....rRRrrrrr....', '....rreerreer...', '...rrrrrrrrrrr..', '..rrRRrrrrrrrr..', '.rrrRrrrrrrrrrr.', '.rr.rrrrRrrr.rr.', '.rr.rrrrrrrr.rr.', '.rr.rrrrrrrr.rr.', '.RR..rrrrrr..RR.', '.....rr..rr.....', '....rrr..rrr....', '....rrr..rrr....'], { r: '#8a8a94', R: '#b4b4c0', e: '#ffd24a' });
+SPR.ghost = mk(['................', '.....wwwwww.....', '....wwwwwwww....', '...wwwwwwwwww...', '...wwkkwwkkww...', '...wwkkwwkkww...', '...wwwwwwwwww...', '...wwwwmmwwww...', '...wwwwwwwwww...', '...wwwwwwwwww...', '...ww.wwww.ww...', '....w..ww..w....'], { w: '#cfe8ff', k: '#243a6a', m: '#243a6a' });
+SPR.snake = mk(['................', '.....ssss.......', '....ssssss......', '....sesses......', '....ssssss....w.', '.....ssss.....w.', '......ssssssss..', '..ssssssddddss..', '.ssddssssssss...', '.ssssss.........', '..ssssssssss....', '....dddddddd....'], { s: '#5ab04a', d: '#2f6a2a', e: '#ffec3b', w: '#ff4a6a' });
+SPR.scorpion = mk(['..........cc....', '.........cccc...', '.........c..cc..', '....bbbbb...cc..', '..cbbbbbbb.cc...', '.cc.bbebbebc....', 'cc..bbbbbbb.....', 'c...bdbbbdb.....', '....d.d.d.d.....'], { b: '#b0742e', c: '#7a4a1a', d: '#4a2a0a', e: '#111' });
+SPR.plant = mk(['................', '....pp....pp....', '...pppp..pppp...', '..ppyyppppyypp..', '..ppyyppppyypp..', '...pppp..pppp...', '....pp.gg.pp....', '.......gg.......', '...ll..gg..ll...', '..llll.gg.llll..', '...ll..gg..ll...', '.......gg.......', '......gggg......'], { p: '#e0457a', y: '#ffe14a', g: '#3a8a3a', l: '#4aaa4a' });
+SPR.imp = mk(['..h..........h.', '..hh..aaaa..hh..', '...hh.aaaa.hh...', '....aaaaaaaa....', '....aeeaaeea....', '....aaaaaaaa....', '....aammmmaa....', '...aaaaaaaaaa...', '..waaaaaaaaaaw..', '.ww.aaaaaaaa.ww.', '.w..aa....aa..w.', '....dd....dd....'], { a: '#c0392b', h: '#ffd24a', e: '#ffec3b', m: '#3a0a0a', w: '#7a1a1a', d: '#5a1a1a' });
+SPR.cactus = mk(['....cc..........', '....cc..cc......', '.cc.cc..cc......', '.cc.cc..cc......', '.cccccccc.......', '....cccc........', '....cccc........', '....cccc........', '...cccccc.......'], { c: '#4a9a3a' });
+SPR.pine = mk(['.......p........', '......ppp.......', '.....ppppp......', '......ppp.......', '.....ppppp......', '....ppppppp.....', '.....ppppp......', '....ppppppp.....', '...ppppppppp....', '.......tt.......', '.......tt.......'], { p: '#2f6a4a', t: '#5a3a22' });
+SPR.crystal = mk(['.......c........', '......cCc.......', '......cCc..c....', '..c...cCc.cCc...', '.cCc.ccCcc.cCc..', '.cCcccCCCccCc...', '..cCcCCCCCcc....', '..ccccCCCccc....', '...cccccccc.....'], { c: '#8a6ad8', C: '#cfc0ff' });
+SPR.bigshroom = mk(['................', '....mmmmmmmm....', '..mmmMMmmmmmmm..', '.mmMMmmmmmmMMmm.', '.mmmmmmmmmmmmmm.', '..DDDDDDDDDDDD..', '......ssss......', '......ssss......', '.....ssssss.....'], { m: '#a84ad8', M: '#e0a0ff', D: '#6a2a98', s: '#e9d8b4' });
+SPR.ember = mk(['................', '.....o..........', '....oOo...o.....', '...oOOOo.oOo....', '..rrOOOrrrOr....', '.rrrrOOrrrrrr...', '.rrrrrrrrrrrr...', '..rrrrrrrrrr....'], { r: '#4a2a22', o: '#ff7a1a', O: '#ffd24a' });
+SPR.pillar = mk(['..pppppppppp....', '..PPPPPPPPPP....', '...pPpppppp.....', '...pPpppppp.....', '...pPpppppp.....', '...pPpppppp.....', '...pPpppppp.....', '..pppppppppp....'], { p: '#9a9aa8', P: '#c8c8d4' });
+SPR.palm = mk(['..gg....gg......', '.gggg..gggg.....', '..gggggggg......', '....gggg........', '.....tt.........', '.....tt.........', '.....tt.........', '....tt..........', '....tt..........'], { g: '#3aa23a', t: '#8a5a2a' });
+SPR.flower = mk(['................', '....p..y........', '...pyp.pyp......', '....p...p.......', '....g...g.......', '....gg.g........', '.....ggg........'], { p: '#ff7ab0', y: '#ffe14a', g: '#3a8a3a' });
+SPR.bones = mk(['................', '....w...........', '...www..w.......', '..w.w..www......', '.wwwwwww.w.w....', '..w..w..www.....', '.......w..w.....'], { w: '#e8e4d2' });
 SPR.shadow = (() => { const c = document.createElement('canvas'); c.width = 14; c.height = 6; const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(2, 0, 10, 6); g.fillRect(0, 1, 14, 4); return c; })();
+function recolor(src, hue, sat = 1, lum = 1) { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const q = c.getContext('2d'); q.drawImage(src, 0, 0); const im = q.getImageData(0, 0, c.width, c.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3] || (d[i] < 40 && d[i + 1] < 36 && d[i + 2] < 56)) continue; let r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255; const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2; let h = 0, s = 0;
+    if (mx !== mn) { const df = mx - mn; s = l > .5 ? df / (2 - mx - mn) : df / (mx + mn); h = mx === r ? (gg - b) / df + (gg < b ? 6 : 0) : mx === gg ? (b - r) / df + 2 : (r - gg) / df + 4; h *= 60; }
+    h = (h + hue) % 360; s = Math.min(1, s * sat); const L = Math.min(1, l * lum), q2 = L < .5 ? L * (1 + s) : L + s - L * s, p2 = 2 * L - q2, f = t => { t = (t + 360) % 360; return t < 60 ? p2 + (q2 - p2) * t / 60 : t < 180 ? q2 : t < 240 ? p2 + (q2 - p2) * (240 - t) / 60 : p2; };
+    d[i] = Math.round((s ? f(h + 120) : L) * 255); d[i + 1] = Math.round((s ? f(h) : L) * 255); d[i + 2] = Math.round((s ? f(h - 120) : L) * 255); }
+  q.putImageData(im, 0, 0); return c; }
+for (const k in WORLD.MON) if (!SPR[k]) { const m = WORLD.MON[k]; SPR[k] = m.hue ? recolor(SPR[m.arch] || SPR.goblin, m.hue, 1, m.el === 'dark' ? .8 : 1) : (SPR[m.arch] || SPR.goblin); }
 function tint(src) { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return c; }
 
 /* ================= DATA ================= */
-const JCAP = 60, MAXLV = 40;
+const JCAP = 60, MAXLV = 60;
 const need = lv => Math.round(12 * Math.pow(lv, 1.5));
 const jneed = jl => Math.round(10 * Math.pow(jl, 1.5));
 const STN = ['str', 'agi', 'vit', 'int', 'dex', 'luk'];
 const STD = { str: 'ATK/ดาเมจใกล้ตัว', agi: 'FLEE · ความเร็วโจมตี', vit: 'HP · DEF', int: 'MATK · SP', dex: 'HIT · ATK ไกล · ASPD', luk: 'CRIT · FLEE · ATK' };
 const statCost = v => Math.floor((v - 1) / 10) + 2;
 const ptsGain = lv => Math.floor((lv - 1) / 5) + 3;
-const EL = { neutral: 'ไร้ธาตุ', water: 'น้ำ', earth: 'ดิน', fire: 'ไฟ', wind: 'ลม', holy: 'ศักดิ์สิทธิ์', undead: 'อันเดด' };
+const EL = { neutral: 'ไร้ธาตุ', water: 'น้ำ', earth: 'ดิน', fire: 'ไฟ', wind: 'ลม', holy: 'ศักดิ์สิทธิ์', undead: 'อันเดด', dark: 'ความมืด' };
 const STRONG = { fire: 'earth', earth: 'wind', wind: 'water', water: 'fire' };
 function elMul(a, d) { if (!a || a === 'neutral') return 1; if (a === d) return .5; if (STRONG[a] === d) return 1.5; if (STRONG[d] === a) return .6; if (a === 'holy' && d === 'undead') return 1.6; if (a === 'fire' && d === 'undead') return 1.3; return 1; }
 const SIZEN = { small: 'เล็ก', medium: 'กลาง', large: 'ใหญ่' };
 const WSIZE = { fist: { small: 1, medium: 1, large: 1 }, sword: { small: .75, medium: 1, large: .75 }, bow: { small: 1, medium: 1, large: .75 }, dagger: { small: 1, medium: .75, large: .5 }, staff: { small: 1, medium: 1, large: 1 }, mace: { small: 1, medium: .85, large: .7 } };
 const { SK, JOBS, MODN } = CLS;
-const MON = {
-  jelly:    { n: 'เจลลี่', lv: 1, hp: 40, atk: 6, def: 0, exp: 10, zeny: 6, spd: 14, r: 6, aggro: 0, card: .04, el: 'water', size: 'small' },
-  mushroom: { n: 'เห็ดพิษ', lv: 4, hp: 90, atk: 12, def: 1, exp: 22, zeny: 12, spd: 16, r: 7, aggro: 40, card: .03, el: 'earth', size: 'small' },
-  goblin:   { n: 'ก็อบลิน', lv: 8, hp: 260, atk: 26, def: 4, exp: 46, zeny: 28, spd: 26, r: 7, aggro: 70, card: .03, el: 'earth', size: 'medium' },
-  wolf:     { n: 'หมาป่า', lv: 12, hp: 520, atk: 46, def: 8, exp: 85, zeny: 45, spd: 42, r: 8, aggro: 90, card: .025, el: 'neutral', size: 'medium' },
-  skeleton: { n: 'โครงกระดูก', lv: 16, hp: 1000, atk: 80, def: 14, exp: 140, zeny: 80, spd: 24, r: 7, aggro: 80, card: .02, el: 'undead', size: 'medium' },
-  lord:     { n: 'Crypt Lord', lv: 20, hp: 15000, atk: 150, def: 20, exp: 2500, zeny: 3000, spd: 28, r: 15, aggro: 120, card: .15, boss: true, el: 'undead', size: 'large' },
-};
-for (const k in MON) { const m = MON[k]; m.flee = Math.round(10 + m.lv * 2.5); m.hit = 120 + m.lv * 3; m.mdef = Math.min(60, m.lv * .5); }
-const CARDS = {
-  jelly: { n: 'การ์ดเจลลี่', e: { hp: 8 } }, mushroom: { n: 'การ์ดเห็ดพิษ', e: { mp: 12 } },
-  goblin: { n: 'การ์ดก็อบลิน', e: { dmgM: 10 } }, wolf: { n: 'การ์ดหมาป่า', e: { crit: 4 } },
-  skeleton: { n: 'การ์ดโครงกระดูก', e: { def: 6 } }, lord: { n: 'การ์ด Crypt Lord', e: { atk: 12, dmgL: 15 } },
-};
+const MON = WORLD.MON; for (const k in MON) { const m = MON[k]; m.flee = Math.round(10 + m.lv * 2.5); m.hit = 120 + m.lv * 3; m.mdef = Math.min(60, m.lv * .5); }
+const CARDS = {}; { const EFS_ = [{ hp: 8 }, { mp: 12 }, { dmgM: 10 }, { crit: 4 }, { def: 6 }, { atk: 6 }, { exp: 5 }, { drop: 5 }, { dmgS: 10 }, { dmgL: 10 }, { hp: 6, def: 3 }, { atk: 4, crit: 2 }]; let ci = 0;
+  for (const k in MON) { const m = MON[k], sc = 1 + m.lv / 45, base = EFS_[ci++ % EFS_.length], e = {}; for (const q in base) e[q] = +(base[q] * (q === 'def' ? 1 + m.lv / 30 : sc)).toFixed(1); CARDS[k] = { n: 'การ์ด' + m.n.replace(/\s*\(.*\)/, ''), e: m.boss ? { atk: 8 + m.lv / 8 | 0, dmgL: 10 + m.lv / 4 | 0 } : e }; }
+  CARDS.lord.e = { atk: 12, dmgL: 15 }; }
 const EFN = { hp: 'HP', mp: 'MP', atk: 'ATK', crit: 'CRIT', def: 'DEF', exp: 'EXP', drop: 'DROP', dmgS: 'ดาเมจ vs เล็ก', dmgM: 'ดาเมจ vs กลาง', dmgL: 'ดาเมจ vs ใหญ่' };
 const effTxt = (e, m = 1) => Object.entries(e).map(([k, v]) => `${EFN[k]} +${+(v * m).toFixed(1)}${k === 'def' ? '' : '%'}`).join(' ');
 ITM.reg(MON);
@@ -105,20 +119,11 @@ function addItem(inst) { const d = DB[inst.id]; if (d.stack) { const ex = p.item
 const giveId = (id, n = 1) => { const it = ITM.mk(id); if (it.qty !== undefined) it.qty = n; return addItem(it); };
 const potList = () => p.items.filter(i => DB[i.id].cat === 'potion' && (DB[i.id].use.k === 'hp' || DB[i.id].use.k === 'both')).sort((a, b) => DB[a.id].use.v - DB[b.id].use.v);
 const nPot = () => potList().reduce((a, i) => a + i.qty, 0);
-const MAPS = {
-  town: { n: 'เมืองเอคลิปส์', rec: 'ปลอดภัย', c: ['#4f8f3f', '#468339'], mons: [], portals: [{ x: 1000, y: 320, to: 'field1', tx: 40, ty: 320, label: 'ทุ่งเจลลี่' }] },
-  field1: { n: 'ทุ่งเจลลี่', rec: 'Lv 1-8', c: ['#4f9a43', '#468c3b'], mons: [['jelly', 16], ['mushroom', 8]],
-    portals: [{ x: 24, y: 320, to: 'town', tx: 970, ty: 320, label: 'เมือง' }, { x: 1000, y: 320, to: 'field2', tx: 40, ty: 320, label: 'ป่าก็อบลิน' }] },
-  field2: { n: 'ป่าก็อบลิน', rec: 'Lv 8-16', c: ['#3a7a3a', '#337033'], mons: [['goblin', 14], ['wolf', 8]],
-    portals: [{ x: 24, y: 320, to: 'field1', tx: 970, ty: 320, label: 'ทุ่งเจลลี่' }, { x: 1000, y: 320, to: 'crypt', tx: 40, ty: 320, label: 'สุสาน' }] },
-  crypt: { n: 'สุสานราชา', rec: 'Lv 16+ · บอส', c: ['#3b3a4f', '#34334a'], mons: [['skeleton', 10], ['lord', 1]],
-    portals: [{ x: 24, y: 320, to: 'field2', tx: 970, ty: 320, label: 'ป่าก็อบลิน' }] },
-};
-const MW = 1024, MH = 640;
+const MAPS = WORLD.MAPS, REGIONS = WORLD.REGIONS, HUB = WORLD.HUB; let MW = 1024, MH = 640;
 const NPCS = [
   { id: 'shop', x: 380, y: 215, look: 'npc1', label: 'ร้านค้า' }, { id: 'smith', x: 512, y: 215, look: 'npc2', label: 'ช่างตีเหล็ก' },
   { id: 'job', x: 644, y: 215, look: 'npc3', label: 'ครูฝึก' }, { id: 'quest', x: 430, y: 440, look: 'npc4', label: 'กระดานภารกิจ' },
-  { id: 'heal', x: 600, y: 440, look: 'npc5', label: 'หมอ (ฟรี)' },
+  { id: 'heal', x: 600, y: 440, look: 'npc5', label: 'หมอ (ฟรี)' }, { id: 'warp', x: 515, y: 440, look: 'npc3', label: 'ช่างวาร์ป' },
 ];
 const QUESTS = [
   { id: 'k20', t: 'ปราบมอนสเตอร์ 20 ตัว', need: 20, ev: 'kill', rew: { zeny: 400, potions: 3 } },
@@ -140,7 +145,7 @@ let floaters = [], parts = [], projs = [], muted = false, timers = []; const lat
 function newPlayer(name, job = 'warrior') {
   job = JOBS[job] ? job : 'warrior'; const wt = ITM.ORDER.find(i => DB[i].slot === 'weapon' && DB[i].cls[0] === job && DB[i].tier === 0), wg = job === 'warrior' || job === 'cleric' ? 'heavy' : job === 'mage' ? 'light' : 'medium', body = ITM.ORDER.find(i => DB[i].slot === 'body' && DB[i].wgt === wg && DB[i].tier === 0);
   const pl = { name, job, build: 0, buffs: {}, cb: {}, shieldHp: 0, lv: 1, exp: 0, jlv: 1, jexp: 0, pts: 24, ptsAll: 24, skp: 1, skpAll: 1, st: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, skl: {}, autoStat: true, autoSkill: true,
-    hp: 60, mp: 20, zeny: 300, map: 'town', x: 512, y: 330, items: [], uid: 1, eq: {}, bagMax: 100, prot: false,
+    hp: 60, mp: 20, zeny: 300, map: 'town', x: 768, y: 540, items: [], uid: 1, eq: {}, bagMax: 100, prot: false,
     cards: {}, slots: [], q: { day: '', prog: {}, claimed: {} }, streak: { last: '', n: 0 }, last: Date.now(), auto: true, autoPot: true, kills: 0 };
   const w = ITM.mk(wt), b = ITM.mk(body); w.uid = pl.uid++; b.uid = pl.uid++; w.aff = []; b.aff = []; pl.items.push(w, b); pl.eq.weapon = w.uid; pl.eq.body = b.uid;
   const pt = ITM.mk(POT1, { qty: 10 }); pt.uid = pl.uid++; pl.items.push(pt); return pl;
@@ -237,43 +242,40 @@ function burst(x, y, col, n = 6, sp = 40) { for (let i = 0; i < n; i++) { const 
 
 /* ================= MAP ================= */
 function buildGround(id) {
-  const m = MAPS[id], c = document.createElement('canvas'); c.width = MW; c.height = MH; const q = c.getContext('2d'), r = rng(id.length * 7919 + 13);
+  const m = MAPS[id], T_ = WORLD.TH[m.theme], c = document.createElement('canvas'); c.width = MW; c.height = MH; const q = c.getContext('2d'), r = rng(id.length * 7919 + 13), cy = MH / 2 | 0;
   for (let ty = 0; ty < MH / 16; ty++) for (let tx = 0; tx < MW / 16; tx++) {
-    q.fillStyle = m.c[(tx + ty) % 2 ? 0 : 1]; q.fillRect(tx * 16, ty * 16, 16, 16);
-    for (let i = 0; i < 5; i++) { q.fillStyle = r() < .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.09)'; q.fillRect(tx * 16 + ri(0, 14), ty * 16 + ri(0, 14), ri(1, 2), 1); }
-    if (id !== 'crypt' && r() < .12) { q.fillStyle = '#2f7a2c'; const x = tx * 16 + ri(2, 12), y = ty * 16 + ri(3, 12); q.fillRect(x, y, 1, 3); q.fillRect(x + 2, y + 1, 1, 2); }
-    if (id === 'crypt' && r() < .1) { q.fillStyle = 'rgba(0,0,0,.35)'; const x = tx * 16 + ri(1, 10), y = ty * 16 + ri(1, 12); q.fillRect(x, y, ri(3, 6), 1); q.fillRect(x + 2, y + 1, 1, 3); }
-  }
+    q.fillStyle = T_.c[(tx + ty) % 2 ? 0 : 1]; q.fillRect(tx * 16, ty * 16, 16, 16);
+    for (let i = 0; i < 3; i++) { q.fillStyle = r() < .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.09)'; q.fillRect(tx * 16 + ri(0, 14), ty * 16 + ri(0, 14), ri(1, 2), 1); }
+    if (T_.tuft && r() < .1) { q.fillStyle = T_.tuft; const x = tx * 16 + ri(2, 12), y = ty * 16 + ri(3, 12); q.fillRect(x, y, 1, 3); q.fillRect(x + 2, y + 1, 1, 2); }
+    else if (!T_.tuft && r() < .06) { q.fillStyle = 'rgba(0,0,0,.3)'; const x = tx * 16 + ri(1, 10), y = ty * 16 + ri(1, 12); q.fillRect(x, y, ri(3, 6), 1); q.fillRect(x + 2, y + 1, 1, 3); } }
+  // cosmetic blots: ponds / lava / patches
+  const blob = (bx, by, rad, col, kind) => { for (let a = 0; a < 6.3; a += .1) { const rr = rad * (.75 + .25 * Math.sin(a * 3 + bx)); for (let k = 0; k < rr; k += 3) { q.fillStyle = col; q.fillRect(bx + Math.cos(a) * k - 2, by + Math.sin(a) * k * .62 - 2, 5, 5); } }
+    if (kind === 'pond' || kind === 'lava') { q.fillStyle = kind === 'lava' ? 'rgba(255,230,120,.35)' : 'rgba(255,255,255,.18)'; for (let i = 0; i < rad / 6; i++) q.fillRect(bx + ri(-rad * .6, rad * .6), by + ri(-rad * .3, rad * .3), ri(3, 8), 1); q.fillStyle = kind === 'lava' ? 'rgba(80,20,0,.5)' : 'rgba(0,30,60,.25)'; for (let a = 0; a < 6.3; a += .12) q.fillRect(bx + Math.cos(a) * rad * .8, by + Math.sin(a) * rad * .5, 3, 2); } };
+  const area = MW * MH / 1e6; if (!m.town) T_.blots.forEach(([col, n, r0, r1, kind]) => { for (let i = 0; i < Math.round(n * area / 3); i++) { const bx = ri(80, MW - 80), by = ri(60, MH - 60); if (Math.abs(by - cy) < (r1 * .6 + 40) || bx < 160 || bx > MW - 160) continue; blob(bx, by, ri(r0, r1), col, kind); M_blots.push({ x: bx, y: by, r: r1 * .5, kind }); } });
   const path = (x, y, w, h, col) => { for (let yy = y; yy < y + h; yy += 8) for (let xx = x; xx < x + w; xx += 8) { q.fillStyle = col[((xx + yy) / 8 | 0) % 2]; q.fillRect(xx, yy, 8, 8); if (r() < .3) { q.fillStyle = 'rgba(0,0,0,.12)'; q.fillRect(xx + ri(0, 6), yy + ri(0, 6), 2, 1); } } };
-  if (id === 'town') { path(0, 304, MW, 32, ['#b59b72', '#a98f66']); path(240, 120, 544, 420, ['#9a9aa8', '#8f8f9e']); q.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 240; x < 784; x += 32) q.fillRect(x, 120, 1, 420); for (let y = 120; y < 540; y += 16) q.fillRect(240, y, 544, 1);
-    // fountain
-    for (let a = 0; a < 6.28; a += .08) for (let rr = 0; rr < 22; rr += 2) { q.fillStyle = rr > 18 ? '#c9c9d6' : rr > 3 ? '#4aa3df' : '#9fd8ff'; q.fillRect(512 + Math.cos(a) * rr - 1, 330 + Math.sin(a) * rr * .7 - 1, 2, 2); } }
-  else if (id === 'field1' || id === 'field2') path(0, 304, MW, 32, ['#a78d64', '#9c825a']);
-  else { path(0, 304, 120, 32, ['#555468', '#4c4b60']); for (let a = 0; a < 6.28; a += .05) { q.fillStyle = '#7a5bbd'; q.fillRect(700 + Math.cos(a) * 90, 320 + Math.sin(a) * 90, 2, 2); q.fillRect(700 + Math.cos(a) * 60, 320 + Math.sin(a) * 60, 2, 2); } }
+  path(0, cy - 16, MW, 32, T_.path);
+  if (m.town) { const ox = (MW - 1024) / 2 | 0, oy = (MH - 640) / 2 | 0; path(ox + 240, oy + 120, 544, 420, ['#9a9aa8', '#8f8f9e']); q.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 240; x < 784; x += 32) q.fillRect(ox + x, oy + 120, 1, 420); for (let y = 120; y < 540; y += 16) q.fillRect(ox + 240, oy + y, 544, 1);
+    for (let a = 0; a < 6.28; a += .08) for (let rr = 0; rr < 22; rr += 2) { q.fillStyle = rr > 18 ? '#c9c9d6' : rr > 3 ? '#4aa3df' : '#9fd8ff'; q.fillRect(ox + 512 + Math.cos(a) * rr - 1, oy + 330 + Math.sin(a) * rr * .7 - 1, 2, 2); } }
+  if (m.boss) { const bx = MW * .72 | 0; for (let a = 0; a < 6.28; a += .04) { q.fillStyle = '#7a5bbd'; q.fillRect(bx + Math.cos(a) * 130, cy + Math.sin(a) * 130, 2, 2); q.fillRect(bx + Math.cos(a) * 80, cy + Math.sin(a) * 80, 2, 2); } }
   return c;
 }
+let M_blots = [];
 function enterMap(id, x, y) {
-  p.map = id; p.x = x; p.y = y; p.target = null; p.moveTo = null; p.goNpc = null; projs = []; floaters = []; parts = []; timers = []; FX.reset();
-  const d = MAPS[id], r = rng(id.length * 31 + 5);
-  M = { id, d, ground: buildGround(id), mons: [], tele: [], decor: [], bots: [], botT: 0 };
-  // decor
-  const n = id === 'town' ? 0 : 55;
-  for (let i = 0; i < n; i++) {
-    const dx = ri(20, MW - 20), dy = ri(20, MH - 10); if (Math.abs(dy - 320) < 34 || dx < 60 || dx > MW - 60) continue;
-    if (id === 'crypt') M.decor.push({ k: r() < .55 ? 'grave' : r() < .5 ? 'deadtree' : 'rock', x: dx, y: dy });
-    else M.decor.push({ k: r() < .75 ? 'tree' : 'rock', x: dx, y: dy });
-  }
-  if (id === 'town') for (let i = 0; i < 10; i++) M.decor.push({ k: 'tree', x: ri(20, 220), y: ri(20, 600) }), M.decor.push({ k: 'tree', x: ri(800, 1000), y: ri(20, 600) });
+  const d = MAPS[id]; MW = d.w; MH = d.h; M_blots = []; p.map = id; (p.seen = p.seen || {})[id] = 1; p.x = clamp(x, 8, MW - 8); p.y = clamp(y, 14, MH - 4); p.target = null; p.moveTo = null; p.goNpc = null; projs = []; floaters = []; parts = []; timers = []; FX.reset();
+  const r = rng(id.length * 31 + 5), ground = buildGround(id), cy = MH / 2;
+  M = { id, d, ground, mons: [], tele: [], decor: [], bots: [], botT: 0, npcs: d.town ? NPCS.map(n => ({ ...n, x: n.x + (MW - 1024) / 2, y: n.y + (MH - 640) / 2 })) : [], blots: M_blots };
+  const T_ = WORLD.TH[d.theme], tot = T_.dec.reduce((a, b) => a + b[1], 0), pickD = () => { let q = r() * tot; for (const [k, w] of T_.dec) { q -= w; if (q <= 0) return k; } return T_.dec[0][0]; };
+  const n = Math.round(MW * MH / 11000 * (d.town ? .25 : 1));
+  for (let i = 0; i < n; i++) { const dx = ri(20, MW - 20), dy = ri(20, MH - 10); if (Math.abs(dy - cy) < 34 || dx < 60 || dx > MW - 60) continue; if (d.town && dx > (MW - 1024) / 2 + 220 && dx < (MW + 1024) / 2 - 220 && dy > (MH - 640) / 2 + 100 && dy < (MH + 640) / 2 - 90) continue; if (M.blots.some(b => b.kind !== 'patch' && Math.hypot(dx - b.x, (dy - b.y) * 1.5) < b.r)) continue; M.decor.push({ k: pickD(), x: dx, y: dy }); }
   M.decor.sort((a, b) => a.y - b.y);
   d.mons.forEach(([t, c]) => { for (let i = 0; i < c; i++) spawn(t); });
-  // bots (simulated online players)
-  const bn = id === 'town' ? 7 : 4;
-  for (let i = 0; i < bn; i++) M.bots.push({ name: pick(BOT_NAMES) + ri(1, 99), look: pick(['b1', 'b2', 'b3']), x: ri(150, 870), y: ri(120, 520), tx: 0, ty: 0, w: rnd(0, 3), face: 1, fr: 0 });
-  log(`เข้าสู่ <b>${d.n}</b> (${d.rec})`, 'sys');
+  const bn = d.town ? 8 : 4;
+  for (let i = 0; i < bn; i++) M.bots.push({ name: pick(BOT_NAMES) + ri(1, 99), look: pick(['b1', 'b2', 'b3']), x: ri(150, MW - 150), y: ri(120, MH - 120), tx: 0, ty: 0, w: rnd(0, 3), face: 1, fr: 0 });
+  log(`เข้าสู่ <b>${d.n}</b> (${d.rec}) · ${REGIONS[d.region].n}`, 'sys');
 }
 function spawn(t, nearP) {
-  const d = MON[t]; let x, y;
-  if (d.boss) { x = 700; y = 320; } else do { x = ri(110, MW - 110); y = ri(30, MH - 20); } while (Math.abs(y - 320) < 24 || (nearP && dist({ x, y }, p) < 100));
+  const d = MON[t]; let x, y, tries = 0;
+  if (d.boss) { x = MW * .72; y = MH / 2; } else do { x = ri(110, MW - 110); y = ri(30, MH - 20); tries++; } while ((Math.abs(y - MH / 2) < 24 || (nearP && dist({ x, y }, p) < 100) || (M.blots && M.blots.some(b => b.kind !== 'patch' && Math.hypot(x - b.x, (y - b.y) * 1.5) < b.r))) && tries < 30);
   const m = { t, d, x, y, hx: x, hy: y, hp: d.hp, max: d.hp, dead: false, rt: 0, cd: rnd(0, 1), agg: 0, slow: 0, flash: 0, w: rnd(0, 4), wx: x, wy: y, face: 1, st: 'chase', ct: 3, phase2: false };
   M.mons.push(m); return m;
 }
@@ -345,7 +347,7 @@ function hurt(d, src) {
   if (p.shieldHp > 0) { const a = Math.min(p.shieldHp, d); p.shieldHp -= a; d -= a; if (a) floater(p.x, p.y - 28, '🛡-' + a, '#9fd0ff'); }
   if (src && src.hp > 0 && p.reflect > 0) { const rd = Math.max(1, Math.round(full * p.reflect / 100)); src.hp -= rd; src.flash = .1; floater(src.x, src.y - 12, rd, '#ffd0a0'); if (src.hp <= 0) kill(src); }
   if (d <= 0) return; p.hp -= d; p.hurtT = 4; floater(p.x, p.y - 20, '-' + d, '#ff6b6b'); beep(140, .08, 'sawtooth'); burst(p.x, p.y - 6, '#e53e3e', 4);
-  if (p.hp <= 0) { log('คุณพ่ายแพ้... ฟื้นที่เมือง', 'bad'); p.hp = Math.round(p.maxHp * .5); enterMap('town', 512, 380); }
+  if (p.hp <= 0) { log('คุณพ่ายแพ้... ฟื้นที่เมือง', 'bad'); p.hp = Math.round(p.maxHp * .5); goHub(); }
 }
 function monHit(m) {
   if (Math.random() * 100 >= clamp(80 + m.d.hit - p.flee, 5, 95)) { floater(p.x, p.y - 20, 'MISS', '#aaa'); return; }
@@ -386,6 +388,7 @@ function autoCast(t) {
     if (useSkill(id, true)) return; }
 }
 function autoHeal() { if (p.hp < p.maxHp * .55) for (const id of barSkills().slice().reverse()) if (SK[id].type === 'heal' && useSkill(id, true)) return; }
+function goHub() { const reg = MAPS[p.map] ? MAPS[p.map].region : 0, h = MAPS[HUB[reg]]; enterMap(h.id, h.w / 2, h.h / 2 + 70); p.portalCd = 1.5; }
 function usePotion() { if (p.hp >= p.maxHp || p.potCd > 0) return; const L = potList(); if (!L.length) return; const miss = p.maxHp - p.hp, it = L.find(i => DB[i.id].use.v * (1 + p.potP / 100) >= miss * .6 || (DB[i.id].use.k === 'both' && DB[i.id].use.v >= miss * .6)) || L[L.length - 1];
   const u = DB[it.id].use, h = Math.round(u.v * (1 + p.potP / 100)); takeItem(it); p.potCd = 2; p.hp = Math.min(p.maxHp, p.hp + h); if (u.k === 'both') p.mp = Math.min(p.maxMp, p.mp + Math.round(h * .6)); floater(p.x, p.y - 22, '+' + h, '#68d391'); burst(p.x, p.y - 8, '#68d391', 8); beep(700, .1, 'triangle'); }
 
@@ -411,12 +414,12 @@ function update(dt) {
   } else {
     p.target = null;
     if (p.moveTo) { p.moving = true; if (stepTo(p, p.moveTo.x, p.moveTo.y, p.spd, dt)) p.moveTo = null; }
-    else if (p.auto && !p.autoPause && M.d.mons.length) { const t = nearest(260); if (t) p.target = t; }
+    else if (p.auto && !p.autoPause && M.d.mons.length) { const t = nearest(260); if (t) p.target = t; else if (p.roam !== false) { const f = nearest(5000); if (f) { p.moving = true; p.face = f.x >= p.x ? 1 : -1; stepTo(p, f.x, f.y, p.spd, dt); } } }
   }
   if (p.autoPot && p.hp < p.maxHp * (p.potPct || 40) / 100) usePotion(); if (p.auto) autoHeal();
   p.x = clamp(p.x, 8, MW - 8); p.y = clamp(p.y, 14, MH - 4);
   // npc / portal
-  if (M.id === 'town') for (const n of NPCS) if (p.goNpc === n.id && dist(p, { x: n.x, y: n.y + 12 }) < 26) { p.goNpc = null; p.moveTo = null; openNpc(n.id); }
+  if (M.d.town) for (const n of M.npcs) if (p.goNpc === n.id && dist(p, { x: n.x, y: n.y + 12 }) < 26) { p.goNpc = null; p.moveTo = null; openNpc(n.id); }
   for (const pt of M.d.portals) if (dist(p, pt) < 14 && !p.portalCd) { p.portalCd = 1.5; enterMap(pt.to, pt.tx, pt.ty); return; }
   p.portalCd = Math.max(0, (p.portalCd || 0) - dt);
   // projectiles
@@ -436,19 +439,19 @@ function update(dt) {
     if (tl.k === 'c') { if (dist(p, tl) < tl.r) hurt(tl.dmg); burst(tl.x, tl.y, '#ff7043', 14, 60); }
     else { const L = Math.hypot(tl.x2 - tl.x, tl.y2 - tl.y), t = clamp(((p.x - tl.x) * (tl.x2 - tl.x) + (p.y - tl.y) * (tl.y2 - tl.y)) / (L * L), 0, 1); if (Math.hypot(p.x - (tl.x + (tl.x2 - tl.x) * t), p.y - (tl.y + (tl.y2 - tl.y) * t)) < tl.w) hurt(tl.dmg); if (tl.boss && !tl.boss.dead) { tl.boss.x = clamp(tl.x2, 20, MW - 20); tl.boss.y = clamp(tl.y2, 20, MH - 10); burst(tl.boss.x, tl.boss.y, '#ff7043', 10, 50); } } } }
   // bots
-  for (const b of M.bots) { b.w += dt; b.fr += dt; if (b.w > 0) { if (!b.mv) { b.tx = clamp(b.x + rnd(-80, 80), 120, 900); b.ty = clamp(b.y + rnd(-60, 60), 100, 540); b.mv = true; } if (stepTo(b, b.tx, b.ty, 22, dt)) { b.mv = false; b.w = -rnd(1, 4); } } }
+  for (const b of M.bots) { b.w += dt; b.fr += dt; if (b.w > 0) { if (!b.mv) { b.tx = clamp(b.x + rnd(-80, 80), 120, MW - 120); b.ty = clamp(b.y + rnd(-60, 60), 100, MH - 100); b.mv = true; } if (stepTo(b, b.tx, b.ty, 22, dt)) { b.mv = false; b.w = -rnd(1, 4); } } }
   M.botT -= dt; if (M.botT < 0) { M.botT = rnd(10, 22); const b = pick(M.bots); if (b) chat(b.name, pick(BOT_SAY), Math.random() < .7 ? 'w' : 'n'); }
   // floaters / parts
   for (const f of floaters) f.t += dt; floaters = floaters.filter(f => f.t < 1);
   for (const q of parts) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 60 * dt; } parts = parts.filter(q => q.t < q.life);
 }
 function bossAI(b, dt, sp, d) {
-  if (!b.phase2 && b.hp < b.max * .5) { b.phase2 = true; log('Crypt Lord: "ลุกขึ้นมา ทหารของข้า!"', 'bad'); for (let i = 0; i < 3; i++) { const s = spawn('skeleton'); s.temp = true; s.x = b.x + rnd(-30, 30); s.y = b.y + rnd(-20, 20); s.agg = 10; } }
+  if (!b.phase2 && b.hp < b.max * .5) { b.phase2 = true; log(b.d.n + ': "ลุกขึ้นมา ทหารของข้า!"', 'bad'); for (let i = 0; i < 3; i++) { const s = spawn(MAPS[M.id].mons.find(q => !MON[q[0]].boss)[0]); s.temp = true; s.x = b.x + rnd(-30, 30); s.y = b.y + rnd(-20, 20); s.agg = 10; } }
   if (b.st === 'chase') { b.ct -= dt;
     if (b.agg > 0) { if (d > b.d.r + 10) stepTo(b, p.x, p.y, sp, dt); else if (b.cd <= 0) { b.cd = 1.8; monHit(b); } }
     if (b.ct <= 0 && b.agg > 0) { b.ct = rnd(3, 5); b.st = 'cast'; b.cast = 1.2;
-      if (Math.random() < .5) { const n = b.phase2 ? 3 : 1; for (let i = 0; i < n; i++) M.tele.push({ k: 'c', x: clamp(p.x + (i ? rnd(-50, 50) : 0), 10, MW - 10), y: clamp(p.y + (i ? rnd(-40, 40) : 0), 10, MH - 10), r: 36, t: 0, dur: 1.2, dmg: 260 }); }
-      else { const a = Math.atan2(p.y - b.y, p.x - b.x); M.tele.push({ k: 'l', x: b.x, y: b.y, x2: b.x + Math.cos(a) * 140, y2: b.y + Math.sin(a) * 140, w: 12, t: 0, dur: 1.2, dmg: 220, boss: b }); } } }
+      if (Math.random() < .5) { const n = b.phase2 ? 3 : 1; for (let i = 0; i < n; i++) M.tele.push({ k: 'c', x: clamp(p.x + (i ? rnd(-50, 50) : 0), 10, MW - 10), y: clamp(p.y + (i ? rnd(-40, 40) : 0), 10, MH - 10), r: 36, t: 0, dur: 1.2, dmg: Math.round(b.d.atk * 1.7) }); }
+      else { const a = Math.atan2(p.y - b.y, p.x - b.x); M.tele.push({ k: 'l', x: b.x, y: b.y, x2: b.x + Math.cos(a) * 140, y2: b.y + Math.sin(a) * 140, w: 12, t: 0, dur: 1.2, dmg: Math.round(b.d.atk * 1.45), boss: b }); } } }
   else { b.cast -= dt; if (b.cast <= 0) b.st = 'chase'; }
 }
 
@@ -489,13 +492,13 @@ function render() {
   // portals
   for (const pt of M.d.portals) { for (let i = 0; i < 12; i++) { const a = T * 2 + i * .52, rr = 9 + (i % 3); g.fillStyle = i % 2 ? '#b794f4' : '#76e4f7'; g.fillRect(Math.round(pt.x + Math.cos(a) * rr), Math.round(pt.y + Math.sin(a) * rr * .8 - 4), 2, 2); } g.fillStyle = 'rgba(160,120,255,.35)'; g.fillRect(pt.x - 6, pt.y - 10, 12, 12); }
   // town buildings
-  if (M.id === 'town') for (const n of NPCS) { const hx = n.x - 18, hy = n.y - 40; g.fillStyle = '#c9a66b'; g.fillRect(hx, hy + 14, 36, 22); g.fillStyle = '#8b3a3a'; for (let i = 0; i < 12; i++) g.fillRect(hx - 3 + i, hy + 14 - i, 42 - i * 2, 1 + 0); g.fillStyle = '#a54a4a'; g.fillRect(hx - 2, hy + 2, 40, 12); g.fillStyle = '#6b3a1f'; g.fillRect(hx + 14, hy + 24, 8, 12); g.fillStyle = '#ffe9a8'; g.fillRect(hx + 4, hy + 20, 6, 6); g.fillRect(hx + 26, hy + 20, 6, 6); g.fillStyle = OUT; g.fillRect(hx - 3, hy + 36, 42, 1); }
+  if (M.d.town) for (const n of M.npcs) { const hx = n.x - 18, hy = n.y - 40; g.fillStyle = '#c9a66b'; g.fillRect(hx, hy + 14, 36, 22); g.fillStyle = '#8b3a3a'; for (let i = 0; i < 12; i++) g.fillRect(hx - 3 + i, hy + 14 - i, 42 - i * 2, 1 + 0); g.fillStyle = '#a54a4a'; g.fillRect(hx - 2, hy + 2, 40, 12); g.fillStyle = '#6b3a1f'; g.fillRect(hx + 14, hy + 24, 8, 12); g.fillStyle = '#ffe9a8'; g.fillRect(hx + 4, hy + 20, 6, 6); g.fillRect(hx + 26, hy + 20, 6, 6); g.fillStyle = OUT; g.fillRect(hx - 3, hy + 36, 42, 1); }
   // y-sorted drawables
   FX.drawGround(g); const dr = [];
   for (const d of M.decor) if (d.x > camX - 20 && d.x < camX + LW + 20 && d.y > camY - 10 && d.y < camY + LH + 30) dr.push({ y: d.y, f: () => drawSpr(SPR[d.k], d.x, d.y) });
-  if (M.id === 'town') for (const n of NPCS) dr.push({ y: n.y + 12, f: () => drawHuman(n.x, n.y + 12, 1, n.look, false, 0, null) });
+  if (M.d.town) for (const n of M.npcs) dr.push({ y: n.y + 12, f: () => drawHuman(n.x, n.y + 12, 1, n.look, false, 0, null) });
   for (const b of M.bots) dr.push({ y: b.y, f: () => drawHuman(b.x, b.y, b.face, b.look, b.mv, 0, null) });
-  for (const m of M.mons) if (!m.dead) dr.push({ y: m.y, f: () => { const bob = Math.sin(m.w * (m.t === 'jelly' ? 6 : 4)) * (m.t === 'jelly' ? 1.5 : .6); const s = SPR[m.t]; const sc = m.d.boss ? 2 : 1; g.save(); g.translate(Math.round(m.x), Math.round(m.y)); g.drawImage(SPR.shadow, -7 * sc, -3 * sc, 14 * sc, 6 * sc); if (m.face < 0 || (m.agg > 0 && p.x < m.x)) g.scale(-1, 1); g.drawImage(s, -s.width * sc / 2, -s.height * sc + 2 - Math.round(bob), s.width * sc, s.height * sc); if (m.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6; g.drawImage(tinted(m.t), -s.width * sc / 2, -s.height * sc + 2 - Math.round(bob), s.width * sc, s.height * sc); } g.restore();
+  for (const m of M.mons) if (!m.dead) dr.push({ y: m.y, f: () => { const bob = Math.sin(m.w * (m.d.arch === 'jelly' ? 6 : 4)) * (m.d.arch === 'jelly' ? 1.5 : .6); const s = SPR[m.t]; const sc = m.d.boss ? 2 : 1; g.save(); g.translate(Math.round(m.x), Math.round(m.y)); g.drawImage(SPR.shadow, -7 * sc, -3 * sc, 14 * sc, 6 * sc); if (m.face < 0 || (m.agg > 0 && p.x < m.x)) g.scale(-1, 1); g.drawImage(s, -s.width * sc / 2, -s.height * sc + 2 - Math.round(bob), s.width * sc, s.height * sc); if (m.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6; g.drawImage(tinted(m.t), -s.width * sc / 2, -s.height * sc + 2 - Math.round(bob), s.width * sc, s.height * sc); } g.restore();
     const bw = m.d.boss ? 32 : 14, by = Math.round(m.y - s.height * sc - 2); g.fillStyle = '#000'; g.fillRect(Math.round(m.x - bw / 2) - 1, by - 1, bw + 2, 4); g.fillStyle = '#e53e3e'; g.fillRect(Math.round(m.x - bw / 2), by, Math.round(bw * m.hp / m.max), 2);
     if (p.target === m) { g.fillStyle = '#ffe066'; const rr = m.d.r + 3; for (let a = 0; a < 6.28; a += .5) g.fillRect(Math.round(m.x + Math.cos(a + T * 2) * rr), Math.round(m.y + Math.sin(a + T * 2) * rr * .5 - 1), 1, 1); } } });
   dr.push({ y: p.y, f: () => { drawHuman(p.x, p.y, p.face, p.job, p.moving, p.swing, JOBS[p.job].w, p.name); FX.drawDome(g, p, T); } });
@@ -512,7 +515,7 @@ function render() {
   const lab = (s, x, y, bg, fg, size) => { ctx.font = `bold ${size * (STG * DPR)}px system-ui,sans-serif`; const w = ctx.measureText(s).width + 10 * (STG * DPR), h = (size + 6) * (STG * DPR), r = 4 * (STG * DPR); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h * .76, w, h, r); else ctx.rect(x - w / 2, y - h * .76, w, h); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = (STG * DPR); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke(); ctx.fillStyle = fg; ctx.fillText(s, x, y); };
   txt(`${p.name}  Lv.${p.lv}`, ...S(p.x, p.y + 10), '#fff', 11, true); { const [bx, by] = S(p.x, p.y + 13), w = 30 * k; ctx.fillStyle = '#000b'; ctx.fillRect(bx - w / 2 - 1, by - 1, w + 2, 5 * k + 1); ctx.fillStyle = '#e8546a'; ctx.fillRect(bx - w / 2, by, w * p.hp / p.maxHp, 2 * k); ctx.fillStyle = '#4a8fe8'; ctx.fillRect(bx - w / 2, by + 2.5 * k, w * p.mp / p.maxMp, 2 * k); }
   for (const b of M.bots) lab(b.name, ...S(b.x, b.y + 10), '#22304ddd', '#cfe3ff', 10);
-  for (const n of NPCS) if (M.id === 'town') lab(n.label, ...S(n.x, n.y + 22), '#1f6b45ee', '#fff', 11);
+  for (const n of M.npcs) if (M.d.town) lab(n.label, ...S(n.x, n.y + 22), '#1f6b45ee', '#fff', 11);
   for (const pt of M.d.portals) txt('➤ ' + pt.label, ...S(pt.x, pt.y - 16), '#d6bcfa', 11, true);
   for (const m of M.mons) if (!m.dead && (p.target === m || m.d.boss)) txt(`${m.d.n} Lv${m.d.lv} ${EL[m.d.el]}/${SIZEN[m.d.size]}`, ...S(m.x, m.y - (m.d.boss ? 50 : 24)), m.d.boss ? '#ff8a80' : '#fff', m.d.boss ? 13 : 10, true);
   for (const f of floaters) txt(f.txt, ...S(f.x, f.y - f.t * 18), f.col, f.big ? 16 : 12, true);
@@ -529,7 +532,7 @@ function drawMini() {
   const ox = fw <= W ? (W - fw) / 2 : clamp(W / 2 - p.x * sc, W - fw, 0), oy = fh <= H ? (H - fh) / 2 : clamp(H / 2 - p.y * sc, H - fh, 0), X = x => ox + x * sc, Y = y => oy + y * sc;
   mg.drawImage(M.ground, ox, oy, fw, fh); mg.fillStyle = 'rgba(0,0,0,.25)'; mg.fillRect(0, 0, W, H);
   mg.fillStyle = '#c79bff'; for (const pt of M.d.portals) { mg.fillRect(X(pt.x) - 3, Y(pt.y) - 3, 6, 6); }
-  if (M.id === 'town') { mg.fillStyle = '#ffe066'; for (const n of NPCS) mg.fillRect(X(n.x) - 2, Y(n.y) - 2, 4, 4); }
+  if (M.d.town) { mg.fillStyle = '#ffe066'; for (const n of M.npcs) mg.fillRect(X(n.x) - 2, Y(n.y) - 2, 4, 4); }
   mg.fillStyle = '#6fb8ff'; for (const b of M.bots) mg.fillRect(X(b.x) - 1, Y(b.y) - 1, 3, 3);
   for (const m of M.mons) { if (m.dead) continue; mg.fillStyle = m.d.boss ? '#ff9f1c' : '#ff5a5a'; const z = m.d.boss ? 6 : 3; mg.fillRect(X(m.x) - z / 2, Y(m.y) - z / 2, z, z); }
   mg.strokeStyle = 'rgba(255,255,255,.45)'; mg.strokeRect(X(camX), Y(camY), LW * sc, LH * sc);
@@ -592,13 +595,13 @@ let cur = null, tab = '', skSel = null;
 function openPanel(name, t) { cur = name; if (t) tab = t; renderPanel(); $('#panel').classList.remove('hidden'); }
 function closePanel() { cur = null; $('#panel').classList.add('hidden'); }
 function openNpc(id) { ({ shop: () => openPanel('shop', 'potion'), smith: () => openPanel('smith'), job: () => openPanel('job'), quest: () => openPanel('quests'),
-  heal: () => { p.hp = p.maxHp; p.mp = p.maxMp; log('หมอรักษาคุณจนเต็ม ❤', 'sys'); floater(p.x, p.y - 20, 'HEAL', '#68d391'); beep(660, .2, 'triangle'); } })[id](); }
+  warp: () => openPanel('warp'), heal: () => { p.hp = p.maxHp; p.mp = p.maxMp; log('หมอรักษาคุณจนเต็ม ❤', 'sys'); floater(p.x, p.y - 20, 'HEAL', '#68d391'); beep(660, .2, 'triangle'); } })[id](); }
 function useItem(it) { const d = DB[it.id], u = d.use; if (!u) return false; const K = u.k;
   if (K === 'hp' || K === 'both') { if (p.hp >= p.maxHp) return false; const h = Math.round(u.v * (1 + p.potP / 100)); p.hp = Math.min(p.maxHp, p.hp + h); if (K === 'both') p.mp = Math.min(p.maxMp, p.mp + Math.round(h * .6)); floater(p.x, p.y - 22, '+' + h, '#68d391'); }
   else if (K === 'mp') { if (p.mp >= p.maxMp) return false; p.mp = Math.min(p.maxMp, p.mp + u.v); floater(p.x, p.y - 22, '+' + u.v + ' SP', '#63b3ff'); }
   else if (K === 'full') { p.hp = p.maxHp; p.mp = p.maxMp; } else if (K === 'cure') { p.hurtT = 0; }
   else if (K === 'buff') { p.cb[it.id] = { t: u.dur }; recalc(); log(`ใช้ ${d.n}`, 'sys'); }
-  else if (K === 'town') { enterMap('town', 512, 380); } else if (K === 'bag') { p.bagMax += u.v; }
+  else if (K === 'town') { goHub(); } else if (K === 'bag') { p.bagMax += u.v; }
   else if (K === 'gearbox') { const g_ = ITM.rollGear(p.lv, p.job, u.rar); if (!g_ || p.items.length >= p.bagMax) return false; addItem(g_); log(`เปิดกล่อง ได้ ${itHtml(g_)}`, 'sys'); }
   else if (K === 'runebox') { const rid = ITM.runeOf(Object.keys(ITM.RUNE)[Math.floor(Math.random() * 16)], Math.min(6, u.rank + (Math.random() < .3 ? 1 : 0))); giveId(rid, 1); log(`เปิดกล่อง ได้ ${DB[rid].n}`, 'sys'); }
   else if (K === 'resetstat') { p.st = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; p.pts = p.ptsAll; if (p.autoStat) autoStats(); recalc(); }
@@ -668,7 +671,7 @@ function renderPanel() {
     const sw = (a, on, t, sub) => `<div class="row"><div>${t}${sub ? `<small>${sub}</small>` : ''}</div><button data-a="${a}" class="${on ? 'on' : 'off'}">${on ? 'เปิด' : 'ปิด'}</button></div>`;
     h += tabs([['gen', '🔊 ทั่วไป'], ['auto', '🤖 ออโต้'], ['data', '💾 ข้อมูล']]);
     if (st === 'gen') h += `<h4>เสียง</h4>${sw('tmute', !muted, 'เสียงเอฟเฟกต์')}<h4>หน้าจอ</h4><div class="row"><div>ซูมกล้อง<small>ล้อเมาส์ / จีบนิ้ว / ปุ่ม + − ที่มุมขวาบน</small></div><div><button data-a="zout">−</button> <button data-a="zin">+</button></div></div>`;
-    else if (st === 'auto') { const pp = p.potPct || 40; h += `<h4>ต่อสู้อัตโนมัติ</h4>${sw('tauto', p.auto, 'ออโต้ต่อสู้', 'ตีมอนสเตอร์ ร่ายสกิล และฮีลเอง (ปุ่ม AUTO / Space)')}
+    else if (st === 'auto') { const pp = p.potPct || 40; h += `<h4>ต่อสู้อัตโนมัติ</h4>${sw('tauto', p.auto, 'ออโต้ต่อสู้', 'ตีมอนสเตอร์ ร่ายสกิล และฮีลเอง (ปุ่ม AUTO / Space)')}${sw('troam', p.roam !== false, 'เดินหามอนสเตอร์อัตโนมัติ', 'แมพกว้างมาก: ออโต้จะเดินไปหามอนสเตอร์ที่ใกล้ที่สุดเอง')}
     <h4>ยา</h4>${sw('tpot', p.autoPot, 'ใช้ยาอัตโนมัติ')}<div class="row"><div>ใช้ยาเมื่อ HP ต่ำกว่า</div><div>${[20, 40, 60, 80].map(v => `<button data-a="potpct" data-v="${v}" class="${pp === v ? 'on' : 'off'}">${v}%</button>`).join(' ')}</div></div>
     <h4>เลเวลอัพ</h4>${sw('tstat', p.autoStat, 'แจก Stat Point อัตโนมัติ', 'ตามแนวทางของอาชีพ')}${sw('tskill', p.autoSkill, 'แจก Skill Point อัตโนมัติ', 'เรียนสกิลตามลำดับของอาชีพ')}`; }
     else h += `<h4>เซฟ</h4><div class="row"><div>ลบเซฟและเริ่มใหม่<small>ลบข้อมูลทั้งหมดถาวร</small></div><button data-a="reset">ลบเซฟ</button></div><p class="note">ผู้เล่นอื่นที่เห็นเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง</p>`; }
@@ -695,6 +698,9 @@ function renderPanel() {
           sel.sock = sel.sock || []; sel.sock.forEach((r, k) => { h += `<div class="row"><div>ช่อง ${k + 1}: ${r ? `<span style="color:${RAR[DB[r].r].c}">${DB[r].n}</span>` : '<span class="dim">ว่าง</span>'}</div>${r ? `<button data-a="unsock" data-v="${sel.uid}:${k}" ${p.zeny >= 1500 * DB[r].rank ? '' : 'disabled'}>ถอดรูน 🪙${1500 * DB[r].rank}</button>` : `<div>${ru.slice(0, 8).map(x => `<button data-a="dosock" data-v="${sel.uid}:${k}:${x.uid}">${DB[x.id].n}</button>`).join(' ') || '<span class="dim">ไม่มีรูน</span>'}</div>`}</div>`; });
           h += `<div class="row"><div>เจาะช่องเพิ่ม (${sel.sock.length}/${maxS})<small>ใช้ ${sc.n} ×1 (มี ${itemCount(sc.id)})</small></div><button data-a="addsock" data-v="${sel.uid}" ${sel.sock.length < maxS && itemCount(sc.id) ? '' : 'disabled'}>เจาะ</button></div>`; }
         else { const sc = ITM.ORDER.find(x => DB[x].use && DB[x].use.k === 'reroll'), n = itemCount(sc); h += (sel.aff && sel.aff.length ? '' : '<p class="dim">ไอเทมนี้ไม่มีออปชั่นเสริม</p>'); (sel.aff || []).forEach((a, k) => { h += `<div class="row"><div style="color:#8fd0ff">${ITM.fmtAff(a.k, a.v)}</div><button data-a="reroll" data-v="${sel.uid}:${k}" ${n && p.zeny >= 3000 ? '' : 'disabled'}>รีโรล 🪙3000 (มีสกรอลล์ ${n})</button></div>`; }); } } } }
+  else if (cur === 'warp') { T_.textContent = 'ช่างวาร์ป'; h += `<p class="dim">เดินทางไปยังแมพที่เคยไปแล้ว · ค่าบริการ 🪙 ตามภูมิภาค</p>`;
+    REGIONS.forEach((R, ri_) => { const L = WORLD.ORDER.filter(k => MAPS[k].region === ri_ && p.seen && p.seen[k]); h += `<h4 style="color:${R.c}">${R.n} (Lv ${R.lv[0]}-${R.lv[1]})</h4>`; if (!L.length) h += '<p class="dim">ยังไม่เคยไปที่นี่</p>';
+      L.forEach(k => { const mp = MAPS[k], c = mp.town ? 0 : 60 * (ri_ + 1) + mp.lv0 * 8; h += `<div class="row"><div>${mp.n}<small>${mp.rec}${mp.boss ? ' · มีบอส' : ''}</small></div><button data-a="warpto" data-v="${k}" ${p.zeny < c || k === M.id ? 'disabled' : ''}>${k === M.id ? 'อยู่ที่นี่' : c ? '🪙' + c : 'ฟรี'}</button></div>`; }); }); }
   else if (cur === 'job') { T_.textContent = '🎓 ครูฝึก'; const j = JOBS[p.job];
     h += `<div class="row"><div><b>${j.icon} ${j.n} (${j.e})</b><small>${j.role} · ${j.d}</small></div></div>`;
     j.br.forEach((b, k) => { h += `<div class="row"><div><b>${b.i} ${b.t}</b> <span class="dim">${b.n}</span><small>${b.d}</small></div><button data-a="setbuild" data-v="${k}" ${(p.build || 0) === k ? 'disabled' : ''}>${(p.build || 0) === k ? 'แนวทางปัจจุบัน' : 'เลือกแนวทางนี้'}</button></div>`; });
@@ -705,13 +711,14 @@ function renderPanel() {
     h += `<div class="gmbar"><span>🛡 โหมดแอดมิน (ทดสอบ)</span><button data-a="gmoff">ปิดโหมดแอดมิน</button></div><h4>ตัวละคร</h4><div class="tabs">${b('lvup', 'Base Lv +1')}${b('lv10', 'Lv 10')}${b('lv25', 'Lv 25')}${b('lvmax', 'Lv MAX')}${b('jlvup', 'Job Lv +1')}${b('pts', 'Stat +20')}${b('skp', 'Skill +30')}${b('heal', 'ฟื้นเต็ม')}${b('god', p.god ? 'อมตะ: เปิด' : 'อมตะ: ปิด')}${b('expx', 'EXP ×10: ' + (p.gmExp > 1 ? 'เปิด' : 'ปิด'))}</div>`;
     h += `<h4>เงินและไอเทม</h4><div class="tabs">${b('zeny', '🪙 +100,000')}${b('potions', 'ยา ×50 หลายระดับ')}${b('cards', 'การ์ดทุกใบ ×3')}${b('items', 'สุ่มอุปกรณ์ทุกระดับ')}${b('kit', 'ชุดตีบวก/รูน')}${b('enh', 'ตีบวกทุกชิ้น +1')}${b('box', 'กล่องทุกชนิด')}</div>`;
     h += `<h4>อาชีพ (บังคับเปลี่ยน)</h4><div class="tabs">${Object.entries(JOBS).map(([k, v]) => b('job:' + k, v.icon + ' ' + v.n)).join('')}</div>`;
-    h += `<h4>วาร์ป</h4><div class="tabs">${Object.entries(MAPS).map(([k, v]) => b('map:' + k, v.n)).join('')}</div>`;
-    h += `<h4>มอนสเตอร์</h4><div class="tabs">${b('killall', 'ฆ่าทั้งหมดในแมพ')}${Object.entries(MON).map(([k, v]) => b('spawn:' + k, 'เสก ' + v.n)).join('')}</div>`;
+    h += `<h4>วาร์ป</h4><div class="tabs">${WORLD.ORDER.map(k => b('map:' + k, MAPS[k].n)).join('')}</div>`;
+    h += `<h4>มอนสเตอร์</h4><div class="tabs">${b('killall', 'ฆ่าทั้งหมดในแมพ')}${Object.entries(MON).filter(([k, v]) => v.lv >= p.lv - 8 && v.lv <= p.lv + 12 || v.boss).slice(0, 30).map(([k, v]) => b('spawn:' + k, 'เสก ' + v.n)).join('')}</div>`;
     h += `<h4>ภารกิจ</h4><div class="tabs">${b('qdone', 'ทำครบทุกภารกิจ')}${b('qreset', 'รีเซ็ตภารกิจ')}</div>`; }
   else if (cur === 'elem') { T_.textContent = '🔮 ตารางธาตุ'; const E = Object.keys(EL); h += '<p class="dim">แถว = ธาตุโจมตี · คอลัมน์ = ธาตุเป้าหมาย (% ดาเมจ) ตัวเลขเป็นค่าประมาณของเกมนี้ ไม่ใช่ตารางเต็มของ RO</p><table class="et"><tr><th></th>' + E.map(e => `<th>${EL[e]}</th>`).join('') + '</tr>';
     E.forEach(a => { h += `<tr><th>${EL[a]}</th>` + E.map(d => { const v = Math.round(elMul(a, d) * 100); return `<td class="${v > 100 ? 'up' : v < 100 ? 'dn' : ''}">${v}</td>`; }).join('') + '</tr>'; }); h += '</table>';
     h += '<h4>มอนสเตอร์</h4>' + Object.values(MON).map(m => `<div class="row"><div>${m.n} Lv${m.lv}<small>${EL[m.el]} · ขนาด${SIZEN[m.size]} · FLEE ${m.flee}</small></div></div>`).join(''); }
-  else if (cur === 'boss') { const m = MON.lord; T_.textContent = '👹 บอส'; h += `<div class="row"><div><b>${m.n}</b> Lv${m.lv}<small>${EL[m.el]} · ขนาด${SIZEN[m.size]} · HP ${m.hp.toLocaleString()} · ATK ${m.atk}<br>อยู่ที่ สุสานราชา · เกิดใหม่ทุก 60 วินาที · มีวงแดงบอกจุดโจมตี หลบให้ทัน<br>ดรอป: การ์ด Crypt Lord (15%) · ดาบราชา (25%) · 🪙 ~${m.zeny}</small></div></div><p class="note">แนะนำ Lv20+ ใช้ธาตุศักดิ์สิทธิ์ (ได้เปรียบ vs อันเดด) และยาเตรียมไว้</p>`; }
+  else if (cur === 'boss') { T_.textContent = 'บอส'; h += '<p class="dim">บอสเกิดใหม่ทุก 60 วินาที · มีวงแดงบอกจุดโจมตี หลบให้ทัน · ดรอปอุปกรณ์หายาก/เซ็ต/การ์ด</p>';
+    WORLD.ORDER.filter(k => MAPS[k].boss).forEach(k => { const mp = MAPS[k], m = MON[mp.boss]; h += `<div class="row"><div><b>${m.n}</b> Lv${m.lv}<small>${EL[m.el]} · HP ${m.hp.toLocaleString()} · ATK ${m.atk} · อยู่ที่ ${mp.n} (${REGIONS[mp.region].n})</small></div></div>`; }); }
   else if (cur === 'help') { T_.textContent = '📖 คู่มือ'; h += `<div class="row"><div>เดิน<small>คลิก/แตะพื้น · WASD/ลูกศร · จอยสติ๊ก (มือถือ)</small></div></div><div class="row"><div>ต่อสู้<small>คลิกมอนสเตอร์เพื่อล็อกเป้า · เปิด AUTO (Space) ให้ตีเอง</small></div></div>
     <div class="row"><div>Hotbar<small>แถวล่างปุ่ม 1-9 · แถวบนปุ่ม F1-F9 · ลากสกิลจากหน้าสกิลลงช่อง · คลิกขวา/กดค้างเพื่อล้างหรือเลือก</small></div></div><div class="row"><div>ปุ่มลัด<small>V สเตตัส · K สกิล · B กระเป๋า · C การ์ด · Q ภารกิจ</small></div></div>`; }
   else if (cur === 'login') { T_.textContent = '🎁 ล็อกอินรายวัน'; h += `<p>ล็อกอินติดต่อกัน <b>${p.streak.n}</b> วัน!</p><p>รางวัล: 🪙${Math.min(7, p.streak.n) * 300}${p.streak.n % 7 === 0 ? ' + 🧪15 (โบนัสวันที่ 7)' : ''}</p><button data-a="loginok">รับรางวัล</button>`; }
@@ -727,7 +734,7 @@ function gmDo(v) {
   else if (c === 'zeny') p.zeny += 100000; else if (c === 'potions') { POTS.slice(0, 8).forEach(id => giveId(id, 50)); } else if (c === 'cards') { for (const id in CARDS) p.cards[id] = (p.cards[id] || 0) + 3; recalc(); }
   else if (c === 'items') { for (let r = 0; r < 6; r++) for (let k = 0; k < 4; k++) { const g_ = ITM.rollGear(Math.max(1, p.lv), p.job, r); if (g_) addItem(g_); } } else if (c === 'kit') { STONE.slice(1).forEach(id => giveId(id, 99)); giveId(PROT, 30); ITM.ORDER.filter(x => DB[x].use && ['socket', 'reroll'].includes(DB[x].use.k)).forEach(x => giveId(x, 20)); Object.keys(ITM.RUNE).forEach(k => giveId(ITM.runeOf(k, 1), 9)); p.zeny += 500000; } else if (c === 'box') { ITM.ORDER.filter(x => DB[x].cat === 'box').forEach(x => giveId(x, 5)); } else if (c === 'enh') { p.items.forEach(i => { if (EQ.includes(DB[i.id].slot) && i.enh < 20) i.enh++; }); recalc(); }
   else if (c === 'job') { p.job = x; p.skl = {}; p.buffs = {}; p.shieldHp = 0; p.build = 0; p.skp = p.skpAll; p.hb = null; p.hbSeen = {}; recalc(); if (p.autoStat) autoStats(); if (p.autoSkill) autoLearn(); recalc(); p.hp = p.maxHp; p.mp = p.maxMp; buildSkillBar(); }
-  else if (c === 'map') { enterMap(x, x === 'town' ? 512 : 70, x === 'town' ? 380 : 320); p.portalCd = 1.5; }
+  else if (c === 'map') { const t = MAPS[x]; enterMap(x, t.town ? t.w / 2 : 90, t.town ? t.h / 2 + 70 : t.h / 2); p.portalCd = 1.5; }
   else if (c === 'killall') { for (const m of M.mons.slice()) if (!m.dead) kill(m); }
   else if (c === 'spawn') { const m = spawn(x); m.x = m.hx = clamp(p.x + 50, 20, MW - 20); m.y = m.hy = p.y; m.temp = true; m.agg = 10; }
   else if (c === 'qdone') QUESTS.forEach(q => { p.q.prog[q.id] = q.need; }); else if (c === 'qreset') p.q = { day: p.q.day, prog: {}, claimed: {} };
@@ -742,8 +749,9 @@ function act(a, v) {
   else if (a === 'autolearn') autoLearn();
   else if (a === 'uncard') { p.slots = p.slots.filter(x => x !== v); recalc(); }
   else if (a === 'claim') { const q = QUESTS.find(x => x.id === v); if ((p.q.prog[v] || 0) >= q.need && !p.q.claimed[v]) { p.q.claimed[v] = 1; p.zeny += q.rew.zeny; if (q.rew.potions) giveId(POTS[0], q.rew.potions); log(`รับรางวัลภารกิจ: ${q.t}`, 'sys'); beep(800, .2, 'triangle'); } }
-  else if (a === 'tauto') p.auto = !p.auto; else if (a === 'potpct') p.potPct = +v; else if (a === 'zout') zoomStep(-1); else if (a === 'zin') zoomStep(1); else if (a === 'tpot') p.autoPot = !p.autoPot; else if (a === 'tmute') muted = !muted; else if (a === 'tstat') p.autoStat = !p.autoStat; else if (a === 'tskill') p.autoSkill = !p.autoSkill;
+  else if (a === 'tauto') p.auto = !p.auto; else if (a === 'troam') p.roam = p.roam === false; else if (a === 'potpct') p.potPct = +v; else if (a === 'zout') zoomStep(-1); else if (a === 'zin') zoomStep(1); else if (a === 'tpot') p.autoPot = !p.autoPot; else if (a === 'tmute') muted = !muted; else if (a === 'tstat') p.autoStat = !p.autoStat; else if (a === 'tskill') p.autoSkill = !p.autoSkill;
   else if (a === 'reset') { if (confirm('ลบเซฟทั้งหมด?')) { localStorage.removeItem(KEY); p = null; location.reload(); } return; }
+  else if (a === 'warpto') { const mp = MAPS[v], c = mp.town ? 0 : 60 * (mp.region + 1) + mp.lv0 * 8; if (p.seen[v] && p.zeny >= c) { p.zeny -= c; closePanel(); enterMap(v, mp.town ? mp.w / 2 : 90, mp.town ? mp.h / 2 + 70 : mp.h / 2); p.portalCd = 1.5; return; } }
   else if (a === 'isel') invSel = +v; else if (a === 'ssel') smSel = +v;
   else if (a === 'equip') { const i = itemOf(+v), d = DB[i.id]; if (canEq(d)) { let s = d.slot; if (s === 'ring') s = !p.eq.ring ? 'ring' : !p.eq.ring2 ? 'ring2' : 'ring'; p.eq[s] = i.uid; recalc(); } }
   else if (a === 'unequip') { for (const s in p.eq) if (p.eq[s] === +v) delete p.eq[s]; recalc(); }
@@ -776,7 +784,7 @@ cv.addEventListener('pointerdown', e => {
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (!p || ptrs.size > 1) return; const w = worldPos(e); closePanel();
   let mt = null, bd = 1e9; for (const m of M.mons) if (!m.dead && Math.abs(w.x - m.x) < m.d.r + 8 && w.y < m.y + 4 && w.y > m.y - 20 - m.d.r * 1.5) { const d = dist(w, m); if (d < bd) { bd = d; mt = m; } }
   if (mt) { p.target = mt; p.moveTo = null; p.goNpc = null; return; }
-  if (M.id === 'town') for (const n of NPCS) if (Math.abs(w.x - n.x) < 22 && w.y > n.y - 40 && w.y < n.y + 26) { p.goNpc = n.id; p.target = null; p.moveTo = { x: n.x, y: n.y + 24 }; return; }
+  if (M.d.town) for (const n of M.npcs) if (Math.abs(w.x - n.x) < 22 && w.y > n.y - 40 && w.y < n.y + 26) { p.goNpc = n.id; p.target = null; p.moveTo = { x: n.x, y: n.y + 24 }; return; }
   p.target = null; p.goNpc = null; p.moveTo = { x: clamp(w.x, 8, MW - 8), y: clamp(w.y, 14, MH - 4) }; p.autoPause = 2.5;
 });
 addEventListener('keydown', e => {
@@ -827,7 +835,7 @@ $('#chatform').addEventListener('submit', e => { e.preventDefault(); const v = $
 /* ================= BOOT ================= */
 function offlineReward() {
   const mins = Math.min(720, (Date.now() - p.last) / 60000); if (mins < 2) return;
-  const tier = p.lv < 8 ? ['jelly', 'mushroom'] : p.lv < 14 ? ['goblin', 'wolf'] : ['skeleton', 'skeleton'], ms = tier.map(t => MON[t]);
+  const mp_ = WORLD.ORDER.map(k => MAPS[k]).filter(q => !q.town && q.lv0 <= p.lv + 2 && q.lv1 >= p.lv - 6).pop() || MAPS.field1, ms = mp_.mons.filter(q => !MON[q[0]].boss).slice(0, 2).map(q => MON[q[0]]); if (ms.length < 2) ms.push(ms[0]);
   const kills = mins * .25, ex = Math.round(kills * (ms[0].exp + ms[1].exp) / 2 * .8), z = Math.round(kills * (ms[0].zeny + ms[1].zeny) / 2), l0 = p.lv; giveExp(ex); p.zeny += z;
   off = `<p>คุณออฟไลน์ ${Math.floor(mins)} นาที (สูงสุด 12 ชม.)<br>ตัวละครฟาร์มต่อ: <b>${Math.round(kills)}</b> ตัว</p><p class="gold">+${ex} EXP · +${z} 🪙${p.lv > l0 ? ` · เลเวลอัพ ${l0} → ${p.lv}` : ''}</p>`;
 }
