@@ -173,7 +173,7 @@ const BOT_SAY = ['ใครว่างจับปาร์ตี้ลงส�
 const KEY = 'eclipse_frontier_v3';
 let p = null, M = null, T = 0;
 const cv = $('#cv'), ctx = cv.getContext('2d'), lo = document.createElement('canvas'), g = lo.getContext('2d');
-let LW = 427, LH = 240, DPR = 1, camX = 0, camY = 0, DW = 1280, DH = 720, STG = 1, Z = 3, K = 3, zi = 2; const ZS = [2, 2.5, 3, 3.5, 4, 5, 6], ST = $('#stage'); let zoomSaved = null; try { zoomSaved = localStorage.getItem('ef_zoom'); } catch (e) {}
+let LW = 427, LH = 240, DPR = 1, camX = 0, camY = 0, DW = 1280, DH = 720, STG = 1, Z = 3, K = 3, zi = 4; const ZS = [1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8], ST = $('#stage'); let zoomSaved = null; try { zoomSaved = localStorage.getItem('ef_zoom2'); } catch (e) {}
 const keys = {};
 let floaters = [], parts = [], projs = [], muted = false;
 
@@ -441,13 +441,13 @@ function bossAI(b, dt, sp, d) {
 /* ================= RENDER ================= */
 const kFor = i => Math.max(1, Math.round(ZS[i] * STG * DPR));
 function applyZoom() { Z = ZS[zi]; K = kFor(zi); LW = Math.ceil(cv.width / K); LH = Math.ceil(cv.height / K); lo.width = LW; lo.height = LH; $('#czp').textContent = Math.round(Z / 3 * 100) + '%'; }
-function zoomStep(d) { let n = zi; do { n += d; } while (n >= 0 && n < ZS.length && kFor(n) === K); if (n < 0 || n >= ZS.length) return; zi = n; applyZoom(); try { localStorage.setItem('ef_zoom', zi); } catch (e) {} }
+function zoomStep(d) { let n = zi; do { n += d; } while (n >= 0 && n < ZS.length && kFor(n) === K); if (n < 0 || n >= ZS.length) return; zi = n; applyZoom(); try { localStorage.setItem('ef_zoom2', ZS[zi]); } catch (e) {} }
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2); const w = innerWidth, h = innerHeight;
   const bw = (w >= 1100 && h >= 620) ? 1280 : 960, bh = bw * 9 / 16; STG = Math.min(w / bw, h / bh); DW = Math.round(w / STG); DH = Math.round(h / STG);
   ST.style.width = DW + 'px'; ST.style.height = DH + 'px'; ST.style.transform = `translate(-50%,-50%) scale(${STG})`; ST.classList.toggle('sm', bw === 960);
   cv.width = Math.round(DW * STG * DPR); cv.height = Math.round(DH * STG * DPR);
-  if (zoomSaved !== null && ZS[+zoomSaved] !== undefined) { zi = +zoomSaved; zoomSaved = null; } else if (zoomSaved === null && !resize.done) zi = bw === 1280 ? 2 : 1; resize.done = true;
+  if (zoomSaved !== null && ZS.indexOf(+zoomSaved) >= 0) { zi = ZS.indexOf(+zoomSaved); zoomSaved = null; } else if (!resize.done) zi = bw === 1280 ? 5 : 3; resize.done = true;
   applyZoom(); $('#rot').classList.toggle('hidden', !(h > w * 1.05));
 }
 const TINT = {}; const tinted = k => TINT[k] || (TINT[k] = tint(SPR[k]));
