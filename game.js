@@ -214,6 +214,7 @@ function autoStats() {
   for (;;) { let b = null, bs = 1e9; for (const s in w) { const v = p.st[s], c = statCost(v); if (v >= 99 || c > p.pts) continue; if (v / w[s] < bs) { bs = v / w[s]; b = s; } } if (!b) break; p.pts -= statCost(p.st[b]); p.st[b]++; }
   recalc();
 }
+function skDesc(id, l) { const s = SK[id]; let t = s.d || ''; if (s.mult) t += ` · ดาเมจ ${Math.round((s.mult[0] + s.mult[1] * (l - 1)) * 100)}% ATK`; if (s.cd) t += ` · คูลดาวน์ ${s.cd}s`; return t; }
 function skReady(id) { const s = SK[id], l = sLv(id); if (l >= s.max || p.lv < s.lv) return false; if (s.need) for (const k in s.need) if (sLv(k) < s.need[k]) return false; return true; }
 function learn(id) { p.skl[id] = sLv(id) + 1; p.skp--; }
 const skRank = id => { const s = SK[id]; return s.type === 'mod' ? 1 + 'abc'.indexOf(s.k) : /^[a-z]\d_/.test(id) ? 4 : 0; };
@@ -221,7 +222,6 @@ function autoLearn() {
   const j = JOBS[p.job], b = j.br[p.build || 0], mine = b.ord.slice().sort((x, y) => skRank(x) - skRank(y) || SK[x].t - SK[y].t);
   const pass = (list, cap) => { let any = true; while (p.skp > 0 && any) { any = false; for (const id of list) { if (p.skp <= 0) break; if (skReady(id) && sLv(id) < Math.min(cap, SK[id].max)) { learn(id); any = true; } } } };
   for (const cap of [2, 3, 5]) pass(mine, cap);
-  if (p.skp > 0 && !mine.some(id => sLv(id) < SK[id].max)) { const other = j.sk.filter(id => !mine.includes(id)).sort((x, y) => skRank(x) - skRank(y)); for (const cap of [2, 3, 5]) pass(other, cap); }
   recalc(); buildSkillBar();
 }
 
@@ -579,7 +579,7 @@ function buildSkillBar() {
   hbSync(); let h = '';
   for (const r of [1, 0]) { h += `<div class="hrow${r ? ' f' : ''}">`; p.hb[r].forEach((id, i) => { const mp = id && id !== 'pot' && id !== 'atk' ? skMp(id, sLv(id)) : 0;
     h += `<div class="sk${id ? '' : ' empty'}" data-r="${r}" data-i="${i}" data-a="slot" draggable="true"><span class="k">${r ? 'F' : ''}${i + 1}</span>${id ? `${slotIcon(id)}<small>${slotName(id)}</small>${mp ? `<span class="sp">SP${mp}</span>` : ''}` : ''}<div class="cd"></div></div>`; }); h += '</div>'; }
-  $('#skills').innerHTML = h;
+  $('#skills').innerHTML = h; const hc = $('#hbclone'); if (hc) hc.innerHTML = h;
 }
 function atkNearest() { const t = p.target && !p.target.dead ? p.target : nearest(300); if (t) { p.target = t; p.moveTo = null; p.autoPause = 0; } }
 function hbUse(r, i) { const id = p.hb[r][i]; if (id === 'pot') usePotion(); else if (id === 'atk') atkNearest(); else if (id) useSkill(id); }
@@ -638,17 +638,15 @@ function renderPanel() {
     STN.forEach(s => { const v = p.st[s], c = statCost(v), bonus = S[s] - v; h += `<div class="row"><div><b>${s.toUpperCase()}</b> ${v}${bonus ? `<span class="good"> +${bonus}</span>` : ''}<small>${STD[s]}</small></div><button data-a="stat" data-v="${s}" ${p.pts < c || v >= 99 ? 'disabled' : ''}>+1 (${c})</button></div>`; });
     h += `<h4>ค่าที่คำนวณได้</h4><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div>ATK ${p.atk.toFixed(0)} (stat ${p.statAtk} + อาวุธ ${p.wAtk.toFixed(0)})</div><div>MATK ${p.matkMin.toFixed(0)}–${p.matkMax.toFixed(0)}</div><div>HIT ${p.hit}</div><div>FLEE ${p.flee}</div><div>CRIT ${p.crit.toFixed(1)}%</div><div>ความเร็ว ${(1 / p.aspd).toFixed(2)}/วิ</div><div>DEF ${p.hard.toFixed(0)}% + ${p.soft.toFixed(0)}</div><div>MDEF ${p.mdefv}</div></div>
     <p class="note">โอกาสโดน = 80 + HIT − FLEE ศัตรู (5–95%) · คริติคอลไม่สนใจ FLEE/DEF และแรง ×1.4 (ฐานสูตรจากข้อมูล RO ที่ตรวจสอบได้ บางค่าปรับสมดุลเอง)</p>`; }
-  else if (cur === 'skills') { T_.innerHTML = '{{spark}} สกิล'; const j = JOBS[p.job], pi = /^p[01]$/.test(tab) ? +tab[1] : (p.build || 0), br = j.br[pi], rc = p.lv * 200;
-    const spent = [0, 1].map(k => j.sk.filter(id => SK[id].path === k).reduce((a, id) => a + sLv(id), 0));
-    h += `<div class="row"><div><b>${ic(j.icon)} ${j.n}</b> · Skill Point <b class="gold">${p.skp}</b> · Job Lv ${p.jlv}/${JCAP}<small>แนวทางออโต้: ${j.br[p.build || 0].n} · ลากสกิลที่ใช้งาน (กรอบสีทอง) ไปวางที่ Hotbar</small></div><div class="skbtns"><button data-a="autolearn">แจกอัตโนมัติ</button> <button data-a="skreset" ${p.zeny < rc ? 'disabled' : ''}>รีเซ็ต {{coin}}${rc}</button></div></div>`;
-    h += `<div class="tabs">${j.br.map((b, k) => `<button data-a="tab" data-v="p${k}" class="${pi === k ? 'on' : ''}">${ic(b.i)} ${b.t} (${spent[k]})</button>`).join('')}</div>`;
-    h += `<div class="row"><div><b>${ic(br.i)} ${br.t}</b> <span class="dim">${br.n}</span><small>${br.d}</small></div>${(p.build || 0) === pi ? '<span class="gold">แนวทางออโต้</span>' : `<button data-a="setbuild" data-v="${pi}">ตั้งเป็นแนวทางออโต้</button>`}</div>`;
-    const sel = skSel && SK[skSel] && SK[skSel].path === pi && j.sk.includes(skSel) ? skSel : null;
-    if (sel) { const s = SK[sel], l = sLv(sel), req = s.need ? Object.entries(s.need).map(([k, v]) => `${SK[k].n} Lv${v}`).join(', ') : '';
-      h += `<div class="skdet"><div><b>${skIcon(sel)} ${s.n}</b> <span class="gold">${l}/${s.max}</span> <span class="dim">${{ passive: 'พาสซีฟ', mod: 'ปรับแต่งสกิล', buff: 'บัฟ', heal: 'ฮีล', single: 'โจมตีเดี่ยว', aoe: 'โจมตีวง' }[s.type]} · ต้อง Base Lv${s.lv}${req ? ' · ต้องมี ' + req : ''}</span><small>${skDesc(sel, l)}</small></div><button data-a="skup" data-v="${sel}" ${p.skp > 0 && skReady(sel) ? '' : 'disabled'}>+1</button></div>`; }
-    for (let t = 1; t <= 4; t++) { const nodes = j.sk.filter(id => SK[id].path === pi && SK[id].t === t).sort((a, b) => skRank(a) - skRank(b) || SK[a].ord - SK[b].ord); if (!nodes.length) continue;
-      h += `<h4>ขั้น ${t} · Base Lv ${[1, 8, 15, 25][t - 1]}+</h4><div class="skgrid">` + nodes.map(id => { const s = SK[id], l = sLv(id), st = l >= s.max ? 'max' : skReady(id) && p.skp > 0 ? 'ready' : l ? 'has' : skReady(id) ? 'open' : 'lock';
-        return `<div class="sknode ${st} ${isAct(id) ? 'act' : ''} ${sel === id ? 'sel' : ''}" data-a="sknode" data-v="${id}" ${isAct(id) && l ? `draggable="true" data-drag="${id}"` : ''} title="${s.n}"><span class="ic">${skIcon(id)}</span><span class="nm">${s.n}</span><span class="lv">${l}/${s.max}</span></div>`; }).join('') + '</div>'; } }
+  else if (cur === 'skills') { T_.innerHTML = '{{spark}} สกิล'; const j = JOBS[p.job], pi = p.build || 0, rc = p.lv * 200;
+    const all = j.sk.filter(id => SK[id].path === pi), sel = skSel && all.includes(skSel) ? skSel : (all.find(id => sLv(id)) || all[0]);
+    const TY = { passive: 'พาสซีฟ', mod: 'ปรับแต่งสกิล', buff: 'บัฟ', heal: 'ฮีล', single: 'โจมตีเดี่ยว', aoe: 'โจมตีวง' };
+    h += `<div class="skwin"><div class="sktree" id="sktree"><div class="sktop"><span>{{spark}} Skill Point <b class="gold">${p.skp}</b> · ${j.n} Job Lv ${p.jlv}/${JCAP}</span><span class="skbtns"><button data-a="skreset" ${p.zeny < rc ? 'disabled' : ''}>รีเซ็ต {{coin}}${rc}</button><button data-a="autolearn">ออโต้อัพสกิล</button></span></div><svg class="skarr" id="skarr"></svg>`;
+    for (let t = 1; t <= 4; t++) { const nodes = all.filter(id => SK[id].t === t).sort((a, b) => skRank(a) - skRank(b) || SK[a].ord - SK[b].ord); if (!nodes.length) continue;
+      h += `<div class="skrow"><div class="skt">ขั้น ${t} · Lv ${[1, 8, 15, 25][t - 1]}+</div><div class="skrowi">` + nodes.map(id => { const s = SK[id], l = sLv(id), st = l >= s.max ? 'max' : skReady(id) && p.skp > 0 ? 'ready' : l ? 'has' : skReady(id) ? 'open' : 'lock', pre = [...Object.keys(s.need || {}), ...(s.of ? [s.of] : [])].filter(k => all.includes(k));
+        return `<div class="sknw"><div class="sknode ${st} ${isAct(id) ? 'act' : ''} ${sel === id ? 'sel' : ''}" data-a="sknode" data-v="${id}" data-pre="${pre.join(',')}" ${isAct(id) && l ? `draggable="true" data-drag="${id}"` : ''}><span class="ic">${skIcon(id)}</span></div><div class="sklv">Lv ${l}/${s.max}</div><button class="skplus" data-a="skup" data-v="${id}" ${p.skp > 0 && skReady(id) ? '' : 'disabled'}>+</button></div>`; }).join('') + '</div></div>'; }
+    const s = SK[sel], l = sLv(sel), req = s.need ? Object.entries(s.need).map(([k, v]) => `${SK[k].n} Lv${v}`).join(', ') : '';
+    h += `</div><div class="skside"><div class="skbox skname">${skIcon(sel)}<div><b>${s.n}</b><small>${TY[s.type]} · Lv ${l}/${s.max}${isAct(sel) ? ' · ใช้ SP ' + skMp(sel, Math.max(1, l)) : ''}</small></div></div><div class="skbox skdesc"><h4>ความสามารถ / รายละเอียด</h4><div>${skDesc(sel, Math.max(1, l))}</div>${l && l < s.max ? `<div class="dim">เลเวลถัดไป: ${skDesc(sel, l + 1)}</div>` : ''}<div class="dim">ต้อง Base Lv ${s.lv}${req ? ' · ต้องมี ' + req : ''}</div></div><div class="skbox"><h4>Hotbar (ลากสกิลมาวาง)</h4><div id="hbclone" class="hbclone"></div></div></div></div>`; }
   else if (cur === 'bag') { T_.innerHTML = 'ตัวละคร & กระเป๋า'; const t = BAGT.some(x => x[0] === tab) ? tab : 'eq'; tab = t; const eqT = p.eqT;
     h += `<div class="row"><div><b>${p.name}</b> · ${JOBS[p.job].n} Base Lv${p.lv} / Job Lv${p.jlv}<small>ATK ${p.atk.toFixed(0)} · DEF ${p.hard.toFixed(0)}%+${p.soft.toFixed(0)} · CRIT ${p.crit.toFixed(0)}% · EXP +${(p.expB * 100).toFixed(0)}% · DROP +${(p.dropB * 100).toFixed(0)}%${eqT.sets.length ? '<br>เซ็ต: ' + eqT.sets.join(', ') : ''}</small></div></div><h4>สวมใส่อยู่</h4><div class="eqgrid">`;
     ['weapon', 'off', 'head', 'body', 'gloves', 'boots', 'cape', 'ring', 'ring2', 'amulet'].forEach(s => { const it = p.eq[s] && itemOf(p.eq[s]); h += `<div class="eqs ${it && invSel === it.uid ? 'sel' : ''}" ${it ? `data-a="isel" data-v="${it.uid}"` : ''}><small>${ITM.SLOTN[s]}</small>${it ? itHtml(it) : '<span class="dim">-</span>'}${it && !canEq(DB[it.id]) ? ' <span class="bad">(ใส่ไม่ได้)</span>' : ''}</div>`; });
@@ -704,8 +702,8 @@ function renderPanel() {
       L.forEach(k => { const mp = MAPS[k], c = mp.town ? 0 : 60 * (ri_ + 1) + mp.lv0 * 8; h += `<div class="row"><div>${mp.n}<small>${mp.rec}${mp.boss ? ' · มีบอส' : ''}</small></div><button data-a="warpto" data-v="${k}" ${p.zeny < c || k === M.id ? 'disabled' : ''}>${k === M.id ? 'อยู่ที่นี่' : c ? '{{coin}}' + c : 'ฟรี'}</button></div>`; }); }); }
   else if (cur === 'job') { T_.innerHTML = '{{grad}} ครูฝึก'; const j = JOBS[p.job];
     h += `<div class="row"><div><b>${ic(j.icon)} ${j.n} (${j.e})</b><small>${j.role} · ${j.d}</small></div></div>`;
-    j.br.forEach((b, k) => { h += `<div class="row"><div><b>${ic(b.i)} ${b.t}</b> <span class="dim">${b.n}</span><small>${b.d}</small></div><button data-a="setbuild" data-v="${k}" ${(p.build || 0) === k ? 'disabled' : ''}>${(p.build || 0) === k ? 'แนวทางปัจจุบัน' : 'เลือกแนวทางนี้'}</button></div>`; });
-    h += `<p class="dim">แนวทางที่เลือกกำหนดการแจกสเตตัส/สกิลอัตโนมัติ (ตั้งใจแจกเองได้ทุกโหนดในหน้าสกิล)</p>`;
+    j.br.forEach((b, k) => { h += `<div class="row"><div><b>${ic(b.i)} ${b.t}</b> <span class="dim">${b.n}</span><small>${b.d}</small></div><button data-a="setbuild" data-v="${k}" ${(p.build || 0) === k || p.zeny < p.lv * 300 ? 'disabled' : ''}>${(p.build || 0) === k ? 'สายปัจจุบัน' : 'เรียนสายนี้ {{coin}}' + p.lv * 300}</button></div>`; });
+    h += `<p class="dim">สายอาชีพจะไม่แสดงในหน้าสกิล ต้องเรียนกับครูฝึกเท่านั้น การเปลี่ยนสายจะรีเซ็ตสกิลทั้งหมด</p>`;
     h += `<div class="row"><div>รีเซ็ตสเตตัส & สกิล<small>คืนแต้มทั้งหมด · ค่าบริการ {{coin}}${p.lv * 300}</small></div><button data-a="resetall" ${p.zeny < p.lv * 300 ? 'disabled' : ''}>รีเซ็ต</button></div>`; }
   else if (cur === 'gm') { T_.innerHTML = '{{shield}} เมนูแอดมิน (GM)'; const b = (v, n, d) => `<button data-a="gm" data-v="${v}">${n}</button>`;
     h += '<p class="note">เมนูทดสอบฝั่งไคลเอนต์ — ใครเปิดซอร์สก็เห็นคำสั่ง ไม่ปลอดภัยสำหรับเกมออนไลน์จริง</p>';
@@ -724,8 +722,16 @@ function renderPanel() {
     <div class="row"><div>Hotbar<small>แถวล่างปุ่ม 1-9 · แถวบนปุ่ม F1-F9 · ลากสกิลจากหน้าสกิลลงช่อง · คลิกขวา/กดค้างเพื่อล้างหรือเลือก</small></div></div><div class="row"><div>ปุ่มลัด<small>V สเตตัส · K สกิล · B กระเป๋า · C การ์ด · Q ภารกิจ</small></div></div>`; }
   else if (cur === 'login') { T_.innerHTML = '{{gift}} ล็อกอินรายวัน'; h += `<p>ล็อกอินติดต่อกัน <b>${p.streak.n}</b> วัน!</p><p>รางวัล: {{coin}}${Math.min(7, p.streak.n) * 300}${p.streak.n % 7 === 0 ? ' + {{potion}}15 (โบนัสวันที่ 7)' : ''}</p><button data-a="loginok">รับรางวัล</button>`; }
   else if (cur === 'offline') { T_.innerHTML = '{{moon}} รางวัลตอนออฟไลน์'; h += off; h += '<p><button data-a="close">ตกลง</button></p>'; }
-  B.innerHTML = IC(h); T_.innerHTML = IC(T_.innerHTML);
+  B.innerHTML = IC(h); T_.innerHTML = IC(T_.innerHTML); $('#panel').classList.toggle('wide', cur === 'skills');
+  if (cur === 'skills') { buildSkillBar(); skArrows(); }
 }
+function skArrows() { const T = $('#sktree'), sv = $('#skarr'); if (!T || !sv) return; const tr = T.getBoundingClientRect(), k = (STG || 1); let d = ''; sv.setAttribute('width', T.scrollWidth); sv.setAttribute('height', T.scrollHeight);
+  T.querySelectorAll('.sknode[data-pre]').forEach(n => { if (!n.dataset.pre) return; const b = n.getBoundingClientRect(); n.dataset.pre.split(',').forEach(pid => { const q = T.querySelector(`.sknode[data-v="${pid}"]`); if (!q) return; const a = q.getBoundingClientRect(), x1 = (a.left + a.width / 2 - tr.left) / k, y1 = (a.bottom - tr.top) / k + 14, x2 = (b.left + b.width / 2 - tr.left) / k, y2 = (b.top - tr.top) / k, my = (y1 + y2) / 2, on = sLv(pid) > 0; d += `<path d="M${x1},${y1} V${y1 + 4} H${x2} V${y2 - 3}" class="${on ? 'on' : ''}"/><path d="M${x2 - 4},${y2 - 6} L${x2},${y2 - 1} L${x2 + 4},${y2 - 6}" class="hd ${on ? 'on' : ''}"/>`; }); }); sv.innerHTML = d; }
+const skTip = document.createElement('div'); skTip.id = 'sktip'; skTip.className = 'hidden'; $('#panel').appendChild(skTip);
+$('#panel-b').addEventListener('mouseover', e => { const n = e.target.closest('.sknode'); if (!n || cur !== 'skills') { skTip.classList.add('hidden'); return; } const id = n.dataset.v, s = SK[id], l = sLv(id); skTip.innerHTML = IC(`<b>${skIcon(id)} ${s.n}</b> <span class="gold">Lv ${l}/${s.max}</span><div>${skDesc(id, Math.max(1, l))}</div>${l && l < s.max ? `<div class="dim">ถัดไป: ${skDesc(id, l + 1)}</div>` : ''}<div class="dim">${isAct(id) ? 'ใช้ SP ' + skMp(id, Math.max(1, l)) + ' · ' : ''}ต้อง Base Lv ${s.lv}</div>`); skTip.classList.remove('hidden'); });
+$('#panel-b').addEventListener('mousemove', e => { if (skTip.classList.contains('hidden')) return; const r = $('#panel').getBoundingClientRect(); const k = STG || 1; skTip.style.left = Math.min((e.clientX - r.left) / k + 14, r.width / k - 250) + 'px'; skTip.style.top = (e.clientY - r.top) / k + 14 + 'px'; });
+$('#panel-b').addEventListener('mouseleave', () => skTip.classList.add('hidden'));
+$('#panel-b').addEventListener('click', () => skTip.classList.add('hidden'), true);
 let off = '';
 function gmDo(v) {
   const [c, x] = v.split(':');
@@ -767,7 +773,7 @@ function act(a, v) {
   else if (a === 'dosock') { const [u, k, r] = v.split(':').map(Number), i = itemOf(u), ru = itemOf(r); if (i && ru && !i.sock[k]) { i.sock[k] = ru.id; takeItem(ru); recalc(); beep(700, .15, 'triangle'); } }
   else if (a === 'unsock') { const [u, k] = v.split(':').map(Number), i = itemOf(u), r = i.sock[k], c = 1500 * DB[r].rank; if (r && p.zeny >= c) { p.zeny -= c; i.sock[k] = null; giveId(r, 1); recalc(); } }
   else if (a === 'reroll') { const [u, k] = v.split(':').map(Number), i = itemOf(u), sc = p.items.find(x => DB[x.id].use && DB[x.id].use.k === 'reroll'); if (i && sc && p.zeny >= 3000) { p.zeny -= 3000; takeItem(sc); i.aff[k] = ITM.rollAff(DB[i.id].lv, i.aff.map((x, j) => j === k ? '' : x.k)); recalc(); log(`รีโรลออปชั่น: ${ITM.fmtAff(i.aff[k].k, i.aff[k].v)}`, 'sys'); } }
-  else if (a === 'setbuild') { p.build = +v; if (p.autoSkill) autoLearn(); if (p.autoStat && p.pts > 0) autoStats(); log(`ตั้งแนวทาง: <b>${JOBS[p.job].br[p.build].t}</b>`, 'sys'); tab = 'p' + v; }
+  else if (a === 'setbuild') { const k = +v, fee = p.lv * 300; if (k === (p.build || 0)) return; if (p.zeny < fee) { log('ค่าเรียนไม่พอ', 'bad'); return; } p.zeny -= fee; p.build = k; p.skl = {}; p.buffs = {}; p.shieldHp = 0; p.skp = p.skpAll; skSel = null; recalc(); if (p.autoSkill) autoLearn(); if (p.autoStat && p.pts > 0) autoStats(); recalc(); buildSkillBar(); log(`เรียนสายอาชีพ: <b>${JOBS[p.job].br[k].t}</b> (รีเซ็ตสกิล)`, 'sys'); }
   else if (a === 'sknode') { skSel = v; }
   else if (a === 'skreset') { const c = p.lv * 200; if (p.zeny >= c) { p.zeny -= c; p.skl = {}; p.buffs = {}; p.shieldHp = 0; p.skp = p.skpAll; recalc(); if (p.autoSkill) autoLearn(); buildSkillBar(); log('รีเซ็ตสกิลแล้ว', 'sys'); } }
   else if (a === 'resetall') { const c = p.lv * 300; if (p.zeny >= c) { p.zeny -= c; p.st = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; p.pts = p.ptsAll; p.skl = {}; p.skp = p.skpAll; if (p.autoStat) autoStats(); if (p.autoSkill) autoLearn(); recalc(); buildSkillBar(); log('รีเซ็ตสเตตัสและสกิลแล้ว', 'sys'); } }
@@ -811,14 +817,14 @@ function jm(e) { const r = joyEl.getBoundingClientRect(), cx = r.left + r.width 
 joyEl.addEventListener('pointerdown', e => { jid = e.pointerId; joyEl.setPointerCapture(jid); jm(e); }); joyEl.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
 const ju = e => { if (e.pointerId === jid) { jid = null; JOY.x = JOY.y = 0; knob.style.transform = ''; } }; joyEl.addEventListener('pointerup', ju); joyEl.addEventListener('pointercancel', ju);
 $('#chtabs').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; document.querySelectorAll('#chtabs button').forEach(x => x.classList.toggle('on', x === b)); chTab = b.dataset.ch; $('#chatlog').dataset.f = chTab; chBadge[chTab] = 0; updBadges(); });
-let lpFired = false, lpT = 0; const SKB = $('#skills'), slotOf = e => e.target.closest('.sk');
-SKB.addEventListener('pointerdown', e => { const b = slotOf(e); if (!b) return; lpFired = false; clearTimeout(lpT); lpT = setTimeout(() => { lpFired = true; openPicker(+b.dataset.r, +b.dataset.i, b); }, 600); });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(t => SKB.addEventListener(t, () => clearTimeout(lpT)));
-SKB.addEventListener('contextmenu', e => { const b = slotOf(e); if (!b) return; e.preventDefault(); p.hb[+b.dataset.r][+b.dataset.i] = null; buildSkillBar(); });
-SKB.addEventListener('dragstart', e => { const b = slotOf(e); if (b) { clearTimeout(lpT); e.dataTransfer.setData('text', `slot:${b.dataset.r}:${b.dataset.i}`); } });
-SKB.addEventListener('dragover', e => { const b = slotOf(e); if (b) { e.preventDefault(); document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')); b.classList.add('drop'); } });
-SKB.addEventListener('dragleave', () => document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')));
-SKB.addEventListener('drop', e => { e.preventDefault(); document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')); const b = slotOf(e); if (!b) return; const r = +b.dataset.r, i = +b.dataset.i, t = e.dataTransfer.getData('text');
+let lpFired = false, lpT = 0; const SKB = $('#skills'), onB = (t, f) => { SKB.addEventListener(t, f); $('#panel-b').addEventListener(t, f); }, slotOf = e => e.target.closest('.sk');
+onB('pointerdown', e => { const b = slotOf(e); if (!b) return; lpFired = false; clearTimeout(lpT); lpT = setTimeout(() => { lpFired = true; openPicker(+b.dataset.r, +b.dataset.i, b); }, 600); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(t => onB(t, () => clearTimeout(lpT)));
+onB('contextmenu', e => { const b = slotOf(e); if (!b) return; e.preventDefault(); p.hb[+b.dataset.r][+b.dataset.i] = null; buildSkillBar(); });
+onB('dragstart', e => { const b = slotOf(e); if (b) { clearTimeout(lpT); e.dataTransfer.setData('text', `slot:${b.dataset.r}:${b.dataset.i}`); } });
+onB('dragover', e => { const b = slotOf(e); if (b) { e.preventDefault(); document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')); b.classList.add('drop'); } });
+onB('dragleave', () => document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')));
+onB('drop', e => { e.preventDefault(); document.querySelectorAll('.sk.drop').forEach(x => x.classList.remove('drop')); const b = slotOf(e); if (!b) return; const r = +b.dataset.r, i = +b.dataset.i, t = e.dataTransfer.getData('text');
   if (t.startsWith('slot:')) { const [, fr, fi] = t.split(':'); const a = p.hb[+fr], c = p.hb[r]; [a[+fi], c[i]] = [c[i], a[+fi]]; } else if (t && (SK[t] || t === 'pot' || t === 'atk')) p.hb[r][i] = t; buildSkillBar(); });
 $('#panel-b').addEventListener('dragstart', e => { const r = e.target.closest('[data-drag]'); if (r) e.dataTransfer.setData('text', r.dataset.drag); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#picker') && !e.target.closest('.sk')) closePicker(); });
