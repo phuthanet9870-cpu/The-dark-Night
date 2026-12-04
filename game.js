@@ -92,15 +92,19 @@ const CARDS = {
 };
 const EFN = { hp: 'HP', mp: 'MP', atk: 'ATK', crit: 'CRIT', def: 'DEF', exp: 'EXP', drop: 'DROP', dmgS: 'ดาเมจ vs เล็ก', dmgM: 'ดาเมจ vs กลาง', dmgL: 'ดาเมจ vs ใหญ่' };
 const effTxt = (e, m = 1) => Object.entries(e).map(([k, v]) => `${EFN[k]} +${+(v * m).toFixed(1)}${k === 'def' ? '' : '%'}`).join(' ');
-const ITEMS = {
-  wood: { n: 'ดาบไม้', slot: 'weapon', wlv: 1, atk: 5, price: 0 }, iron: { n: 'ดาบเหล็ก', slot: 'weapon', wlv: 2, atk: 15, price: 1500 },
-  steel: { n: 'ดาบเหล็กกล้า', slot: 'weapon', wlv: 3, atk: 35, price: 8000 }, lordb: { n: 'ดาบราชา', slot: 'weapon', wlv: 4, atk: 62, price: 0, rare: true },
-  cloth: { n: 'ชุดผ้า', slot: 'armor', def: 3, hp: 30, price: 0 }, leather: { n: 'เกราะหนัง', slot: 'armor', def: 8, hp: 80, price: 1200 },
-  plate: { n: 'เกราะเหล็ก', slot: 'armor', def: 18, hp: 200, price: 7500 },
-};
-const WREF = [2, 3, 5, 7];
-const safeLim = i => ITEMS[i.id].slot === 'weapon' ? ({ 1: 7, 2: 6, 3: 5, 4: 4 })[ITEMS[i.id].wlv] : 4;
-const refRate = i => { if (i.enh >= 10) return 0; const l = safeLim(i), b = i.enh < l ? 100 : [60, 50, 40, 30, 20, 10, 10, 10, 10, 10][i.enh - l]; return Math.min(100, b + i.pity * 6); };
+ITM.reg(MON);
+const { DB, RAR, EQ } = ITM, STONE = [null, ...[1, 2, 3, 4, 5, 6].map(gr => ITM.ORDER.find(i => DB[i].cat === 'stone' && DB[i].grade === gr))];
+const POTS = ITM.ORDER.filter(i => DB[i].cat === 'potion'), PROT = ITM.ORDER.find(i => DB[i].use && DB[i].use.k === 'protect'), POT1 = POTS[0];
+const canEq = d => (!d.cls || d.cls.includes(p.job)) && p.lv >= d.lv;
+const itName = i => ITM.nameOf(i), itHtml = i => `<span style="color:${RAR[DB[i.id].r].c}">${itName(i)}</span>`;
+const itemCount = id => { const x = p.items.find(i => i.id === id); return x ? x.qty : 0; };
+const removeItem = i => { for (const s in p.eq) if (p.eq[s] === i.uid) delete p.eq[s]; p.items = p.items.filter(x => x !== i); };
+const takeItem = (i, n = 1) => { if (i.qty > n) i.qty -= n; else removeItem(i); };
+function addItem(inst) { const d = DB[inst.id]; if (d.stack) { const ex = p.items.find(x => x.id === inst.id); if (ex) { ex.qty += inst.qty || 1; return true; } }
+  if (p.items.length >= p.bagMax) { log('กระเป๋าเต็ม! ของที่เก็บไม่ได้จะหายไป', 'bad'); return false; } inst.uid = p.uid++; p.items.push(inst); return true; }
+const giveId = (id, n = 1) => { const it = ITM.mk(id); if (it.qty !== undefined) it.qty = n; return addItem(it); };
+const potList = () => p.items.filter(i => DB[i.id].cat === 'potion' && (DB[i.id].use.k === 'hp' || DB[i.id].use.k === 'both')).sort((a, b) => DB[a.id].use.v - DB[b.id].use.v);
+const nPot = () => potList().reduce((a, i) => a + i.qty, 0);
 const MAPS = {
   town: { n: 'เมืองเอคลิปส์', rec: 'ปลอดภัย', c: ['#4f8f3f', '#468339'], mons: [], portals: [{ x: 1000, y: 320, to: 'field1', tx: 40, ty: 320, label: 'ทุ่งเจลลี่' }] },
   field1: { n: 'ทุ่งเจลลี่', rec: 'Lv 1-8', c: ['#4f9a43', '#468c3b'], mons: [['jelly', 16], ['mushroom', 8]],
@@ -126,7 +130,7 @@ const BOT_NAMES = ['KuroNeko', 'Mintsy', 'ZeroHour', 'PangYa99', 'SiamKnight', '
 const BOT_SAY = ['ใครว่างจับปาร์ตี้ลงสุสานบ้าง', 'การ์ดหมาป่าดรอปยากมาก T_T', 'ตีบวก +7 พังอีกแล้ว', 'กิลด์ไหนรับสมัครบ้าง', 'ขายดาบเหล็ก ราคาถูก', 'บอสสุสานรีสปอนแล้ว!', 'ออฟไลน์ฟาร์มคุ้มมาก', 'เลเวล 10 เปลี่ยนอาชีพไรดี', 'gg', 'เจลลี่น่ารักจัง ตีไม่ลง', 'ใครมียาเหลือขายบ้าง', 'ดันเจี้ยนวันนี้ดรอปดี'];
 
 /* ================= STATE ================= */
-const KEY = 'eclipse_frontier_v4';
+const KEY = 'eclipse_frontier_v5';
 let p = null, M = null, T = 0;
 const cv = $('#cv'), ctx = cv.getContext('2d'), lo = document.createElement('canvas'), g = lo.getContext('2d');
 let LW = 427, LH = 240, DPR = 1, camX = 0, camY = 0, DW = 1280, DH = 720, STG = 1, Z = 3, K = 3, Kt = 3, zLast = 0, zi = 4; const ZS = [1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8], ST = $('#stage'); let zoomSaved = null; try { zoomSaved = localStorage.getItem('ef_zoom2'); } catch (e) {}
@@ -134,10 +138,12 @@ const keys = {};
 let floaters = [], parts = [], projs = [], muted = false, timers = []; const later = (d, fn) => timers.push({ d, fn });
 
 function newPlayer(name, job = 'warrior') {
-  return { name, job: JOBS[job] ? job : 'warrior', build: 0, buffs: {}, shieldHp: 0, lv: 1, exp: 0, jlv: 1, jexp: 0, pts: 24, ptsAll: 24, skp: 1, skpAll: 1, st: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, skl: {}, autoStat: true, autoSkill: true,
-    hp: 60, mp: 20, zeny: 300, potions: 5, map: 'town', x: 512, y: 330,
-    items: [{ uid: 1, id: 'wood', enh: 0, pity: 0 }, { uid: 2, id: 'cloth', enh: 0, pity: 0 }], uid: 3, eq: { weapon: 1, armor: 2 },
+  job = JOBS[job] ? job : 'warrior'; const wt = ITM.ORDER.find(i => DB[i].slot === 'weapon' && DB[i].cls[0] === job && DB[i].tier === 0), wg = job === 'warrior' || job === 'cleric' ? 'heavy' : job === 'mage' ? 'light' : 'medium', body = ITM.ORDER.find(i => DB[i].slot === 'body' && DB[i].wgt === wg && DB[i].tier === 0);
+  const pl = { name, job, build: 0, buffs: {}, cb: {}, shieldHp: 0, lv: 1, exp: 0, jlv: 1, jexp: 0, pts: 24, ptsAll: 24, skp: 1, skpAll: 1, st: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, skl: {}, autoStat: true, autoSkill: true,
+    hp: 60, mp: 20, zeny: 300, map: 'town', x: 512, y: 330, items: [], uid: 1, eq: {}, bagMax: 100, prot: false,
     cards: {}, slots: [], q: { day: '', prog: {}, claimed: {} }, streak: { last: '', n: 0 }, last: Date.now(), auto: true, autoPot: true, kills: 0 };
+  const w = ITM.mk(wt), b = ITM.mk(body); w.uid = pl.uid++; b.uid = pl.uid++; w.aff = []; b.aff = []; pl.items.push(w, b); pl.eq.weapon = w.uid; pl.eq.body = b.uid;
+  const pt = ITM.mk(POT1, { qty: 10 }); pt.uid = pl.uid++; pl.items.push(pt); return pl;
 }
 function save() { if (!p) return; p.last = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} }
 function load() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
@@ -165,13 +171,18 @@ function gatherMods() {
   for (const id in p.buffs) { const b = p.buffs[id]; if (b.t > 0 && SK[id]) add(SK[id].mods, b.lv, 1 + (mmx[id] ? mmx[id].dmg * .06 : 0)); }
   return pm;
 }
+function equipTotals() { const t = { atk: 0, def: 0, mdef: 0, hp: 0, mp: 0, flee: 0, mods: {} }, ids = [];
+  for (const s in p.eq) { const it = itemOf(p.eq[s]); if (!it) continue; const d = DB[it.id]; if (!canEq(d)) continue; ids.push(it.id); const e = ITM.eff(it); t.atk += e.atk; t.def += e.def; t.mdef += e.mdef; t.hp += e.hp; t.mp += e.mp; t.flee += e.flee; for (const k in e.mods) t.mods[k] = (t.mods[k] || 0) + e.mods[k]; }
+  const sb = ITM.setBonus(ids); for (const k in sb.mods) t.mods[k] = (t.mods[k] || 0) + sb.mods[k]; t.sets = sb.act; return t; }
 function recalc() {
-  const j = JOBS[p.job], lv = p.lv, w = itemOf(p.eq.weapon), a = itemOf(p.eq.armor), S = Object.assign({}, p.st);
-  const pm = p.pm = gatherMods(); STATK.forEach(s => S[s] += pm[s]); p.S = S;
+  const j = JOBS[p.job], lv = p.lv, S = Object.assign({}, p.st);
+  const pm = p.pm = gatherMods(); const addm = (mods, f = 1) => { for (const k in mods) { const v = mods[k] * f; if (k === 'all') STATK.forEach(s => pm[s] += v); else pm[k] = (pm[k] || 0) + v; } };
+  for (const id in p.cb) if (p.cb[id].t > 0 && DB[id]) addm(DB[id].use.mods);
+  const eqT = p.eqT = equipTotals(); addm(eqT.mods); STATK.forEach(s => S[s] += pm[s]); p.S = S;
   const ce = { hp: 0, mp: 0, atk: 0, crit: 0, def: 0, exp: 0, drop: 0, dmgS: 0, dmgM: 0, dmgL: 0 };
   p.slots.forEach(id => { const m = STARM[cardStar(id)]; for (const k in CARDS[id].e) ce[k] += CARDS[id].e[k] * m; });
   p.ce = ce;
-  const wd = w ? ITEMS[w.id] : null, wBase = wd ? wd.atk + w.enh * WREF[wd.wlv - 1] : 0;
+  const wBase = eqT.atk;
   const melee = Math.floor(S.str + Math.pow(S.str / 10, 2) + S.dex / 5 + S.luk / 5), ranged = Math.floor(S.dex + Math.pow(S.dex / 10, 2) + S.str / 5 + S.luk / 5);
   p.statAtk = j.type === 'ranged' ? ranged : melee;
   p.wAtk = wBase * (1 + (j.type === 'ranged' ? S.dex : S.str) / 200);
@@ -179,17 +190,17 @@ function recalc() {
   const mq = (1 + ce.atk / 100) * (1 + pm.matkP / 100);
   p.matkMin = (S.int + Math.pow(S.int / 7, 2) + wBase * .5) * mq; p.matkMax = (S.int + Math.pow(S.int / 5, 2) + wBase * .6) * mq;
   p.hit = 175 + lv + S.dex + Math.floor(S.luk / 3) + pm.hitA;
-  p.flee = 100 + lv + S.agi + Math.floor(S.luk / 5) + pm.fleeA;
+  p.flee = 100 + lv + S.agi + Math.floor(S.luk / 5) + pm.fleeA + eqT.flee;
   p.crit = 1 + S.luk * .3 + ce.crit + pm.critA;
-  p.hard = a ? ITEMS[a.id].def * (1 + .1 * a.enh) + a.enh : 0;
+  p.hard = 78 * eqT.def / (eqT.def + 70);
   p.soft = S.vit / 2 + Math.max(S.vit * .3, S.vit * S.vit / 150 - 1) + ce.def;
-  p.mdefv = Math.floor(S.int + S.vit / 5 + S.dex / 5 + lv / 4);
+  p.mdefv = Math.floor(S.int + S.vit / 5 + S.dex / 5 + lv / 4 + eqT.mdef);
   p.aspd = j.aspd * 100 / (100 + S.agi * .9 + S.dex * .25) / (1 + clamp(pm.aspdP, -50, 150) / 100);
-  const ah = a ? ITEMS[a.id].hp * (1 + .1 * a.enh) : 0;
+  const ah = eqT.hp;
   p.maxHp = Math.round(((j.hp + j.hpL * lv) * (1 + S.vit / 100) + ah) * (1 + (ce.hp + pm.hpP) / 100));
-  p.maxMp = Math.round((j.mp + j.mpL * lv) * (1 + S.int / 100) * (1 + (ce.mp + pm.mpP) / 100));
+  p.maxMp = Math.round(((j.mp + j.mpL * lv) * (1 + S.int / 100) + eqT.mp) * (1 + (ce.mp + pm.mpP) / 100));
   p.mpReg = .015 * (1 + pm.mpRegP / 100 + S.int / 200); p.hpReg = .012 * (1 + S.vit / 100) * (1 + pm.hpRegP / 100);
-  p.expB = ce.exp / 100; p.dropB = ce.drop / 100;
+  p.expB = (ce.exp + (pm.expB || 0)) / 100; p.dropB = (ce.drop + (pm.dropB || 0)) / 100;
   p.spd = 58 * (1 + clamp(pm.spdP, -50, 100) / 100); p.dr = clamp(pm.dr, -60, 80); p.ls = pm.ls; p.reflect = pm.reflect; p.skillP = pm.skillP; p.healP = pm.healP; p.cdr = clamp(pm.cdr, 0, 60); p.regenP = pm.regen; p.potP = pm.potP;
   p.hp = Math.min(p.hp, p.maxHp); p.mp = Math.min(p.mp, p.maxMp);
 }
@@ -324,9 +335,8 @@ function kill(m) {
   let e = m.d.exp * (1 + p.expB) * (p.gmExp || 1); if (p.lv > m.d.lv + 10) e *= .2; else if (p.lv > m.d.lv + 6) e *= .5; e = Math.round(e);
   giveExp(e, e); const z = Math.round(rnd(.7, 1.3) * m.d.zeny); p.zeny += z; burst(m.x, m.y - 6, m.t === 'jelly' ? '#6fdc6f' : '#ddd', 12, 55);
   floater(m.x, m.y - 20, `+${e}xp`, '#f6e05e'); log(`ปราบ ${m.d.n} +${e}exp +${z}z`, 'loot');
-  if (Math.random() < .08) { const n = ri(1, 2); p.potions += n; log(`ได้ยา x${n}`, 'loot'); }
-  if (CARDS[m.t] && Math.random() < m.d.card * (1 + p.dropB)) { p.cards[m.t] = (p.cards[m.t] || 0) + 1; log(`${p.name} ได้รับ <span class="item">[${CARDS[m.t].n}]</span> !!`, 'sys'); beep(1000, .3, 'triangle', .08); floater(m.x, m.y - 30, '🃏 CARD!', '#ff9fff', true); recalc(); }
-  if (m.t === 'lord' && Math.random() < .25) { p.items.push({ uid: p.uid++, id: 'lordb', enh: 0, pity: 0 }); log(`${p.name} ได้รับ <span class="item">[ดาบราชา]</span> !!!`, 'sys'); }
+  for (const it of ITM.drops(m.d, m.t, p.dropB, p.job)) { const d = DB[it.id]; if (addItem(it)) { const q = it.qty > 1 ? ' ×' + it.qty : ''; if (d.r >= 2 || d.cat === 'rune' || d.set) { log(`${p.name} ได้รับ <span class="item" style="color:${RAR[d.r].c}">[${d.n}]</span>${q} !!`, 'sys'); beep(1000, .3, 'triangle', .08); floater(m.x, m.y - 30, d.n, RAR[d.r].c, true); } else log(`ได้ ${itHtml(it)}${q}`, 'loot'); } }
+  if (CARDS[m.t] && Math.random() < m.d.card * (1 + p.dropB)) { p.cards[m.t] = (p.cards[m.t] || 0) + 1; log(`${p.name} ได้รับ <span class="item">[${CARDS[m.t].n}]</span> !!`, 'sys'); beep(1000, .3, 'triangle', .08); floater(m.x, m.y - 30, '[CARD]', '#ff9fff', true); recalc(); }
   questEv('kill'); questEv('kill:' + m.t); if (p.target === m) p.target = null;
   if (m.temp) M.mons.splice(M.mons.indexOf(m), 1);
 }
@@ -376,7 +386,9 @@ function autoCast(t) {
     if (useSkill(id, true)) return; }
 }
 function autoHeal() { if (p.hp < p.maxHp * .55) for (const id of barSkills().slice().reverse()) if (SK[id].type === 'heal' && useSkill(id, true)) return; }
-function usePotion() { if (p.potions < 1 || p.hp >= p.maxHp || p.potCd > 0) return; p.potions--; p.potCd = 2; const h = Math.round(p.maxHp * .4 * (1 + p.potP / 100)); p.hp = Math.min(p.maxHp, p.hp + h); floater(p.x, p.y - 22, '+' + h, '#68d391'); burst(p.x, p.y - 8, '#68d391', 8); beep(700, .1, 'triangle'); }
+function usePotion() { if (p.hp >= p.maxHp || p.potCd > 0) return; const L = potList(); if (!L.length) return; const miss = p.maxHp - p.hp, it = L.find(i => DB[i.id].use.v * (1 + p.potP / 100) >= miss * .6 || (DB[i.id].use.k === 'both' && DB[i.id].use.v >= miss * .6)) || L[L.length - 1];
+  const u = DB[it.id].use, h = Math.round(u.v * (1 + p.potP / 100)); takeItem(it); p.potCd = 2; p.hp = Math.min(p.maxHp, p.hp + h); if (u.k === 'both') p.mp = Math.min(p.maxMp, p.mp + Math.round(h * .6)); floater(p.x, p.y - 22, '+' + h, '#68d391'); burst(p.x, p.y - 8, '#68d391', 8); beep(700, .1, 'triangle'); }
+
 
 /* ================= UPDATE ================= */
 function stepTo(e, tx, ty, sp, dt) { const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy); if (d < 1.5) return true; const s = Math.min(d, sp * dt); e.x += dx / d * s; e.y += dy / d * s; if (Math.abs(dx) > .5) e.face = dx > 0 ? 1 : -1; return d - s < 1.5; }
@@ -385,7 +397,7 @@ function update(dt) {
   p.atkCd = Math.max(0, p.atkCd - dt); p.swing = Math.max(0, (p.swing || 0) - dt); p.potCd = Math.max(0, (p.potCd || 0) - dt);
   FX.update(dt); FX.persist(p, dt, p.moving); p.autoPause = Math.max(0, (p.autoPause || 0) - dt); p.hurtT = Math.max(0, (p.hurtT || 0) - dt);
   for (const k in p.cd) p.cd[k] = Math.max(0, p.cd[k] - dt);
-  { let dirty = false, au = {}; for (const id in p.buffs) { const b = p.buffs[id]; b.t -= dt; if (b.t <= 0) { delete p.buffs[id]; dirty = true; if (SK[id].mods.shield) p.shieldHp = 0; } else if (SK[id].aura) au[SK[id].aura] = 1; } p.auras = au; if (dirty) recalc(); if (p.regenP > 0) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.regenP / 100 * dt); }
+  { let dirty = false, au = {}; for (const id in p.buffs) { const b = p.buffs[id]; b.t -= dt; if (b.t <= 0) { delete p.buffs[id]; dirty = true; if (SK[id].mods.shield) p.shieldHp = 0; } else if (SK[id].aura) au[SK[id].aura] = 1; } p.auras = au; for (const id in p.cb) { p.cb[id].t -= dt; if (p.cb[id].t <= 0) { delete p.cb[id]; dirty = true; } } if (dirty) recalc(); if (p.regenP > 0) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.regenP / 100 * dt); }
   for (const tm of timers.slice()) { tm.d -= dt; if (tm.d <= 0) { timers.splice(timers.indexOf(tm), 1); tm.fn(); } }
   p.mp = Math.min(p.maxMp, p.mp + p.maxMp * p.mpReg * dt); if (!p.hurtT) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * p.hpReg * dt);
   // keyboard move
@@ -530,7 +542,7 @@ function hud() {
   $('#b-mp').style.width = p.mp / p.maxMp * 100 + '%'; $('#t-mp').textContent = `${Math.floor(p.mp)}/${p.maxMp}`;
   const bx = p.lv >= MAXLV ? 100 : p.exp / need(p.lv) * 100, jx = p.jlv >= cap ? 100 : p.jexp / jneed(p.jlv) * 100;
   $('#b-xp').style.width = bx + '%'; $('#t-xp').textContent = p.lv >= MAXLV ? 'MAX' : bx.toFixed(1) + '%'; $('#b-jx').style.width = jx + '%'; $('#t-jx').textContent = p.jlv >= cap ? 'MAX' : jx.toFixed(1) + '%';
-  $('#money').innerHTML = `🪙 ${p.zeny.toLocaleString()} &nbsp;🧪 ${p.potions}`;
+  $('#money').innerHTML = `🪙 ${p.zeny.toLocaleString()} &nbsp;🧪 ${nPot()}`;
   const sb = $('#statbtn'); sb.textContent = p.pts > 0 ? `แต้มสถานะ ${p.pts}` : 'สเตตัส'; sb.classList.toggle('has', p.pts > 0);
   const ab = $('#autobtn'); ab.classList.toggle('on', p.auto); ab.innerHTML = `AUTO<br>${p.auto ? 'เปิด' : 'ปิด'}`;
   $('#menugrid [data-a=stats]').classList.toggle('badge', p.pts > 0); $('#menugrid [data-a=skills]').classList.toggle('badge', p.skp > 0 && jobSk().some(skReady));
@@ -545,7 +557,7 @@ function hud() {
   const tr = `${dn}/${QUESTS.length} ▸|` + open.map(q => { const pr = p.q.prog[q.id] || 0; return `<div class="${pr >= q.need ? 'done' : ''}"><span>${pr >= q.need ? '❗ ' : ''}${q.t}</span><span>${pr}/${q.need}</span></div>`; }).join(''); if (tr !== lastTr) { $('#tr-t').textContent = tr.split('|')[0]; $('#tr-b').innerHTML = tr.split('|')[1]; lastTr = tr; }
   $('#mmn').textContent = M.d.n; $('#mmco').textContent = `${p.x / 16 | 0}, ${p.y / 16 | 0}`; drawMini();
   document.querySelectorAll('.sk').forEach(e => { const id = p.hb[+e.dataset.r][+e.dataset.i]; if (!id) return; const cd = e.querySelector('.cd');
-    if (id === 'pot') { cd.style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('small').textContent = 'ยา×' + p.potions; return; } if (id === 'atk') return;
+    if (id === 'pot') { cd.style.height = (p.potCd > 0 ? p.potCd / 2 * 100 : 0) + '%'; e.querySelector('small').textContent = 'ยา×' + nPot(); return; } if (id === 'atk') return;
     const sk = SK[id]; e.classList.toggle('lock', p.mp < skMp(id, sLv(id))); cd.style.height = ((p.cd[id] || 0) > 0 ? p.cd[id] / sk.cd * 100 : 0) + '%'; });
 }
 const HBN = 9, HBR = 2;
@@ -579,17 +591,41 @@ function openPicker(r, i, el) {
 let cur = null, tab = '', skSel = null;
 function openPanel(name, t) { cur = name; if (t) tab = t; renderPanel(); $('#panel').classList.remove('hidden'); }
 function closePanel() { cur = null; $('#panel').classList.add('hidden'); }
-function openNpc(id) { ({ shop: () => openPanel('shop', 'weapon'), smith: () => openPanel('smith'), job: () => openPanel('job'), quest: () => openPanel('quests'),
+function openNpc(id) { ({ shop: () => openPanel('shop', 'potion'), smith: () => openPanel('smith'), job: () => openPanel('job'), quest: () => openPanel('quests'),
   heal: () => { p.hp = p.maxHp; p.mp = p.maxMp; log('หมอรักษาคุณจนเต็ม ❤', 'sys'); floater(p.x, p.y - 20, 'HEAL', '#68d391'); beep(660, .2, 'triangle'); } })[id](); }
-const itName = i => `${ITEMS[i.id].n}${i.enh ? ' +' + i.enh : ''}`;
-const itStat = i => { const d = ITEMS[i.id]; return d.slot === 'weapon' ? `WLv${d.wlv} · ATK ${d.atk + i.enh * WREF[d.wlv - 1]} · safe +${safeLim(i)}` : `DEF ${(d.def * (1 + .1 * i.enh) + i.enh).toFixed(0)} · HP +${(d.hp * (1 + .1 * i.enh)).toFixed(0)} · safe +4`; };
-const smithCost = i => Math.round(Math.max(100, ITEMS[i.id].price * .1) * Math.pow(i.enh + 1, 1.5));
-const fmtMods = (mods, L) => Object.entries(mods).map(([k, m]) => { const [n, u] = MODN[k], v = Math.round(modv(m, L) * 10) / 10; return `${n} ${v >= 0 ? '+' : ''}${v}${u ? (u[0] === '%' && u.length === 1 ? '%' : u[0] === '%' ? '% ' + u.slice(1) : u) : ''}`; }).join(' · ');
-const skDesc = (id, l) => { const s = SK[id], L = Math.max(l, 1); if (s.type === 'passive') return `${s.d} — ${fmtMods(s.mods, L)}`; if (s.type === 'mod') return s.d; const base = `SP ${skMp(id, L)} · CD ${s.cd}s`;
-  if (s.type === 'heal') return `${s.d} — ฟื้น HP ≈ ${Math.round((p.lv + p.S.int) / 8 * (s.mult[0] + s.mult[1] * L))} · ${base}`;
-  if (s.type === 'buff') return `${s.d} — ${fmtMods(s.mods, L)} · ${Math.round(s.dur[0] + s.dur[1] * L)} วิ · ${base}`;
-  const st = s.st ? [s.st.slow && `ช้า ${(s.st.slow[0] + s.st.slow[1] * L).toFixed(1)}s`, s.st.stun && `มึน ${(s.st.stun[0] + s.st.stun[1] * L).toFixed(1)}s`, s.st.dot && `ต่อเนื่อง ${s.st.dot[2]}s`].filter(Boolean).join(' ') : '';
-  return `${s.d} — ${Math.round((s.mult[0] + s.mult[1] * L) * 100)}%${s.hits ? ' ×' + s.hits : ''}${s.type === 'aoe' ? ' รัศมี ' + s.r : ''}${s.magic ? ' เวท' : ''}${s.el ? ' [' + EL[s.el] + ']' : ''}${st ? ' · ' + st : ''}${s.chain ? ' · กระโดด ' + s.chain : ''}${s.exec ? ' · +' + s.exec + '% vs HP<35%' : ''}${s.crit ? ' · CRIT +' + s.crit : ''} · ${base}`; };
+function useItem(it) { const d = DB[it.id], u = d.use; if (!u) return false; const K = u.k;
+  if (K === 'hp' || K === 'both') { if (p.hp >= p.maxHp) return false; const h = Math.round(u.v * (1 + p.potP / 100)); p.hp = Math.min(p.maxHp, p.hp + h); if (K === 'both') p.mp = Math.min(p.maxMp, p.mp + Math.round(h * .6)); floater(p.x, p.y - 22, '+' + h, '#68d391'); }
+  else if (K === 'mp') { if (p.mp >= p.maxMp) return false; p.mp = Math.min(p.maxMp, p.mp + u.v); floater(p.x, p.y - 22, '+' + u.v + ' SP', '#63b3ff'); }
+  else if (K === 'full') { p.hp = p.maxHp; p.mp = p.maxMp; } else if (K === 'cure') { p.hurtT = 0; }
+  else if (K === 'buff') { p.cb[it.id] = { t: u.dur }; recalc(); log(`ใช้ ${d.n}`, 'sys'); }
+  else if (K === 'town') { enterMap('town', 512, 380); } else if (K === 'bag') { p.bagMax += u.v; }
+  else if (K === 'gearbox') { const g_ = ITM.rollGear(p.lv, p.job, u.rar); if (!g_ || p.items.length >= p.bagMax) return false; addItem(g_); log(`เปิดกล่อง ได้ ${itHtml(g_)}`, 'sys'); }
+  else if (K === 'runebox') { const rid = ITM.runeOf(Object.keys(ITM.RUNE)[Math.floor(Math.random() * 16)], Math.min(6, u.rank + (Math.random() < .3 ? 1 : 0))); giveId(rid, 1); log(`เปิดกล่อง ได้ ${DB[rid].n}`, 'sys'); }
+  else if (K === 'resetstat') { p.st = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; p.pts = p.ptsAll; if (p.autoStat) autoStats(); recalc(); }
+  else if (K === 'resetskill') { p.skl = {}; p.buffs = {}; p.shieldHp = 0; p.skp = p.skpAll; recalc(); if (p.autoSkill) autoLearn(); buildSkillBar(); }
+  else return false; takeItem(it); beep(600, .1, 'triangle'); return true; }
+function doRefine(i) { if (!i || i.enh >= 20) return; const c = ITM.refCost(i), st = p.items.find(x => x.id === STONE[ITM.refStone(i)]); if (!st || p.zeny < c) return;
+  p.zeny -= c; takeItem(st); questEv('enh'); const pr = p.prot ? p.items.find(x => x.id === PROT) : null;
+  if (Math.random() * 100 < ITM.refRate(i)) { i.enh++; i.pity = 0; log(`ตีบวกสำเร็จ! ${itHtml(i)}`, 'sys'); beep(900, .3, 'triangle', .08); if (i.enh >= 10) floater(p.x, p.y - 30, itName(i), '#ffd24a', true); }
+  else { i.pity++; beep(120, .3, 'sawtooth', .08);
+    if (i.enh >= 7 && pr) { takeItem(pr); log(`ตีบวกล้มเหลว แต่ผงกันแตกปกป้อง ${itHtml(i)} ไว้`, 'bad'); }
+    else if (i.enh >= 10 && Math.random() * 100 < ITM.breakP(i.enh)) { const nm = itName(i); removeItem(i); smSel = 0; log(`💥 ${nm} แตกสลาย!`, 'bad'); floater(p.x, p.y - 30, 'แตกสลาย!', '#ff4f6d', true); }
+    else if (i.enh >= 7) { i.enh--; log(`ตีบวกล้มเหลว ลดเหลือ +${i.enh} ${itHtml(i)}`, 'bad'); } else log(`ตีบวกล้มเหลว (ไม่เสียระดับ) ${itHtml(i)}`, 'bad'); }
+  recalc(); }
+const STAT_L = { atkP: 'ATK', matkP: 'MATK' };
+function itDesc(i) { const d = DB[i.id], e = EQ.includes(d.slot) ? ITM.eff(i) : null, R = RAR[d.r]; let s = `<div class="idet"><b style="color:${R.c}">${itName(i)}</b> <span class="dim">#${i.id} · ${R.n} · ${ITM.CAT[d.cat]}${d.set ? ' · ' + ITM.SETS[d.set].n : ''}</span>`;
+  if (d.lv > 1 || d.cls) s += `<div class="${canEq(d) || !EQ.includes(d.slot) ? 'dim' : 'bad'}">${d.lv > 1 ? 'ต้อง Lv ' + d.lv : ''}${d.cls ? ' · ' + d.cls.map(c => JOBS[c].n).join('/') : ''}</div>`;
+  if (e) { const L = []; if (e.atk) L.push(`พลังอาวุธ <b>${Math.round(e.atk)}</b>`); if (e.def) L.push(`DEF ${e.def.toFixed(1)}`); if (e.mdef) L.push(`MDEF ${e.mdef.toFixed(1)}`); if (e.hp) L.push(`HP +${Math.round(e.hp)}`); if (e.mp) L.push(`SP +${Math.round(e.mp)}`); if (e.flee) L.push(`FLEE +${e.flee}`); s += `<div>${L.join(' · ')}</div>`;
+    if (d.imp) s += `<div class="good">${Object.entries(d.imp).map(([k, v]) => ITM.fmtAff(k, v)).join(' · ')}</div>`; if (i.aff && i.aff.length) s += `<div style="color:#8fd0ff">${i.aff.map(a => ITM.fmtAff(a.k, a.v)).join('<br>')}</div>`;
+    if (i.sock && i.sock.length) s += `<div>ช่องรูน: ${i.sock.map(r => r ? `<span style="color:${RAR[DB[r].r].c}">[${DB[r].n}]</span>` : '[ว่าง]').join(' ')}</div>`; if (d.set) { const S = ITM.SETS[d.set]; s += `<div class="dim">เซ็ต ${S.n}: ${S.pcs.map(id => { const have = Object.values(p.eq).some(u => itemOf(u) && itemOf(u).id === id); return `<span class="${have ? 'good' : 'dim'}">${DB[id].n.split(' ').pop()}</span>`; }).join(' / ')}<br>2 ชิ้น: ${Object.entries(S.b[2]).map(([k, v]) => ITM.fmtAff(k in ITM.AFF ? k : 'atkP', v)).join(', ')} · 6 ชิ้น: ${Object.entries(S.b[6]).map(([k, v]) => ITM.fmtAff(k in ITM.AFF ? k : 'atkP', v)).join(', ')}</div>`; } }
+  else if (d.rune) s += `<div class="good">${Object.entries(d.mod).map(([k, v]) => ITM.fmtAff(k, v)).join(' · ')} <span class="dim">(ใส่ช่องรูนที่ช่างตีเหล็ก)</span></div>`;
+  else if (d.use) { const u = d.use; s += `<div class="good">${u.k === 'hp' ? 'ฟื้น HP ' + u.v : u.k === 'mp' ? 'ฟื้น SP ' + u.v : u.k === 'both' ? 'ฟื้น HP ' + u.v + ' / SP ' + Math.round(u.v * .6) : u.k === 'buff' ? Object.entries(u.mods).map(([k, v]) => ITM.fmtAff(k, v)).join(' ') + ' · ' + Math.round(u.dur / 60) + ' นาที' : u.k === 'full' ? 'ฟื้นเต็ม HP/SP' : u.k === 'cure' ? 'ล้างสถานะ' : u.k === 'town' ? 'วาร์ปกลับเมือง' : u.k === 'protect' ? 'กันพัง/ลดระดับตอนตีบวก (ใช้ที่ช่างตีเหล็ก)' : u.k === 'gearbox' ? 'สุ่มอุปกรณ์ ' + RAR[u.rar].n + '+' : u.k === 'runebox' ? 'สุ่มรูน ขั้น ' + u.rank + '+' : u.k === 'bag' ? 'ขยายกระเป๋า +' + u.v : u.k === 'socket' ? 'เจาะช่องรูนเพิ่ม (ช่างตีเหล็ก)' : u.k === 'reroll' ? 'สุ่มออปชั่นใหม่ (ช่างตีเหล็ก)' : u.k === 'resetstat' ? 'รีเซ็ตสเตตัส' : u.k === 'resetskill' ? 'รีเซ็ตสกิล' : ''}</div>`; }
+  else if (d.grade) s += `<div class="dim">ใช้ตีบวก ระดับ +${(d.grade - 1) * 4}→+${d.grade * 4}</div>`;
+  s += `<div class="dim">ราคาขาย 🪙${sellPrice(i)}</div></div>`; return s; }
+const sellPrice = i => Math.max(1, Math.round((DB[i.id].price || 10) * .3 * (1 + (i.enh || 0) * .4))) * (i.qty || 1);
+const BAGT = [['eq', 'อุปกรณ์'], ['use', 'ยา/ไอเทมใช้'], ['mat', 'วัตถุดิบ'], ['rune', 'รูน/หิน'], ['all', 'ทั้งหมด']];
+const bagFilter = t => i => { const c = DB[i.id].cat; return t === 'all' || (t === 'eq' ? EQ.includes(DB[i.id].slot) : t === 'use' ? ['potion', 'food', 'scroll', 'box'].includes(c) : t === 'mat' ? c === 'mat' : c === 'rune' || c === 'stone'); };
+let invSel = 0, smSel = 0;
 function renderPanel() {
   const T_ = $('#panel-t'), B = $('#panel-b'); let h = '';
   const tabs = arr => `<div class="tabs">${arr.map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
@@ -609,10 +645,17 @@ function renderPanel() {
     for (let t = 1; t <= 4; t++) { const nodes = j.sk.filter(id => SK[id].path === pi && SK[id].t === t).sort((a, b) => skRank(a) - skRank(b) || SK[a].ord - SK[b].ord); if (!nodes.length) continue;
       h += `<h4>ขั้น ${t} · Base Lv ${[1, 8, 15, 25][t - 1]}+</h4><div class="skgrid">` + nodes.map(id => { const s = SK[id], l = sLv(id), st = l >= s.max ? 'max' : skReady(id) && p.skp > 0 ? 'ready' : l ? 'has' : skReady(id) ? 'open' : 'lock';
         return `<div class="sknode ${st} ${isAct(id) ? 'act' : ''} ${sel === id ? 'sel' : ''}" data-a="sknode" data-v="${id}" ${isAct(id) && l ? `draggable="true" data-drag="${id}"` : ''} title="${s.n}"><span class="ic">${skIcon(id)}</span><span class="nm">${s.n}</span><span class="lv">${l}/${s.max}</span></div>`; }).join('') + '</div>'; } }
-  else if (cur === 'bag') { T_.textContent = '🎒 ตัวละคร & กระเป๋า'; const wa = itemOf(p.eq.weapon), ar = itemOf(p.eq.armor);
-    h += `<div class="row"><div><b>${p.name}</b> · ${JOBS[p.job].n} Base Lv${p.lv} / Job Lv${p.jlv}<small>ATK ${p.atk.toFixed(0)} · DEF ${p.hard.toFixed(0)}%+${p.soft.toFixed(0)} · CRIT ${p.crit.toFixed(0)}% · EXP +${(p.expB * 100).toFixed(0)}% · DROP +${(p.dropB * 100).toFixed(0)}%</small></div></div>
-    <div class="row"><div>⚔ ${wa ? itName(wa) : '-'}<small>${wa ? itStat(wa) : ''}</small></div><div>🛡 ${ar ? itName(ar) : '-'}<small>${ar ? itStat(ar) : ''}</small></div></div><h4>ไอเทมที่มี</h4>`;
-    p.items.forEach(i => { const eq = p.eq.weapon === i.uid || p.eq.armor === i.uid; h += `<div class="row"><div>${ITEMS[i.id].slot === 'weapon' ? '⚔' : '🛡'} ${itName(i)}<small>${itStat(i)}</small></div><div>${eq ? '<span class="good">สวมอยู่</span>' : `<button data-a="equip" data-v="${i.uid}">สวม</button>`}</div></div>`; }); }
+  else if (cur === 'bag') { T_.textContent = 'ตัวละคร & กระเป๋า'; const t = BAGT.some(x => x[0] === tab) ? tab : 'eq'; tab = t; const eqT = p.eqT;
+    h += `<div class="row"><div><b>${p.name}</b> · ${JOBS[p.job].n} Base Lv${p.lv} / Job Lv${p.jlv}<small>ATK ${p.atk.toFixed(0)} · DEF ${p.hard.toFixed(0)}%+${p.soft.toFixed(0)} · CRIT ${p.crit.toFixed(0)}% · EXP +${(p.expB * 100).toFixed(0)}% · DROP +${(p.dropB * 100).toFixed(0)}%${eqT.sets.length ? '<br>เซ็ต: ' + eqT.sets.join(', ') : ''}</small></div></div><h4>สวมใส่อยู่</h4><div class="eqgrid">`;
+    ['weapon', 'off', 'head', 'body', 'gloves', 'boots', 'cape', 'ring', 'ring2', 'amulet'].forEach(s => { const it = p.eq[s] && itemOf(p.eq[s]); h += `<div class="eqs ${it && invSel === it.uid ? 'sel' : ''}" ${it ? `data-a="isel" data-v="${it.uid}"` : ''}><small>${ITM.SLOTN[s]}</small>${it ? itHtml(it) : '<span class="dim">-</span>'}${it && !canEq(DB[it.id]) ? ' <span class="bad">(ใส่ไม่ได้)</span>' : ''}</div>`; });
+    h += `</div>${tabs(BAGT)}<div class="dim">กระเป๋า ${p.items.length}/${p.bagMax}</div>`;
+    const L = p.items.filter(bagFilter(t)).sort((a, b) => DB[b.id].r - DB[a.id].r || DB[b.id].lv - DB[a.id].lv); const cur_ = itemOf(invSel);
+    if (cur_ && !p.items.includes(cur_)) invSel = 0;
+    h += `<div class="invl">` + (L.length ? L.map(i => `<div class="irow ${invSel === i.uid ? 'sel' : ''}" data-a="isel" data-v="${i.uid}"><span style="color:${RAR[DB[i.id].r].c}">${itName(i)}</span><small>${DB[i.id].lv > 1 ? 'Lv' + DB[i.id].lv : ''}${Object.values(p.eq).includes(i.uid) ? ' ✔' : ''}</small></div>`).join('') : '<p class="dim">ว่างเปล่า</p>') + `</div>`;
+    const si = invSel && itemOf(invSel); if (si) { const d = DB[si.id], on = Object.values(p.eq).includes(si.uid); h += itDesc(si) + `<div class="skbtns">`;
+      if (EQ.includes(d.slot)) h += on ? `<button data-a="unequip" data-v="${si.uid}">ถอด</button>` : `<button data-a="equip" data-v="${si.uid}" ${canEq(d) ? '' : 'disabled'}>สวม</button>`;
+      if (d.use && !['protect', 'socket', 'reroll'].includes(d.use.k)) h += `<button data-a="useit" data-v="${si.uid}">ใช้</button>${si.qty > 4 ? `<button data-a="useit" data-v="${si.uid}:10">ใช้ ×10</button>` : ''}`;
+      if (!on && !d.noBag) h += `<button data-a="sellit" data-v="${si.uid}">ขาย 🪙${sellPrice(si)}</button>`; h += `</div>`; } }
   else if (cur === 'cards') { T_.textContent = '🃏 สมุดการ์ด'; const sc = slotCount();
     h += `<p class="dim">ช่องการ์ด ${p.slots.length}/${sc} (เพิ่มที่ Lv8/15/25) · ได้การ์ดซ้ำ 3 ใบ = ★★ (x1.5), 6 ใบ = ★★★ (x2)</p><div class="grid">`;
     for (const id in CARDS) { const c = p.cards[id] || 0, st = cardStar(id), eq = p.slots.includes(id);
@@ -629,13 +672,29 @@ function renderPanel() {
     <h4>ยา</h4>${sw('tpot', p.autoPot, 'ใช้ยาอัตโนมัติ')}<div class="row"><div>ใช้ยาเมื่อ HP ต่ำกว่า</div><div>${[20, 40, 60, 80].map(v => `<button data-a="potpct" data-v="${v}" class="${pp === v ? 'on' : 'off'}">${v}%</button>`).join(' ')}</div></div>
     <h4>เลเวลอัพ</h4>${sw('tstat', p.autoStat, 'แจก Stat Point อัตโนมัติ', 'ตามแนวทางของอาชีพ')}${sw('tskill', p.autoSkill, 'แจก Skill Point อัตโนมัติ', 'เรียนสกิลตามลำดับของอาชีพ')}`; }
     else h += `<h4>เซฟ</h4><div class="row"><div>ลบเซฟและเริ่มใหม่<small>ลบข้อมูลทั้งหมดถาวร</small></div><button data-a="reset">ลบเซฟ</button></div><p class="note">ผู้เล่นอื่นที่เห็นเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง</p>`; }
-  else if (cur === 'shop') { T_.textContent = '🏪 ร้านค้า'; h += tabs([['weapon', 'อาวุธ'], ['armor', 'เกราะ'], ['potion', 'ยา'], ['sell', 'ขาย']]);
-    if (tab === 'potion') h += `<div class="row"><div>🧪 ยาฟื้นฟู (40% HP)<small>50z/ขวด · มี ${p.potions}</small></div><div><button data-a="buyp" data-v="1" ${p.zeny < 50 ? 'disabled' : ''}>x1</button> <button data-a="buyp" data-v="10" ${p.zeny < 500 ? 'disabled' : ''}>x10</button></div></div>`;
-    else if (tab === 'sell') { const l = p.items.filter(i => p.eq.weapon !== i.uid && p.eq.armor !== i.uid); h += l.length ? '' : '<p class="dim">ไม่มีของที่ขายได้</p>'; l.forEach(i => { const v = Math.round((ITEMS[i.id].price || 400) * .4 * (1 + i.enh * .5)); h += `<div class="row"><div>${itName(i)}<small>${itStat(i)}</small></div><button data-a="sell" data-v="${i.uid}">ขาย 🪙${v}</button></div>`; }); }
-    else Object.entries(ITEMS).filter(([k, v]) => v.slot === tab && v.price > 0).forEach(([k, v]) => { h += `<div class="row"><div>${v.n}<small>${v.slot === 'weapon' ? 'WLv' + v.wlv + ' · ATK ' + v.atk : 'DEF ' + v.def + ' · HP +' + v.hp}</small></div><button data-a="buy" data-v="${k}" ${p.zeny < v.price ? 'disabled' : ''}>🪙 ${v.price}</button></div>`; }); }
-  else if (cur === 'smith') { T_.textContent = '🔨 ช่างตีเหล็ก';
-    h += '<p class="dim">ตีถึง safe limit สำเร็จ 100% (อาวุธ WLv1/2/3/4 = +7/+6/+5/+4 · เกราะ +4) เกินนั้นเสี่ยง ถ้าพลาดลด −1 (ไม่พังแบบ RO ต้นฉบับ) · pity +6%/ครั้งที่พลาด · สูงสุด +10 · ATK ต่อ +1: WLv1/2/3/4 = 2/3/5/7</p>';
-    p.items.forEach(i => { const rate = refRate(i), c = smithCost(i); h += `<div class="row"><div>${itName(i)} <small>${itStat(i)} · ${i.enh >= 10 ? 'MAX' : `โอกาส ${rate}%${i.pity ? ' (pity +' + i.pity * 6 + '%)' : ''} · ค่าตี 🪙${c}`}</small></div><button data-a="enh" data-v="${i.uid}" ${i.enh >= 10 || p.zeny < c ? 'disabled' : ''}>ตีบวก</button></div>`; }); }
+  else if (cur === 'shop') { T_.textContent = 'ร้านค้า'; const ST = [['potion', 'ยา'], ['food', 'อาหาร'], ['scroll', 'สกรอลล์/หิน'], ['weapon', 'อาวุธ'], ['off', 'มือรอง'], ['head', 'หมวก'], ['body', 'เกราะ'], ['gloves', 'มือ'], ['boots', 'เท้า'], ['sell', 'ขาย']]; if (!ST.some(x => x[0] === tab)) tab = 'potion';
+    h += tabs(ST) + `<div class="dim">🪙 ${p.zeny.toLocaleString()} · กระเป๋า ${p.items.length}/${p.bagMax}</div>`;
+    if (tab === 'sell') { const l = p.items.filter(i => !Object.values(p.eq).includes(i.uid) && !DB[i.id].noBag); const lowR = l.filter(i => EQ.includes(DB[i.id].slot) && DB[i.id].r <= 1);
+      h += `<div class="row"><div>ขายอุปกรณ์ธรรมดา/ไม่ธรรมดาทั้งหมด<small>${lowR.length} ชิ้น · 🪙${lowR.reduce((a, i) => a + sellPrice(i), 0)}</small></div><button data-a="sellbulk" ${lowR.length ? '' : 'disabled'}>ขายทั้งหมด</button></div>`;
+      h += l.length ? '' : '<p class="dim">ไม่มีของที่ขายได้</p>'; l.sort((a, b) => DB[b.id].r - DB[a.id].r).slice(0, 80).forEach(i => { h += `<div class="row"><div>${itHtml(i)}<small>${DB[i.id].lv > 1 ? 'Lv' + DB[i.id].lv : ''}</small></div><button data-a="sellit" data-v="${i.uid}">ขาย 🪙${sellPrice(i)}</button></div>`; }); }
+    else { let L = ITM.ORDER.filter(id => { const d = DB[id]; if (tab === 'potion') return d.cat === 'potion' && d.lv <= p.lv + 6 && d.use.k !== 'full'; if (tab === 'food') return d.cat === 'food' && d.lv <= p.lv + 4 && d.r <= 3; if (tab === 'scroll') return (d.cat === 'scroll' && ['town', 'protect', 'buff', 'bag', 'socket', 'reroll'].includes(d.use.k) && d.price <= 70000) || (d.cat === 'stone' && d.grade <= 2 + Math.floor(p.lv / 15)); return d.slot === tab && !d.set && d.r <= 2 && d.lv <= p.lv + 4 && d.lv >= p.lv - 14 && (!d.cls || d.cls.includes(p.job)); }).slice(0, 60);
+      if (!L.length) h += '<p class="dim">ไม่มีสินค้าที่เหมาะกับเลเวลนี้</p>';
+      L.forEach(id => { const d = DB[id], pr = Math.round(d.price * (d.stack ? 1.4 : 2.2)); h += `<div class="row"><div><span style="color:${RAR[d.r].c}">${d.n}</span> <small>#${id}${d.lv > 1 ? ' · Lv' + d.lv : ''}${d.atk ? ' · ATK ' + d.atk : ''}${d.def ? ' · DEF ' + d.def : ''}${d.hp ? ' · HP ' + d.hp : ''}${d.use && d.use.v ? ' · +' + d.use.v : ''}</small></div><div>${d.stack ? `<button data-a="buyi" data-v="${id}:1" ${p.zeny < pr ? 'disabled' : ''}>🪙${pr}</button> <button data-a="buyi" data-v="${id}:10" ${p.zeny < pr * 10 ? 'disabled' : ''}>×10</button>` : `<button data-a="buyi" data-v="${id}:1" ${p.zeny < pr ? 'disabled' : ''}>🪙${pr}</button>`}</div></div>`; }); } }
+  else if (cur === 'smith') { T_.textContent = 'ช่างตีเหล็ก'; const SM = [['ref', 'ตีบวก'], ['sock', 'ช่องรูน'], ['rune', 'รวมรูน'], ['opt', 'ออปชั่น']]; if (!SM.some(x => x[0] === tab)) tab = 'ref'; h += tabs(SM);
+    const gear = p.items.filter(i => EQ.includes(DB[i.id].slot)).sort((a, b) => (Object.values(p.eq).includes(b.uid) ? 1 : 0) - (Object.values(p.eq).includes(a.uid) ? 1 : 0) || DB[b.id].r - DB[a.id].r);
+    if (tab === 'rune') { const rs = p.items.filter(i => DB[i.id].cat === 'rune').sort((a, b) => DB[a.id].rune.localeCompare(DB[b.id].rune) || DB[a.id].rank - DB[b.id].rank);
+      h += '<p class="dim">รวมรูนชนิดเดียวกัน 3 ดอก → ขั้นถัดไป 1 ดอก (ค่าบริการตามขั้น)</p>'; if (!rs.length) h += '<p class="dim">ยังไม่มีรูน — ได้จากมอนสเตอร์และกล่องรูน</p>';
+      rs.forEach(i => { const d = DB[i.id], c = 500 * 3 ** d.rank, nx = ITM.runeMerge(i.id); h += `<div class="row"><div>${itHtml(i)}<small>${Object.entries(d.mod).map(([k, v]) => ITM.fmtAff(k, v)).join(' ')}</small></div>${nx ? `<button data-a="rmerge" data-v="${i.uid}" ${i.qty >= 3 && p.zeny >= c ? '' : 'disabled'}>รวม 3→1 🪙${c}</button>` : '<span class="gold">MAX</span>'}</div>`; }); }
+    else { const sel = gear.find(i => i.uid === smSel);
+      h += `<div class="invl">` + (gear.length ? gear.map(i => `<div class="irow ${smSel === i.uid ? 'sel' : ''}" data-a="ssel" data-v="${i.uid}"><span style="color:${RAR[DB[i.id].r].c}">${itName(i)}</span><small>${Object.values(p.eq).includes(i.uid) ? 'สวมอยู่' : ''}</small></div>`).join('') : '<p class="dim">ไม่มีอุปกรณ์</p>') + `</div>`;
+      if (sel) { h += itDesc(sel);
+        if (tab === 'ref') { const c = ITM.refCost(sel), g_ = ITM.refStone(sel), st = STONE[g_], have = itemCount(st), pr = itemCount(PROT);
+          if (sel.enh >= 20) h += '<p class="gold">ตีบวกสูงสุด +20 แล้ว</p>'; else h += `<div class="row"><div>ตีบวก +${sel.enh} → +${sel.enh + 1}<small>โอกาส <b>${ITM.refRate(sel)}%</b>${sel.pity ? ` (pity +${Math.min(20, sel.pity * 3)}%)` : ''} · ถ้าพลาด: ${sel.enh < 7 ? 'ไม่เสียระดับ' : sel.enh < 10 ? 'ลด 1 ระดับ' : `ลด 1 ระดับ / แตกสลาย ${ITM.breakP(sel.enh).toFixed(0)}%`}<br>ต้องใช้ ${DB[st].n} ×1 (มี ${have}) · 🪙${c}</small></div><button data-a="refine" data-v="${sel.uid}" ${have && p.zeny >= c ? '' : 'disabled'}>ตีบวก</button></div>
+            <div class="row"><div>ใช้ผงกันแตกอัตโนมัติ<small>มี ${pr} ผง · ป้องกันแตก/ลดระดับเมื่อพลาด</small></div><button data-a="tprot" class="${p.prot ? 'on' : 'off'}">${p.prot ? 'เปิด' : 'ปิด'}</button></div>`; }
+        else if (tab === 'sock') { const sc = DB[ITM.ORDER.find(x => DB[x].use && DB[x].use.k === 'socket')], maxS = 4; const ru = p.items.filter(i => DB[i.id].cat === 'rune');
+          sel.sock = sel.sock || []; sel.sock.forEach((r, k) => { h += `<div class="row"><div>ช่อง ${k + 1}: ${r ? `<span style="color:${RAR[DB[r].r].c}">${DB[r].n}</span>` : '<span class="dim">ว่าง</span>'}</div>${r ? `<button data-a="unsock" data-v="${sel.uid}:${k}" ${p.zeny >= 1500 * DB[r].rank ? '' : 'disabled'}>ถอดรูน 🪙${1500 * DB[r].rank}</button>` : `<div>${ru.slice(0, 8).map(x => `<button data-a="dosock" data-v="${sel.uid}:${k}:${x.uid}">${DB[x.id].n}</button>`).join(' ') || '<span class="dim">ไม่มีรูน</span>'}</div>`}</div>`; });
+          h += `<div class="row"><div>เจาะช่องเพิ่ม (${sel.sock.length}/${maxS})<small>ใช้ ${sc.n} ×1 (มี ${itemCount(sc.id)})</small></div><button data-a="addsock" data-v="${sel.uid}" ${sel.sock.length < maxS && itemCount(sc.id) ? '' : 'disabled'}>เจาะ</button></div>`; }
+        else { const sc = ITM.ORDER.find(x => DB[x].use && DB[x].use.k === 'reroll'), n = itemCount(sc); h += (sel.aff && sel.aff.length ? '' : '<p class="dim">ไอเทมนี้ไม่มีออปชั่นเสริม</p>'); (sel.aff || []).forEach((a, k) => { h += `<div class="row"><div style="color:#8fd0ff">${ITM.fmtAff(a.k, a.v)}</div><button data-a="reroll" data-v="${sel.uid}:${k}" ${n && p.zeny >= 3000 ? '' : 'disabled'}>รีโรล 🪙3000 (มีสกรอลล์ ${n})</button></div>`; }); } } } }
   else if (cur === 'job') { T_.textContent = '🎓 ครูฝึก'; const j = JOBS[p.job];
     h += `<div class="row"><div><b>${j.icon} ${j.n} (${j.e})</b><small>${j.role} · ${j.d}</small></div></div>`;
     j.br.forEach((b, k) => { h += `<div class="row"><div><b>${b.i} ${b.t}</b> <span class="dim">${b.n}</span><small>${b.d}</small></div><button data-a="setbuild" data-v="${k}" ${(p.build || 0) === k ? 'disabled' : ''}>${(p.build || 0) === k ? 'แนวทางปัจจุบัน' : 'เลือกแนวทางนี้'}</button></div>`; });
@@ -644,7 +703,7 @@ function renderPanel() {
   else if (cur === 'gm') { T_.textContent = '🛡 เมนูแอดมิน (GM)'; const b = (v, n, d) => `<button data-a="gm" data-v="${v}">${n}</button>`;
     h += '<p class="note">เมนูทดสอบฝั่งไคลเอนต์ — ใครเปิดซอร์สก็เห็นคำสั่ง ไม่ปลอดภัยสำหรับเกมออนไลน์จริง</p>';
     h += `<div class="gmbar"><span>🛡 โหมดแอดมิน (ทดสอบ)</span><button data-a="gmoff">ปิดโหมดแอดมิน</button></div><h4>ตัวละคร</h4><div class="tabs">${b('lvup', 'Base Lv +1')}${b('lv10', 'Lv 10')}${b('lv25', 'Lv 25')}${b('lvmax', 'Lv MAX')}${b('jlvup', 'Job Lv +1')}${b('pts', 'Stat +20')}${b('skp', 'Skill +30')}${b('heal', 'ฟื้นเต็ม')}${b('god', p.god ? 'อมตะ: เปิด' : 'อมตะ: ปิด')}${b('expx', 'EXP ×10: ' + (p.gmExp > 1 ? 'เปิด' : 'ปิด'))}</div>`;
-    h += `<h4>เงินและไอเทม</h4><div class="tabs">${b('zeny', '🪙 +100,000')}${b('potions', '🧪 +50')}${b('cards', 'การ์ดทุกใบ ×3')}${b('items', 'ไอเทมทุกชิ้น')}${b('enh', 'ตีบวกทุกชิ้น +1')}</div>`;
+    h += `<h4>เงินและไอเทม</h4><div class="tabs">${b('zeny', '🪙 +100,000')}${b('potions', 'ยา ×50 หลายระดับ')}${b('cards', 'การ์ดทุกใบ ×3')}${b('items', 'สุ่มอุปกรณ์ทุกระดับ')}${b('kit', 'ชุดตีบวก/รูน')}${b('enh', 'ตีบวกทุกชิ้น +1')}${b('box', 'กล่องทุกชนิด')}</div>`;
     h += `<h4>อาชีพ (บังคับเปลี่ยน)</h4><div class="tabs">${Object.entries(JOBS).map(([k, v]) => b('job:' + k, v.icon + ' ' + v.n)).join('')}</div>`;
     h += `<h4>วาร์ป</h4><div class="tabs">${Object.entries(MAPS).map(([k, v]) => b('map:' + k, v.n)).join('')}</div>`;
     h += `<h4>มอนสเตอร์</h4><div class="tabs">${b('killall', 'ฆ่าทั้งหมดในแมพ')}${Object.entries(MON).map(([k, v]) => b('spawn:' + k, 'เสก ' + v.n)).join('')}</div>`;
@@ -665,8 +724,8 @@ function gmDo(v) {
   if (c === 'lvup') giveExp(need(p.lv) - p.exp, 0); else if (c === 'lv10' || c === 'lv25' || c === 'lvmax') { const t = c === 'lvmax' ? MAXLV : +c.slice(2); while (p.lv < t) giveExp(need(p.lv) - p.exp, 0); }
   else if (c === 'jlvup') giveExp(0, jneed(p.jlv) - p.jexp); else if (c === 'pts') { p.pts += 20; p.ptsAll += 20; if (p.autoStat) autoStats(); } else if (c === 'skp') { p.skp += 30; p.skpAll += 30; if (p.autoSkill) autoLearn(); }
   else if (c === 'heal') { p.hp = p.maxHp; p.mp = p.maxMp; } else if (c === 'god') p.god = !p.god; else if (c === 'expx') p.gmExp = p.gmExp > 1 ? 1 : 10;
-  else if (c === 'zeny') p.zeny += 100000; else if (c === 'potions') p.potions += 50; else if (c === 'cards') { for (const id in CARDS) p.cards[id] = (p.cards[id] || 0) + 3; recalc(); }
-  else if (c === 'items') { for (const id in ITEMS) p.items.push({ uid: p.uid++, id, enh: 0, pity: 0 }); } else if (c === 'enh') { p.items.forEach(i => { if (i.enh < 10) i.enh++; }); recalc(); }
+  else if (c === 'zeny') p.zeny += 100000; else if (c === 'potions') { POTS.slice(0, 8).forEach(id => giveId(id, 50)); } else if (c === 'cards') { for (const id in CARDS) p.cards[id] = (p.cards[id] || 0) + 3; recalc(); }
+  else if (c === 'items') { for (let r = 0; r < 6; r++) for (let k = 0; k < 4; k++) { const g_ = ITM.rollGear(Math.max(1, p.lv), p.job, r); if (g_) addItem(g_); } } else if (c === 'kit') { STONE.slice(1).forEach(id => giveId(id, 99)); giveId(PROT, 30); ITM.ORDER.filter(x => DB[x].use && ['socket', 'reroll'].includes(DB[x].use.k)).forEach(x => giveId(x, 20)); Object.keys(ITM.RUNE).forEach(k => giveId(ITM.runeOf(k, 1), 9)); p.zeny += 500000; } else if (c === 'box') { ITM.ORDER.filter(x => DB[x].cat === 'box').forEach(x => giveId(x, 5)); } else if (c === 'enh') { p.items.forEach(i => { if (EQ.includes(DB[i.id].slot) && i.enh < 20) i.enh++; }); recalc(); }
   else if (c === 'job') { p.job = x; p.skl = {}; p.buffs = {}; p.shieldHp = 0; p.build = 0; p.skp = p.skpAll; p.hb = null; p.hbSeen = {}; recalc(); if (p.autoStat) autoStats(); if (p.autoSkill) autoLearn(); recalc(); p.hp = p.maxHp; p.mp = p.maxMp; buildSkillBar(); }
   else if (c === 'map') { enterMap(x, x === 'town' ? 512 : 70, x === 'town' ? 380 : 320); p.portalCd = 1.5; }
   else if (c === 'killall') { for (const m of M.mons.slice()) if (!m.dead) kill(m); }
@@ -681,17 +740,24 @@ function act(a, v) {
   else if (a === 'autostat') autoStats();
   else if (a === 'skup') { if (p.skp > 0 && skReady(v)) { learn(v); recalc(); buildSkillBar(); } }
   else if (a === 'autolearn') autoLearn();
-  else if (a === 'equip') { const i = itemOf(+v); p.eq[ITEMS[i.id].slot] = i.uid; recalc(); }
-  else if (a === 'card') { if (p.slots.length < slotCount() && !p.slots.includes(v)) p.slots.push(v); recalc(); }
   else if (a === 'uncard') { p.slots = p.slots.filter(x => x !== v); recalc(); }
-  else if (a === 'claim') { const q = QUESTS.find(x => x.id === v); if ((p.q.prog[v] || 0) >= q.need && !p.q.claimed[v]) { p.q.claimed[v] = 1; p.zeny += q.rew.zeny; p.potions += q.rew.potions || 0; log(`รับรางวัลภารกิจ: ${q.t}`, 'sys'); beep(800, .2, 'triangle'); } }
+  else if (a === 'claim') { const q = QUESTS.find(x => x.id === v); if ((p.q.prog[v] || 0) >= q.need && !p.q.claimed[v]) { p.q.claimed[v] = 1; p.zeny += q.rew.zeny; if (q.rew.potions) giveId(POTS[0], q.rew.potions); log(`รับรางวัลภารกิจ: ${q.t}`, 'sys'); beep(800, .2, 'triangle'); } }
   else if (a === 'tauto') p.auto = !p.auto; else if (a === 'potpct') p.potPct = +v; else if (a === 'zout') zoomStep(-1); else if (a === 'zin') zoomStep(1); else if (a === 'tpot') p.autoPot = !p.autoPot; else if (a === 'tmute') muted = !muted; else if (a === 'tstat') p.autoStat = !p.autoStat; else if (a === 'tskill') p.autoSkill = !p.autoSkill;
   else if (a === 'reset') { if (confirm('ลบเซฟทั้งหมด?')) { localStorage.removeItem(KEY); p = null; location.reload(); } return; }
-  else if (a === 'buyp') { const n = +v; if (p.zeny >= 50 * n) { p.zeny -= 50 * n; p.potions += n; } }
-  else if (a === 'buy') { const d = ITEMS[v]; if (p.zeny >= d.price) { p.zeny -= d.price; const it = { uid: p.uid++, id: v, enh: 0, pity: 0 }; p.items.push(it); p.eq[d.slot] = it.uid; recalc(); log(`ซื้อและสวม ${d.n}`, 'loot'); } }
-  else if (a === 'sell') { const i = itemOf(+v); p.zeny += Math.round((ITEMS[i.id].price || 400) * .4 * (1 + i.enh * .5)); p.items = p.items.filter(x => x !== i); }
-  else if (a === 'enh') { const i = itemOf(+v), c = smithCost(i); if (i.enh < 10 && p.zeny >= c) { p.zeny -= c; const rate = refRate(i); questEv('enh');
-    if (Math.random() * 100 < rate) { i.enh++; i.pity = 0; log(`✨ ตีบวกสำเร็จ! ${itName(i)}`, 'sys'); beep(900, .3, 'triangle', .08); } else { i.pity++; if (i.enh > safeLim(i) - 1 && i.enh > 0) i.enh--; log(`💥 ตีบวกล้มเหลว... ${itName(i)}`, 'bad'); beep(120, .3, 'sawtooth', .08); } recalc(); } }
+  else if (a === 'isel') invSel = +v; else if (a === 'ssel') smSel = +v;
+  else if (a === 'equip') { const i = itemOf(+v), d = DB[i.id]; if (canEq(d)) { let s = d.slot; if (s === 'ring') s = !p.eq.ring ? 'ring' : !p.eq.ring2 ? 'ring2' : 'ring'; p.eq[s] = i.uid; recalc(); } }
+  else if (a === 'unequip') { for (const s in p.eq) if (p.eq[s] === +v) delete p.eq[s]; recalc(); }
+  else if (a === 'useit') { const [u, n] = v.split(':'); for (let k = 0; k < (+n || 1); k++) { const i = itemOf(+u); if (!i || !useItem(i)) break; } }
+  else if (a === 'sellit') { const i = itemOf(+v); if (i && !Object.values(p.eq).includes(i.uid)) { p.zeny += sellPrice(i); removeItem(i); if (invSel === +v) invSel = 0; } }
+  else if (a === 'sellbulk') { p.items.filter(i => !Object.values(p.eq).includes(i.uid) && EQ.includes(DB[i.id].slot) && DB[i.id].r <= 1).forEach(i => { p.zeny += sellPrice(i); removeItem(i); }); }
+  else if (a === 'buyi') { const [id, n] = v.split(':'), d = DB[id], q = +n, pr = Math.round(d.price * (d.stack ? 1.4 : 2.2)) * q; if (p.zeny >= pr && (d.stack ? p.items.some(x => x.id === id) : true ? p.items.length < p.bagMax || d.stack : false)) { p.zeny -= pr; const it = ITM.mk(id); if (d.stack) it.qty = q; if (!addItem(it)) p.zeny += pr; else log(`ซื้อ ${itHtml(it)}`, 'loot'); } else if (p.items.length >= p.bagMax) log('กระเป๋าเต็ม', 'bad'); }
+  else if (a === 'tprot') p.prot = !p.prot;
+  else if (a === 'refine') doRefine(itemOf(+v));
+  else if (a === 'rmerge') { const i = itemOf(+v), c = 500 * 3 ** DB[i.id].rank, nx = ITM.runeMerge(i.id); if (nx && i.qty >= 3 && p.zeny >= c) { p.zeny -= c; takeItem(i, 3); giveId(nx, 1); log(`รวมรูนสำเร็จ: ${DB[nx].n}`, 'sys'); beep(900, .2, 'triangle'); } }
+  else if (a === 'addsock') { const i = itemOf(+v), sc = p.items.find(x => DB[x.id].use && DB[x.id].use.k === 'socket'); if (i && sc && i.sock.length < 4) { takeItem(sc); i.sock.push(null); log('เจาะช่องรูนสำเร็จ', 'sys'); } }
+  else if (a === 'dosock') { const [u, k, r] = v.split(':').map(Number), i = itemOf(u), ru = itemOf(r); if (i && ru && !i.sock[k]) { i.sock[k] = ru.id; takeItem(ru); recalc(); beep(700, .15, 'triangle'); } }
+  else if (a === 'unsock') { const [u, k] = v.split(':').map(Number), i = itemOf(u), r = i.sock[k], c = 1500 * DB[r].rank; if (r && p.zeny >= c) { p.zeny -= c; i.sock[k] = null; giveId(r, 1); recalc(); } }
+  else if (a === 'reroll') { const [u, k] = v.split(':').map(Number), i = itemOf(u), sc = p.items.find(x => DB[x.id].use && DB[x.id].use.k === 'reroll'); if (i && sc && p.zeny >= 3000) { p.zeny -= 3000; takeItem(sc); i.aff[k] = ITM.rollAff(DB[i.id].lv, i.aff.map((x, j) => j === k ? '' : x.k)); recalc(); log(`รีโรลออปชั่น: ${ITM.fmtAff(i.aff[k].k, i.aff[k].v)}`, 'sys'); } }
   else if (a === 'setbuild') { p.build = +v; if (p.autoSkill) autoLearn(); if (p.autoStat && p.pts > 0) autoStats(); log(`ตั้งแนวทาง: <b>${JOBS[p.job].br[p.build].t}</b>`, 'sys'); tab = 'p' + v; }
   else if (a === 'sknode') { skSel = v; }
   else if (a === 'skreset') { const c = p.lv * 200; if (p.zeny >= c) { p.zeny -= c; p.skl = {}; p.buffs = {}; p.shieldHp = 0; p.skp = p.skpAll; recalc(); if (p.autoSkill) autoLearn(); buildSkillBar(); log('รีเซ็ตสกิลแล้ว', 'sys'); } }
@@ -699,7 +765,7 @@ function act(a, v) {
   else if (a === 'gm') gmDo(v);
   else if (a === 'gmopen') { openPanel('gm'); return; }
   else if (a === 'gmoff') { $('#gmbtn').classList.add('hidden'); closePanel(); log('[GM] ปิดโหมดแอดมิน', 'sys'); return; }
-  else if (a === 'loginok') { const n = p.streak.n; p.zeny += Math.min(7, n) * 300; if (n % 7 === 0) p.potions += 15; closePanel(); }
+  else if (a === 'loginok') { const n = p.streak.n; p.zeny += Math.min(7, n) * 300; if (n % 7 === 0) giveId(POTS[1], 15); closePanel(); }
   renderPanel();
 }
 
@@ -772,7 +838,7 @@ function daily() {
   return login;
 }
 function startGame(pl) {
-  p = pl; p.cd = {}; p.god = false; p.gmExp = 1; p.buffs = {}; p.shieldHp = 0; p.auras = {}; p.build = p.build || 0; if (!JOBS[p.job]) p.job = 'warrior'; if (pl.pts === undefined) { Object.assign(pl, newPlayer(pl.name)); } if (p.autoStat && p.pts > 0 && p.lv === 1 && !p.kills) autoStats(); if (p.autoSkill) autoLearn(); p.atkCd = 0; p.face = 1; p.potCd = 0; recalc(); p.hp = Math.max(1, Math.min(p.hp, p.maxHp));
+  p = pl; p.cd = {}; p.god = false; p.gmExp = 1; p.buffs = {}; p.shieldHp = 0; p.auras = {}; p.build = p.build || 0; if (!JOBS[p.job]) p.job = 'warrior'; p.cb = p.cb || {}; p.bagMax = p.bagMax || 100; if (pl.pts === undefined) { Object.assign(pl, newPlayer(pl.name)); } if (p.autoStat && p.pts > 0 && p.lv === 1 && !p.kills) autoStats(); if (p.autoSkill) autoLearn(); p.atkCd = 0; p.face = 1; p.potCd = 0; recalc(); p.hp = Math.max(1, Math.min(p.hp, p.maxHp));
   $('#start').classList.add('hidden'); resize();
   const login = daily(); let hasOff = false; if (pl.last && Date.now() - pl.last > 120000) { offlineReward(); hasOff = !!off; }
   buildSkillBar(); enterMap(p.map && MAPS[p.map] ? p.map : 'town', p.x || 512, p.y || 330); p.portalCd = 1.5;

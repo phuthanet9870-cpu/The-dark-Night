@@ -199,3 +199,11 @@ body.touch #menugrid button span{font-size:17px}
 .sknode.sel{outline:2px solid #fff}
 .skdet{background:#0b1226;border:1px solid #3a4a7a;border-radius:8px;padding:6px 8px;margin:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .skdet small{display:block;color:#aab9e4;margin-top:2px}.skbtns{display:flex;gap:4px}
+/* ---- inventory ---- */
+.eqgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0}
+.eqs{background:#0d1530;border:1px solid #2f3d66;border-radius:6px;padding:3px 5px;font-size:11px;min-height:38px;cursor:pointer;overflow:hidden}
+.eqs small{display:block;color:#7f93c8;font-size:9px}.eqs.sel,.irow.sel{outline:2px solid #fff}
+.invl{max-height:200px;overflow:auto;border:1px solid #2a3a66;border-radius:8px;margin:4px 0;background:#0a1124}
+.irow{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #1a2442;cursor:pointer;font-size:12px}.irow:hover{background:#17224a}
+.idet{background:#0b1226;border:1px solid #3a4a7a;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12px;line-height:1.5}
+.bad{color:#ff7a7a}
