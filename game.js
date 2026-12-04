@@ -402,7 +402,7 @@ function update(dt) {
     if (p.moveTo) { p.moving = true; if (stepTo(p, p.moveTo.x, p.moveTo.y, 58, dt)) p.moveTo = null; }
     else if (p.auto && !p.autoPause && M.d.mons.length) { const t = nearest(260); if (t) p.target = t; }
   }
-  if (p.autoPot && p.hp < p.maxHp * .4) usePotion(); if (p.auto) autoHeal();
+  if (p.autoPot && p.hp < p.maxHp * (p.potPct || 40) / 100) usePotion(); if (p.auto) autoHeal();
   p.x = clamp(p.x, 8, MW - 8); p.y = clamp(p.y, 14, MH - 4);
   // npc / portal
   if (M.id === 'town') for (const n of NPCS) if (p.goNpc === n.id && dist(p, { x: n.x, y: n.y + 12 }) < 26) { p.goNpc = null; p.moveTo = null; openNpc(n.id); }
@@ -604,13 +604,14 @@ function renderPanel() {
   else if (cur === 'quests') { T_.textContent = '📜 ภารกิจประจำวัน';
     h += '<div class="row"><div>ภารกิจรีเซ็ตทุกวัน · ล็อกอินติดต่อกันได้รางวัลเพิ่ม<small>streak ปัจจุบัน: ' + p.streak.n + ' วัน</small></div></div>';
     QUESTS.forEach(q => { const pr = p.q.prog[q.id] || 0, done = pr >= q.need, cl = p.q.claimed[q.id]; h += `<div class="row"><div>${q.t}<small>${pr}/${q.need} · รางวัล 🪙${q.rew.zeny}${q.rew.potions ? ' 🧪' + q.rew.potions : ''}</small></div><div>${cl ? '<span class="good">รับแล้ว</span>' : `<button data-a="claim" data-v="${q.id}" ${done ? '' : 'disabled'}>รับ</button>`}</div></div>`; }); }
-  else if (cur === 'settings') { T_.textContent = '⚙ ตั้งค่า';
-    h += `<div class="row"><div>ใช้ยาอัตโนมัติ (HP&lt;40%)</div><button data-a="tpot">${p.autoPot ? 'เปิด' : 'ปิด'}</button></div>
-    <div class="row"><div>แจก Stat Point อัตโนมัติเมื่อเลเวลอัพ</div><button data-a="tstat">${p.autoStat ? 'เปิด' : 'ปิด'}</button></div>
-    <div class="row"><div>แจก Skill Point อัตโนมัติ</div><button data-a="tskill">${p.autoSkill ? 'เปิด' : 'ปิด'}</button></div>
-    <div class="row"><div>เสียง</div><button data-a="tmute">${muted ? 'ปิด' : 'เปิด'}</button></div>
-    <div class="row"><div>ลบเซฟและเริ่มใหม่<small>ลบข้อมูลทั้งหมดถาวร</small></div><button data-a="reset">ลบเซฟ</button></div>
-    <p class="note">ผู้เล่นอื่นที่เห็นเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง</p>`; }
+  else if (cur === 'settings') { T_.textContent = '⚙ ตั้งค่า'; const st = ['gen', 'auto', 'data'].includes(tab) ? tab : 'gen'; tab = st;
+    const sw = (a, on, t, sub) => `<div class="row"><div>${t}${sub ? `<small>${sub}</small>` : ''}</div><button data-a="${a}" class="${on ? 'on' : 'off'}">${on ? 'เปิด' : 'ปิด'}</button></div>`;
+    h += tabs([['gen', '🔊 ทั่วไป'], ['auto', '🤖 ออโต้'], ['data', '💾 ข้อมูล']]);
+    if (st === 'gen') h += `<h4>เสียง</h4>${sw('tmute', !muted, 'เสียงเอฟเฟกต์')}<h4>หน้าจอ</h4><div class="row"><div>ซูมกล้อง<small>ล้อเมาส์ / จีบนิ้ว / ปุ่ม + − ที่มุมขวาบน</small></div><div><button data-a="zout">−</button> <button data-a="zin">+</button></div></div>`;
+    else if (st === 'auto') { const pp = p.potPct || 40; h += `<h4>ต่อสู้อัตโนมัติ</h4>${sw('tauto', p.auto, 'ออโต้ต่อสู้', 'ตีมอนสเตอร์ ร่ายสกิล และฮีลเอง (ปุ่ม AUTO / Space)')}
+    <h4>ยา</h4>${sw('tpot', p.autoPot, 'ใช้ยาอัตโนมัติ')}<div class="row"><div>ใช้ยาเมื่อ HP ต่ำกว่า</div><div>${[20, 40, 60, 80].map(v => `<button data-a="potpct" data-v="${v}" class="${pp === v ? 'on' : 'off'}">${v}%</button>`).join(' ')}</div></div>
+    <h4>เลเวลอัพ</h4>${sw('tstat', p.autoStat, 'แจก Stat Point อัตโนมัติ', 'ตามแนวทางของอาชีพ')}${sw('tskill', p.autoSkill, 'แจก Skill Point อัตโนมัติ', 'เรียนสกิลตามลำดับของอาชีพ')}`; }
+    else h += `<h4>เซฟ</h4><div class="row"><div>ลบเซฟและเริ่มใหม่<small>ลบข้อมูลทั้งหมดถาวร</small></div><button data-a="reset">ลบเซฟ</button></div><p class="note">ผู้เล่นอื่นที่เห็นเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง</p>`; }
   else if (cur === 'shop') { T_.textContent = '🏪 ร้านค้า'; h += tabs([['weapon', 'อาวุธ'], ['armor', 'เกราะ'], ['potion', 'ยา'], ['sell', 'ขาย']]);
     if (tab === 'potion') h += `<div class="row"><div>🧪 ยาฟื้นฟู (40% HP)<small>50z/ขวด · มี ${p.potions}</small></div><div><button data-a="buyp" data-v="1" ${p.zeny < 50 ? 'disabled' : ''}>x1</button> <button data-a="buyp" data-v="10" ${p.zeny < 500 ? 'disabled' : ''}>x10</button></div></div>`;
     else if (tab === 'sell') { const l = p.items.filter(i => p.eq.weapon !== i.uid && p.eq.armor !== i.uid); h += l.length ? '' : '<p class="dim">ไม่มีของที่ขายได้</p>'; l.forEach(i => { const v = Math.round((ITEMS[i.id].price || 400) * .4 * (1 + i.enh * .5)); h += `<div class="row"><div>${itName(i)}<small>${itStat(i)}</small></div><button data-a="sell" data-v="${i.uid}">ขาย 🪙${v}</button></div>`; }); }
@@ -667,7 +668,7 @@ function act(a, v) {
   else if (a === 'card') { if (p.slots.length < slotCount() && !p.slots.includes(v)) p.slots.push(v); recalc(); }
   else if (a === 'uncard') { p.slots = p.slots.filter(x => x !== v); recalc(); }
   else if (a === 'claim') { const q = QUESTS.find(x => x.id === v); if ((p.q.prog[v] || 0) >= q.need && !p.q.claimed[v]) { p.q.claimed[v] = 1; p.zeny += q.rew.zeny; p.potions += q.rew.potions || 0; log(`รับรางวัลภารกิจ: ${q.t}`, 'sys'); beep(800, .2, 'triangle'); } }
-  else if (a === 'tpot') p.autoPot = !p.autoPot; else if (a === 'tmute') muted = !muted; else if (a === 'tstat') p.autoStat = !p.autoStat; else if (a === 'tskill') p.autoSkill = !p.autoSkill;
+  else if (a === 'tauto') p.auto = !p.auto; else if (a === 'potpct') p.potPct = +v; else if (a === 'zout') zoomStep(-1); else if (a === 'zin') zoomStep(1); else if (a === 'tpot') p.autoPot = !p.autoPot; else if (a === 'tmute') muted = !muted; else if (a === 'tstat') p.autoStat = !p.autoStat; else if (a === 'tskill') p.autoSkill = !p.autoSkill;
   else if (a === 'reset') { if (confirm('ลบเซฟทั้งหมด?')) { localStorage.removeItem(KEY); p = null; location.reload(); } return; }
   else if (a === 'buyp') { const n = +v; if (p.zeny >= 50 * n) { p.zeny -= 50 * n; p.potions += n; } }
   else if (a === 'buy') { const d = ITEMS[v]; if (p.zeny >= d.price) { p.zeny -= d.price; const it = { uid: p.uid++, id: v, enh: 0, pity: 0 }; p.items.push(it); p.eq[d.slot] = it.uid; recalc(); log(`ซื้อและสวม ${d.n}`, 'loot'); } }

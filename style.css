@@ -173,3 +173,4 @@ body.touch #stage.sm #chat{bottom:170px}
 #gmbtn{position:absolute;right:104px;bottom:8px;z-index:30;background:linear-gradient(#e0483a,#8d1d14);border:2px solid #ffd2c9;border-radius:8px;color:#fff;font-weight:800;font-size:13px;padding:6px 12px;box-shadow:0 0 10px #e0483a99}
 #gmbtn.hidden{display:none}
 .gmbar{display:flex;justify-content:space-between;align-items:center;background:#5a1812;border:1px solid #e0483a;border-radius:6px;padding:5px 8px;margin-bottom:6px;color:#ffd2c9;font-weight:700}
+#panel button.off{background:#2a3250;border-color:#3c4b7c;color:#9aa6c8}
