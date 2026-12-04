@@ -342,3 +342,21 @@ body.touch #menugrid button span{font-size:17px}
 .skrowi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 12px}
 .sknw{padding:3px 5px;column-gap:5px}.sklv{font-size:12px}
 .skdesc{min-height:70px}
+/* ===== Hotbar v2 — ref: dark metal housing, curved glass vials flanking the slots ===== */
+#hotbar{align-items:stretch;gap:0;padding:6px 6px 5px;background:linear-gradient(#34323e,#16141c 40%,#0e0c14);border:3px solid #8c889c;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:inset 0 0 0 2px #1a1822,inset 0 2px 0 #c8c4d8,0 -2px 12px #000c;left:max(424px,calc(50% - 300px))}
+#hotbar::before,#hotbar::after{content:"";position:absolute;bottom:0;width:26px;height:20px;background:linear-gradient(#8c889c,#3a3844);z-index:-1}
+#hotbar::before{left:-22px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+#hotbar::after{right:-22px;clip-path:polygon(0 0,100% 100%,0 100%)}
+#skills{order:0;gap:3px;padding:0 6px;position:relative}
+#skills::before{content:"";display:block;height:5px;margin:0 2px 2px;background:linear-gradient(90deg,#f0b43a var(--xp,0%),#2a2418 var(--xp,0%));border:1px solid #0a0810;box-shadow:0 0 0 1px #5a5668}
+.hrow{border:2px solid #4a4658!important;border-image:none!important;border-radius:3px!important;background:#0a0810!important;padding:3px!important;gap:3px;box-shadow:inset 0 0 6px #000!important}
+.hrow.f{padding:2px 3px!important}
+.sk{border:1px solid #5a4a2a;border-radius:2px;background:linear-gradient(#1a1c30,#080a14)}
+.vial{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;width:46px;height:auto;align-self:stretch;border:4px solid #9a96aa;box-shadow:inset 0 0 10px #000,0 0 0 2px #1a1822;background:#0c0810}
+#vialHP{order:-1;border-radius:46px 8px 8px 46px/70px 8px 8px 70px;margin-right:3px}
+#vialSP{order:1;border-radius:8px 46px 46px 8px/8px 70px 70px 8px;margin-left:3px}
+#vialHP i{background:linear-gradient(90deg,#ff9a9a,#d02020 45%,#7a0c0c)}#vialSP i{background:linear-gradient(90deg,#9ad8ff,#2068d0 45%,#0c2a7a)}
+.vial::after{left:7px;width:6px;top:10px;bottom:16px}
+#hbside{order:2;margin-left:6px;align-self:flex-end;display:flex;flex-direction:column;gap:5px}
+.sk .sp{top:2px;bottom:auto;right:3px}
+.sk small{margin-top:1px}

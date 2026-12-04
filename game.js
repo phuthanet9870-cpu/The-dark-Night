@@ -544,6 +544,7 @@ function hud() {
   $('#b-hp').style.width = p.hp / p.maxHp * 100 + '%'; $('#t-hp').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
   $('#b-mp').style.width = p.mp / p.maxMp * 100 + '%'; $('#t-mp').textContent = `${Math.floor(p.mp)}/${p.maxMp}`;
   $('#vialHP i').style.height = p.hp / p.maxHp * 100 + '%'; $('#vialSP i').style.height = p.mp / p.maxMp * 100 + '%';
+  $('#hotbar').style.setProperty('--xp', (p.lv >= MAXLV ? 100 : p.exp / need(p.lv) * 100) + '%');
   const bx = p.lv >= MAXLV ? 100 : p.exp / need(p.lv) * 100, jx = p.jlv >= cap ? 100 : p.jexp / jneed(p.jlv) * 100;
   $('#b-xp').style.width = bx + '%'; $('#t-xp').textContent = p.lv >= MAXLV ? 'MAX' : bx.toFixed(1) + '%'; $('#b-jx').style.width = jx + '%'; $('#t-jx').textContent = p.jlv >= cap ? 'MAX' : jx.toFixed(1) + '%';
   $('#money').innerHTML = IC(`{{coin}} ${p.zeny.toLocaleString()} &nbsp;{{potion}} ${nPot()}`);
