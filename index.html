@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Eclipse Frontier — MMORPG บนเว็บ (MVP)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div id="hud-tl">
+    <div id="who"></div>
+    <div class="bar hp"><i id="b-hp"></i><span id="t-hp"></span></div>
+    <div class="bar mp"><i id="b-mp"></i><span id="t-mp"></span></div>
+    <div class="bar xp"><i id="b-xp"></i><span id="t-xp"></span></div>
+  </div>
+  <div id="hud-tr">
+    <div id="mapname"></div>
+    <div id="money"></div>
+    <div id="menu">
+      <button data-a="bag">🎒</button>
+      <button data-a="cards">🃏</button>
+      <button data-a="quests">📜</button>
+      <button data-a="settings">⚙</button>
+    </div>
+    <button id="autobtn" data-a="auto">⚔ AUTO</button>
+  </div>
+  <div id="chat">
+    <div id="chatlog"></div>
+    <form id="chatform"><input id="chatin" maxlength="60" placeholder="พิมพ์แชทโลก…" autocomplete="off"></form>
+  </div>
+  <div id="skills"></div>
+</div>
+
+<div id="panel" class="hidden">
+  <div id="panel-h"><b id="panel-t"></b><button id="panel-x">✕</button></div>
+  <div id="panel-b"></div>
+</div>
+
+<div id="start" class="overlay">
+  <div class="box">
+    <h1>ECLIPSE FRONTIER</h1>
+    <p class="sub">MMORPG บนเว็บ · ออโต้ตี · สะสมการ์ด · ตีบวก · บอสสุสาน</p>
+    <input id="name-in" maxlength="12" placeholder="ตั้งชื่อตัวละคร" value="">
+    <button id="start-btn" class="big">เริ่มผจญภัย</button>
+    <p class="note">เดโมออฟไลน์: ผู้เล่นคนอื่นในเกมเป็นบอตจำลอง ยังไม่ใช่เซิร์ฟเวอร์ออนไลน์จริง<br>คลิก/แตะพื้นเพื่อเดิน · คลิกมอนสเตอร์เพื่อล็อกเป้า · ปุ่ม 1-3 สกิล · 4 ยา · Space เปิด/ปิดออโต้</p>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
